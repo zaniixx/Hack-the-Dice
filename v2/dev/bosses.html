@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hack the Dice · boss gallery</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0a12; overflow: hidden; }
+  canvas#view { display: block; position: fixed; left: 0; top: 0; image-rendering: pixelated; outline: none; }
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; font: 11px ui-monospace, monospace; color: #e8e2d0;
+           background: rgba(11,10,18,.94); border-top: 1px solid #3a3747; padding: 4px 8px; }
+  #panel button, #panel select { font: 11px ui-monospace, monospace; background: #24222f; color: #e8e2d0; border: 1px solid #55516a;
+                  padding: 2px 6px; margin: 2px 2px 2px 0; cursor: pointer; }
+  #panel button:hover { border-color: #47e5ff; }
+  #panel .row { margin: 1px 0; }
+  #panel b { color: #8f8aa0; font-weight: normal; margin-right: 4px; }
+  #panel label { margin-left: 6px; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="panel">
+  <div class="row"><b>BOSS</b><button id="prev">◀</button><button id="next">▶</button>
+    <b>FACE</b><button id="expr">EXPR</button><button id="talk">TALK</button><button id="hitface">FLINCH</button>
+    <b>SCENES</b><button id="intro">INTRO</button><button id="defeat">OUTRO: DEFEAT</button><button id="victory">OUTRO: VICTORY</button>
+    <button id="memory">MEMORY</button>
+    <label><input type="checkbox" id="always" checked> always attentive</label>
+  </div>
+  <div class="row"><b>BOARD</b><button id="node">NODE</button><button id="plain">PLAIN NODE</button><button id="roll">ROLL</button>
+    <button id="lockhi">LOCK HIGH</button><button id="locklo">LOCK LOW</button><button id="reroll">REROLL</button>
+    <button id="pbig">PREVIEW BIG</button><button id="ptiny">PREVIEW TINY</button>
+    <button id="xweak">EXEC WEAK</button><button id="xnorm">EXEC</button><button id="xbig">EXEC BIG</button><button id="xnorr">EXEC NO REROLL</button>
+    <button id="rule">RULE FIRES</button><button id="ability">ABILITY</button><button id="order">BAD ORDER</button><button id="special">SPECIAL DIE</button>
+    <button id="idle">IDLE</button><button id="breach">BREACH</button><button id="traced">TRACED</button>
+  </div>
+  <div class="row"><b>SAY</b><select id="beat"></select><button id="say">SAY BEAT</button>
+    <b>GHOST</b><select id="gkey"></select><button id="ghost">GHOST</button>
+    <button id="clear">CLEAR TERMINAL</button>
+    <span id="status"></span>
+  </div>
+</div>
+<script type="module" src="/src/dev/boss-gallery.ts"></script>
+</body>
+</html>

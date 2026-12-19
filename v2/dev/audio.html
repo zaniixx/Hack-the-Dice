@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hack the Dice: audio lab</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b0a12; --panel: #15131f; --line: #2a2638; --ink: #d9d4e8; --dim: #8f8aa0; --hot: #49f2c2; --warn: #ff5a6e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  header { display: flex; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+  header h1 { font-size: 14px; margin: 0; letter-spacing: 2px; }
+  #status { color: var(--dim); }
+  #status.on { color: var(--hot); }
+  canvas#scope { height: 36px; width: 260px; background: #07060c; border: 1px solid var(--line); margin-left: auto; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; padding: 12px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  h2 { font-size: 12px; margin: 0 0 8px; color: var(--dim); letter-spacing: 1.5px; text-transform: uppercase; }
+  h3 { font-size: 11px; margin: 10px 0 4px; color: var(--dim); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+  button { background: #221f30; color: var(--ink); border: 1px solid #3a3550; border-radius: 4px; padding: 4px 9px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--hot); }
+  button.active { background: #173b33; border-color: var(--hot); color: var(--hot); }
+  label { display: flex; gap: 6px; align-items: center; }
+  input[type=range] { width: 140px; }
+  select { background: #221f30; color: var(--ink); border: 1px solid #3a3550; font: inherit; max-width: 100%; }
+  pre { margin: 6px 0 0; white-space: pre-wrap; color: var(--dim); max-height: 220px; overflow: auto; }
+  #line { min-height: 3.2em; padding: 8px; background: #07060c; border: 1px solid var(--line); border-radius: 4px; margin-top: 6px; color: var(--hot); }
+  .pass { color: var(--hot); } .fail { color: var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <h1>AUDIO LAB</h1>
+  <button id="unlock">Unlock audio</button>
+  <span id="status">locked: click anything</span>
+  <canvas id="scope" width="520" height="72"></canvas>
+</header>
+<main id="lab"></main>
+<script type="module" src="/src/dev/audio-lab.ts"></script>
+</body>
+</html>

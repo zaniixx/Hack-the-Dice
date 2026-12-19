@@ -1,0 +1,83 @@
+{
+  "_readme": [
+    "Voice casting for tools/voices.ts. One entry per speaker id (the boss ids in src/content/boss-voices.ts, plus 'ghost').",
+    "voice_id: the ElevenLabs voice id. Speakers whose id still starts with REPLACE_ are skipped.",
+    "model_id / voice_settings / output_format: optional per speaker; anything missing comes from 'defaults'. Recasting = change this file and run with --force --speaker <id>.",
+    "voice_settings (0..1 except speed, where 1 = normal): lower stability = wilder, more emotional reads; style exaggerates the voice's own style; similarity_boost keeps it close to the original voice.",
+    "direction: for the human doing the casting (how the character should sound). It is not sent to the API.",
+    "credits_per_char: only used for the cost estimate. Check https://elevenlabs.io/pricing/api for the model you pick.",
+    "In-game voice FX (CRT speaker, radio, tape warble...) are applied at playback in src/audio/voice.ts, so the rendered clips stay clean."
+  ],
+  "defaults": {
+    "model_id": "eleven_multilingual_v2",
+    "model_note": "eleven_multilingual_v2: documented quality model, settings verified against the API reference (2026-12). The models page also recommends eleven_v4 for gaming/character work; try it per speaker once the sample render sounds right.",
+    "output_format": "mp3_44100_128",
+    "credits_per_char": 1,
+    "voice_settings": { "stability": 0.4, "similarity_boost": 0.75, "style": 0.35, "speed": 1.0, "use_speaker_boost": true }
+  },
+  "speakers": {
+    "antivirus": {
+      "name": "DR. SCRUBB, PhD",
+      "cast": "Callum",
+      "voice_id": "N2lVS1w4EtoT3dr4eOWO",
+      "voice_settings": { "stability": 0.32, "similarity_boost": 0.75, "style": 0.55, "speed": 1.08 },
+      "direction": "A 1998 antivirus suite with a god complex and a germ phobia. Clinical, fussy and fast; a dentist who loves his drill. Disgust in every vowel. Snaps into a bright, fake customer-service voice for the PREMIUM upsells, then straight back to contempt. Callum's husky edge gives the menace; low stability lets the upsell swings land."
+    },
+    "encryption": {
+      "name": "KEYMASTER 4096",
+      "cast": "George",
+      "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+      "voice_settings": { "stability": 0.58, "similarity_boost": 0.8, "style": 0.4, "speed": 0.93 },
+      "direction": "Aristocratic cryptographer. Old money, received-pronunciation drawl, unhurried, every word tasted before it is spat out. Condescension as a love language: 'darling', 'peasant'. Never shouts; the cruelty is in the calm. George's warm British register played cold. Higher stability keeps it composed."
+    },
+    "watchdog": {
+      "name": "GOOD BOY",
+      "cast": "Charlie",
+      "voice_id": "IKne3meq5aSn9XLyUdCD",
+      "voice_settings": { "stability": 0.2, "similarity_boost": 0.7, "style": 0.7, "speed": 1.12 },
+      "direction": "A corporate guard-dog AI gone feral. Swings between an excited, sweet puppy and a rabid snarl in the same sentence. Breathless, too happy, then hungry. Lowest stability in the cast on purpose so the swings land; Charlie's casual energy is the puppy half. Plays through a radio collar in game."
+    },
+    "ratelimiter": {
+      "name": "MS. THROTTLE",
+      "cast": "Matilda",
+      "voice_id": "XrExE9yKIg1WjnnlVkGX",
+      "voice_settings": { "stability": 0.65, "similarity_boost": 0.8, "style": 0.3, "speed": 0.9 },
+      "direction": "Passive-aggressive middle manager of a call centre only she works at. Flat, scripted-polite, the smile you can hear is a threat. 'Per policy.' Slow and deliberate, like reading a hold message she wrote herself. High stability: she never loses composure. Telephone EQ in game."
+    },
+    "wraith": {
+      "name": "VEX THE UNROUTABLE",
+      "cast": "Lily",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "voice_settings": { "stability": 0.28, "similarity_boost": 0.7, "style": 0.65, "speed": 0.88 },
+      "direction": "A melodramatic goth ghost living in a proxy chain. Theatrical, breathy, swooning; recites bad poetry about your failure as if it were Byron. Long pauses for effect, sudden vain delight ('looking fabulous'). Lily's raspy British read, slowed down and pushed theatrical. Airy echo in game."
+    },
+    "ransomware": {
+      "name": "BIG LENNY",
+      "cast": "Adam",
+      "voice_id": "pNInz6obpgDQGcFmaJgB",
+      "voice_settings": { "stability": 0.45, "similarity_boost": 0.75, "style": 0.5, "speed": 0.95 },
+      "direction": "Mob loan-shark ransomware. Deep, gravelly wiseguy cadence; calls you kid. Friendly in the way a man counting your money in front of you is friendly. Weirdly sentimental about cash, menacing about everything else. Adam's deep register; mid stability so the warmth and threat both come through."
+    },
+    "sandbox": {
+      "name": "MOTHER",
+      "cast": "Jessica",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "voice_settings": { "stability": 0.52, "similarity_boost": 0.8, "style": 0.45, "speed": 0.9 },
+      "direction": "A smothering child-safety AI. Soft, sing-song, a bedtime-story voice that is deeply wrong. Calls the player 'baby'. Never raises her voice; the threat is how sweet she stays. Slightly too slow, slightly too close to the mic. Jessica's bright, playful voice slowed until it turns uncanny."
+    },
+    "revenant": {
+      "name": "LAZARUS.EXE",
+      "cast": "Bill",
+      "voice_id": "pqHfZKP75CvOlQylNhV4",
+      "voice_settings": { "stability": 0.38, "similarity_boost": 0.75, "style": 0.6, "speed": 0.88 },
+      "direction": "A backup process killed eleven thousand times who thinks it is a god. Old, bored, grandiose; an ancient emperor who finds you tedious. Gets louder and less stable in its second life. Bill's weathered age sells the eleven thousand deaths. Tape warble in game (it lives on a tape library)."
+    },
+    "ghost": {
+      "name": "GHOST",
+      "cast": "River",
+      "voice_id": "SAz9YHcvj6GT2YYXdXww",
+      "voice_settings": { "stability": 0.62, "similarity_boost": 0.8, "style": 0.2, "speed": 1.02 },
+      "direction": "The tutorial handler on the comm line. Calm, dry, competent, a little tired; the friend who has done this a thousand times. Warm but not chirpy, quick and clear (they are teaching). River's relaxed, neutral read. Headset-comm EQ in game."
+    }
+  }
+}

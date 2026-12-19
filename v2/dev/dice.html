@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hack the Dice · dice & machines gallery</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0a12; overflow: hidden; }
+  canvas#game { display: block; position: fixed; inset: 0; image-rendering: pixelated; }
+  #panel { position: fixed; left: 8px; top: 8px; z-index: 2; font: 11px ui-monospace, monospace; color: #e8e2d0;
+           background: rgba(11,10,18,.82); border: 1px solid #3a3747; padding: 6px 8px; max-width: 420px; }
+  #panel button { font: 11px ui-monospace, monospace; background: #24222f; color: #e8e2d0; border: 1px solid #55516a;
+                  padding: 2px 6px; margin: 2px 2px 2px 0; cursor: pointer; }
+  #panel button:hover { border-color: #47e5ff; }
+  #panel .row { margin: 3px 0; }
+  #summary b.pass { color: #a6ff4d; } #summary b.fail { color: #ff4d5e; }
+  #panel.min #more { display: none; }
+  #results { max-height: 40vh; overflow: auto; margin-top: 4px; }
+  #results td { padding: 0 6px 0 0; white-space: nowrap; }
+  .pass { color: #a6ff4d; } .fail { color: #ff4d5e; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="panel">
+  <div class="row"><b>DICE</b>
+    <button id="throw">THROW ALL</button><button id="throwUnlocked">LOCK SOME + THROW</button>
+    <button id="auto">AUTO ×30</button><button id="values">SET VALUES</button><button id="refuse">REFUSE</button><button id="pool">POOL: ALL 19</button><button id="hide">▾</button>
+  </div>
+  <div id="more">
+    <div class="row"><b>MACHINE</b>
+      <button id="prev">◀</button><span id="machine">-</span><button id="next">▶</button>
+      <button id="hit">HIT</button><button id="breach">BREACH</button><button id="reset">RESET</button><button id="pulse">PULSE</button><button id="face">FACE</button>
+    </div>
+    <div class="row" id="summary">-</div>
+    <div id="results"></div>
+  </div>
+</div>
+<script type="module" src="/src/dev/dice-gallery.ts"></script>
+</body>
+</html>

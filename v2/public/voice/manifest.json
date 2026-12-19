@@ -1,0 +1,56 @@
+{
+  "antivirus": {
+    "1uxpd54": {
+      "file": "antivirus/1uxpd54.mp3",
+      "duration": 5.878
+    }
+  },
+  "encryption": {
+    "0rfjsym": {
+      "file": "encryption/0rfjsym.mp3",
+      "duration": 5.982
+    }
+  },
+  "ghost": {
+    "0wrz40c": {
+      "file": "ghost/0wrz40c.mp3",
+      "duration": 4.362
+    }
+  },
+  "ransomware": {
+    "0k1ew1m": {
+      "file": "ransomware/0k1ew1m.mp3",
+      "duration": 3.344
+    }
+  },
+  "ratelimiter": {
+    "1ex5qcr": {
+      "file": "ratelimiter/1ex5qcr.mp3",
+      "duration": 5.329
+    }
+  },
+  "revenant": {
+    "1bgeoo9": {
+      "file": "revenant/1bgeoo9.mp3",
+      "duration": 6.269
+    }
+  },
+  "sandbox": {
+    "1vl7fjl": {
+      "file": "sandbox/1vl7fjl.mp3",
+      "duration": 4.362
+    }
+  },
+  "watchdog": {
+    "0dsz4lf": {
+      "file": "watchdog/0dsz4lf.mp3",
+      "duration": 2.926
+    }
+  },
+  "wraith": {
+    "0ijynr1": {
+      "file": "wraith/0ijynr1.mp3",
+      "duration": 4.415
+    }
+  }
+}

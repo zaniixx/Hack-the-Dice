@@ -1,0 +1,104 @@
+# Hack the Dice v2
+
+The rebuild: same game loop, new everything else. Pixel-rendered 3D dice,
+a native-feeling single-canvas UI, and bosses with something to say.
+
+Read [docs/DESIGN.md](docs/DESIGN.md) first: it is the plan, the art bible
+and the roadmap.
+
+## Run it
+
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm test           # engine tests (headless, no browser)
+npm run build      # static bundle in dist/
+```
+
+Controls: **Space** rolls / executes, **R** rerolls, **click a die** or press
+**1–9** (left to right) to lock it, **Q W E** fire abilities, drag artifact
+cartridges to reorder them. In the market: **1–5** buy, **R** refresh, **S** sell
+mode, **Space** jack in. On the title, **← →** picks the threat level, **B**
+starts Boot Camp (the tutorial), **C** continues a saved run.
+
+## Testing
+
+**Automated**
+
+```sh
+npm test       # engine rules, headless (Vitest)
+npm run e2e    # plays the real game in headless Chrome: throws, breach, boss,
+               # trace, phone layout; fails on any page error. Screenshots go
+               # to tests/e2e/out/. Set CHROME_PATH if Chrome isn't found.
+```
+
+The most important e2e check: after every throw, the face showing on each die
+is the value the seeded engine decided.
+
+**Sandbox: jump straight to any situation** (works on the dev server and in builds)
+
+| URL | What you get |
+| --- | --- |
+| `/?play` | Skip the title, start a run |
+| `/?play&node=5` | Straight to the boss (bark + intro) |
+| `/?play&dice=d6,virus,amp,mirror,chrono,d20` | A custom starting pool |
+| `/?play&artifacts=botnet,quantum` | Artifacts installed, in row order |
+| `/?play&abilities=bitshift,exploit` | Abilities owned (Q / W / E to fire) |
+| `/?play&threat=nation-state&seed=ABC123&scrap=99&server=3` | Any combination |
+| `/?dev` | Enable the in-game Dev Tools menu even in production builds |
+
+**In-game Dev Tools** (always on in `npm run dev`, or pass `?dev` in builds):
+press **F1** or **`** (or click the **DEV** button) to open the right-hand
+drawer without blocking the table. Nine tabs: **RUN** (breach/trace/market, HP,
+scrap, god mode, time scale, jump server/node), **DICE** (live face edits, lock
+all, scripted roll presets, add/remove any die), **RIG** (add/remove/reorder
+artifacts + editions, abilities + charges), **BOSS** (jump straight to any boss,
+force beats/scenes/faces/memory/GHOST), **SHOP** (free market, regenerate,
+inject custom offers), **WORLD** (HUD/terminal toggles, cycle 3D machines, cable
+pulse, hit/breach VFX, refusal markers), **AUDIO** (moods, boss variants,
+intensity, stingers, ambience, SFX), **SAVE** (3 RAM snapshot slots, export/import
+JSON, copy sandbox link, clear storage), and **LOG** (live engine-change watcher).
+Press **/** inside the drawer to type console commands (`scrap 999`, `hp 1`,
+`give quantum prismatic`, `boss lazarus`, `roll straight`, `time 0.25`, `help`).
+
+**Quick dev keys**: **F2** next execute is lethal, **F3** +50 scrap, **F4** jump
+to this server's boss, **F8** debug readout.
+
+**Dev pages** (dev server): `/dev/dice.html` every die shape with a face
+check, `/dev/bosses.html` every boss's face, terminal beats, stories, replies,
+intro/outro scenes and rematch memory, `/dev/audio.html` music moods, SFX,
+ambience and voice lines.
+
+**The terminal** runs live on the laptop on your bench; speech appears as
+captions over the table. Press **Tab** (or click **TERMINAL**) to open the full
+session, scroll with the wheel, and pick replies with **1–3**. **Esc** opens
+the pause menu (or skips a boss intro). **O** opens Settings, **U** opens
+Updates & Dev Notes, **F** toggles fullscreen.
+
+## Boss voices (ElevenLabs)
+
+Put your key in `.env` (gitignored) as `ELEVENLABS_API_KEY=...`. Casting is
+in `tools/voice-cast.json`. Clips render once, at build time, into
+`public/voice/`; the game plays them and falls back to synth blips for any
+line without a clip. Only new or edited lines are ever sent.
+
+```sh
+npm run voices -- --dry-run            # what would render, and its character cost
+npm run voices -- --sample             # first intro line per boss (~600 chars)
+npm run voices -- --speaker wraith     # one whole character
+```
+
+## Layout
+
+| Folder | What lives there |
+| --- | --- |
+| `src/engine` | The rules, pure TypeScript, seeded. No DOM, no three.js. |
+| `src/content` | Writing: boss characters and their lines. |
+| `src/physics` | Throws simulated ahead of time, played back, faces remapped to the engine's result. |
+| `src/render` | three.js scene, the pixel pipeline (low-res + outlines), procedural textures. |
+| `src/ui` | Pixel font, UI kit, boss barks. |
+| `src/audio` | Synthesized SFX. |
+| `src/devtools` | In-game dev menu drawer, console parser, and state mutations. |
+| `src/app` | The controller: screens, input, execute playback. |
+
+v1 is untouched in the repository root and stays live until cutover.

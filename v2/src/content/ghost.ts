@@ -1,0 +1,142 @@
+/**
+ * GHOST: the player's fixer. Ex-corp security, now freelance; has met every
+ * boss protocol before and is unimpressed by all of them. Talks to the player
+ * on a separate encrypted channel in the same terminal (`[ghost@sec-chan]`),
+ * so they never get confused with whatever is screaming on the other tty.
+ *
+ * Voice: dry, competent, slightly tired. Short sentences. Never panics on
+ * comms. Explains the *why* in one line and gets out of the way. Teases the
+ * player, but is on their side; the bosses are the ones who are cruel.
+ *
+ * Boot Camp lines are keyed by tutorial step (docs/DESIGN.md section 7):
+ * `<step>` lines play in order when the step starts (one on screen at a time),
+ * `<step>.nudge` when the player stalls or does the wrong thing, and
+ * `<step>.done` when the step's action happens. Steps complete on the action,
+ * never on a timer.
+ */
+
+export const BOOT_CAMP_STEPS = [
+  'throw', 'keep', 'reroll', 'execute', 'clock', 'mult', 'order', 'market', 'boss', 'graduate',
+] as const;
+export type BootCampStep = typeof BOOT_CAMP_STEPS[number];
+
+export type GhostKey =
+  | BootCampStep | `${BootCampStep}.nudge` | `${BootCampStep}.done`
+  | 'welcome' | 'skip' | 'breach' | 'bossDown' | 'traced' | 'market' | 'marketIdle' | 'lastExecute'
+  | 'firstBoss' | 'firstEdition' | 'firstJunk' | 'firstSpecial'
+  | `boss.${string}`;
+
+export interface GhostVoice {
+  id: 'ghost';
+  persona: string;
+  brief: string;
+  voice: { wave: OscillatorType; pitch: number; jitter: number; rate: number };
+  channel: { handle: string; header: string; prefix: string };
+  lines: Partial<Record<GhostKey, string[]>>;
+}
+
+export const GHOST: GhostVoice = {
+  id: 'ghost',
+  persona: 'GHOST',
+  brief: 'Your fixer. Ex-corp security turned contractor, on their third coffee. Has seen every boss protocol and is unimpressed by all of them. Dry, competent, slightly tired. Never panics on comms. On your side, mostly.',
+  voice: { wave: 'triangle', pitch: 300, jitter: 0.04, rate: 17 },
+  channel: { handle: 'ghost@sec-chan', header: '[sec-chan] e2e channel up. fingerprint verified. it\'s me.', prefix: '[ghost]' },
+  lines: {
+    // ---- Boot Camp -----------------------------------------------------------
+    welcome: [
+      'Comms up. GHOST here. First job? Thought so. I\'ll walk you through it.',
+      'Played before? Say so and I\'ll go back to my coffee.',
+    ],
+    skip: ['Fine. Go. I\'ll be on this channel when it goes wrong.'],
+
+    throw: [
+      'This is a training node. Nothing you break here counts. Try to break it anyway.',
+      'Hit ROLL. Throw the dice at the wall.',
+    ],
+    'throw.nudge': ['ROLL. Bottom right. The big one. I\'ll wait. I\'m very good at waiting.'],
+    'throw.done': ['Every number on those dice is Bits. Bits are what you hit with.'],
+
+    keep: ['Those two sixes are the best thing on the table. Click them to lock them.'],
+    'keep.nudge': [
+      'The sixes. Click both. Locked dice stay put.',
+      'Not that one. The sixes. The big numbers. Yes. Those.',
+    ],
+    'keep.done': ['Locked. They won\'t move. Everything else is up for grabs.'],
+
+    reroll: ['Now REROLL. Locked dice stay, the rest get thrown again.'],
+    'reroll.nudge': ['REROLL, next to the big button. You only get a few per execute, so they\'re worth something.'],
+    'reroll.done': ['Three sixes. That\'s a combo, the game tags it for you. Combos pay extra.'],
+
+    execute: ['EXECUTE. Dice pay out left to right, Bits stack up, then Bits times Mult hits the wall. Watch the numbers.'],
+    'execute.nudge': ['EXECUTE. Big button. Then just watch.'],
+    'execute.done': ['Bits times Mult. That\'s the whole job. Everything else is making those two numbers bigger.'],
+
+    clock: [
+      'See the pips on the left? Executes. Run out before the wall does and they trace you.',
+      'One more should do it. Roll, keep the good ones, execute.',
+    ],
+    'clock.nudge': ['Roll again. You\'ve got executes left. Not many. That\'s the point.'],
+    'clock.done': ['Breached. That\'s a node. Five of those and you meet whatever runs the server.'],
+
+    mult: ['New die for you: VIRUS. It pays Mult instead of Bits. Mult multiplies everything.'],
+    'mult.nudge': ['Keep the VIRUS die. Mult is where the real numbers live.'],
+    'mult.done': ['Felt that? One die of Mult beat three dice of Bits. Remember that feeling.'],
+
+    order: [
+      'I put two artifacts in your rig. Wrong way round. On purpose. They fire left to right.',
+      'Drag BOTNET to the left of QUANTUM CORE and watch the preview.',
+    ],
+    'order.nudge': ['Grab BOTNET. Drag it left. The preview will tell you I\'m right.'],
+    'order.done': ['Same parts, bigger hit. Plus Mult first, then times Mult. Always check the preview.'],
+
+    market: ['Market. Scrap buys gear. Three kinds: dice, abilities, artifacts. Pick one.'],
+    'market.nudge': ['Anything. Pick anything. You can\'t take scrap with you when you\'re traced.'],
+    'market.done': ['Good pick. Probably. We\'ll find out.'],
+
+    boss: [
+      'Node five is a boss protocol. Every one breaks exactly one rule. Read the card.',
+      'This is a training dog. It eats any die showing three or less. Keep the big numbers.',
+    ],
+    'boss.nudge': ['Low dice get eaten here. Lock the high ones, reroll the rest.'],
+    'boss.done': ['Protocol down. The real ones don\'t go that quietly. They talk. A lot.'],
+
+    graduate: [
+      'That\'s the job. Pick a threat level and go find a real server.',
+      'I\'ll be on this channel. Try not to make me listen to you get traced.',
+    ],
+    'graduate.done': ['Go. I\'ll put the kettle on.'],
+
+    // ---- Contextual hints, once each ------------------------------------------
+    firstBoss: ['Boss protocol. One rule, broken on purpose. It\'s on the card. They will also tell you. Loudly.'],
+    firstEdition: ['That die has an edition. Foil, holo, whatever it is, it changes what it pays. Hover it.'],
+    firstJunk: ['Junk die. Coins, gum, batteries. They bend a rule instead of rolling big. Weird is good.'],
+    firstSpecial: ['Mirror, chrono, coin. The odd dice read the others. Order on the table matters with those.'],
+
+    // ---- General ------------------------------------------------------------
+    breach: [
+      'Node down. Keep moving.',
+      'Clean. Do it again.',
+      'In and out. Nobody saw. Probably.',
+    ],
+    bossDown: [
+      'Protocol down. That one will remember you. They all do.',
+      'Nice. Pull what you can and migrate before their SOC wakes up.',
+    ],
+    traced: [
+      'They\'ve got your session. Jack out. We go again.',
+      'Traced. Happens to everyone. Happens to you a lot.',
+    ],
+    marketIdle: ['Spend it. Scrap in your pocket doesn\'t breach anything.'],
+    lastExecute: ['Last execute. Make the preview say lethal or make your peace.'],
+
+    // ---- After each boss intro: what GHOST knows about them -------------------
+    'boss.antivirus': ['SCRUBB. Signature-based, older than you. Quarantines one die every roll, at random. Roll more than you need.'],
+    'boss.encryption': ['KEYMASTER. Lives in an HSM, insufferable about it. No pair, ten percent damage. Bring pairs or bring nothing.'],
+    'boss.watchdog': ['GOOD BOY eats anything showing three or less. Don\'t feed the dog.'],
+    'boss.ratelimiter': ['THROTTLE only lets your three best dice score. Quality over quantity. Like her customer service.'],
+    'boss.wraith': ['VEX heals twelve percent after every hit. Don\'t chip at it. Save up and hit once, hard.'],
+    'boss.ransomware': ['LENNY takes three scrap per execute. Can\'t pay, half damage. Count your scrap before you swing.'],
+    'boss.sandbox': ['MOTHER locks your abilities for the whole fight. Dice only. Don\'t let her get in your head. She will try.'],
+    'boss.revenant': ['LAZARUS comes back once at forty percent. You\'re killing it twice. Budget your executes.'],
+  },
+};

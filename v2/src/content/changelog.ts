@@ -1,0 +1,81 @@
+/**
+ * Updates and dev notes, shown from the title screen (UPDATES). Newest first.
+ * Add an entry here with every release; the title shows a NEW badge until the
+ * player has opened the newest one.
+ *
+ * Written for players: what changed and why it matters, in plain words.
+ */
+
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  title: string;
+  /** What changed, one line each. */
+  changes: string[];
+  /** A note from the developer, optional. */
+  note?: string;
+}
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.0.0-alpha.3',
+    date: '2026-12-20',
+    title: 'Settings, captions and a cleaner table',
+    changes: [
+      'New SETTINGS menu: volumes, screen shake, flashes, vignette, animation and text speed, captions, hints.',
+      'Esc pauses a run: resume, settings, copy seed, abandon.',
+      'The terminal moved onto the laptop on your bench. Bosses now talk in captions; press Tab for the full session.',
+      'Hold Space (or the mouse) to fast-forward a payout.',
+      'Hover a die to see what it is and what it does.',
+      'F toggles fullscreen.',
+      'The game remembers your last threat level.',
+    ],
+    note: 'The docked terminal made the table feel cramped. The table is the game, so it gets the whole screen back.',
+  },
+  {
+    version: '2.0.0-alpha.2',
+    date: '2026-12-20',
+    title: 'The bench, the machines, the voices',
+    changes: [
+      'Every boss is now a machine across the table, with its face on its own screen.',
+      'Your deck is wired in: patch and console cables, a managed switch, a laptop. Payloads pulse down the cables.',
+      'Bosses talk to you in a terminal session, react to what you do on the table, and tell stories mid-fight.',
+      'Boss intros and outros, with replies you can pick. They remember if they beat you.',
+      'First voice-acted lines for every boss and for GHOST.',
+      'Sharper dice, and throws that settle in under two seconds.',
+    ],
+  },
+  {
+    version: '2.0.0-alpha.1',
+    date: '2026-12-19',
+    title: 'v2: a new game around the same loop',
+    changes: [
+      'Rebuilt from scratch: real 3D dice rendered as pixel art, a native-feeling single-screen UI.',
+      'Every die, artifact, ability and boss rule from v1, rebuilt and tested.',
+      'The black market between nodes. Drag artifact cartridges to reorder your rig; the preview updates live.',
+      'Boot Camp: a rigged first run that teaches by doing, with GHOST on comms.',
+      'Runs save on this device. CONTINUE picks up where you left off.',
+      'Adaptive synth music that follows the tension of the fight.',
+    ],
+    note: 'v1 proved the loop. v2 is about making it feel like a game you would find on a shelf, not a tab.',
+  },
+];
+
+/** Dev notes: what is being worked on, and what is known to be rough. */
+export const DEV_NOTES = {
+  next: [
+    'Artifacts as real objects on the bench',
+    'A node map between servers',
+    'Portrait layout for phones',
+    'Leaderboards and tournaments (from v1)',
+    'Story mode: contracts for each corporation',
+  ],
+  known: [
+    'The firewall lattice can cover part of the screen on the widest machines.',
+    'The battery die\'s number can read sideways.',
+    'Music and sound mix still need a careful listen.',
+    'Most boss lines use synth voices until the full cast is recorded.',
+  ],
+};
+
+export const LATEST_VERSION = CHANGELOG[0].version;
