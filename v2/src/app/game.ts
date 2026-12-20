@@ -31,6 +31,7 @@ import { DEFAULT_SETTINGS, getSettings, setSettings, textScale } from './setting
 import { getAudioSettings, setAudioSettings } from '../audio/core';
 import { Menu, type MenuRow } from '../ui/menu';
 import { UpdatesView } from '../ui/updates-view';
+import { drawTitleLogo } from '../ui/logo';
 import { LATEST_VERSION } from '../content/changelog';
 import { generateOffers } from '../engine/market';
 import { DevMenu, type DevHost, type DevRunOptions } from '../devtools';
@@ -1643,23 +1644,16 @@ export class Game {
 
   private drawTitle(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     // Darken the top so the logo sits on something.
-    const grd = ctx.createLinearGradient(0, 0, 0, h * 0.55);
-    grd.addColorStop(0, 'rgba(11,10,18,0.92)');
+    const grd = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+    grd.addColorStop(0, 'rgba(11,10,18,0.94)');
+    grd.addColorStop(0.55, 'rgba(11,10,18,0.52)');
     grd.addColorStop(1, 'rgba(11,10,18,0)');
     ctx.fillStyle = grd;
-    ctx.fillRect(0, 0, w, h * 0.55);
+    ctx.fillRect(0, 0, w, h * 0.56);
 
     const cx = w / 2;
     const portrait = w < h;
-    const top = Math.round(h * (portrait ? 0.14 : 0.1));
-    drawText(ctx, 'HACK THE', cx, top, { color: PAL.dust, scale: portrait ? 2 : 3, align: 'center' });
-    const big = portrait ? 7 : w < 600 ? 7 : 9;
-    const y2 = top + (portrait ? 20 : 26);
-    const jitter = Math.sin(this.time * 23) > 0.96 ? 2 : 0;
-    drawText(ctx, 'DICE', cx - 2 - jitter, y2, { color: PAL.cyan, scale: big, align: 'center', shadow: null, alpha: 0.85 });
-    drawText(ctx, 'DICE', cx + 2 + jitter, y2 + 1, { color: PAL.magenta, scale: big, align: 'center', shadow: null, alpha: 0.85 });
-    drawText(ctx, 'DICE', cx, y2, { color: PAL.bone, scale: big, align: 'center', shadow: PAL.void });
-    drawText(ctx, portrait ? 'A DICE ROGUELIKE' : 'A DICE ROGUELIKE OF CORPORATE INTRUSION', cx, y2 + 7 * big + 8, { color: PAL.dust, align: 'center' });
+    drawTitleLogo(ctx, w, h, this.time);
 
     // Threat level selector + start.
     const diff = DIFFICULTIES[DIFF_ORDER[this.diffIndex]];
