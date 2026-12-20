@@ -39,7 +39,7 @@ function bracketTexture(color: string): THREE.CanvasTexture {
 
 export class WorldScene {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(33, 16 / 9, 1, 100);
+  readonly camera = new THREE.PerspectiveCamera(33, 16 / 9, 2, 75);
   readonly bounds = BOUNDS;
   readonly views = new Map<number, DieView>();
   private markerTex = { lock: bracketTexture(PAL.lime), hover: bracketTexture(PAL.cyan), refused: bracketTexture(PAL.red), limited: bracketTexture(PAL.amber) };
@@ -83,14 +83,15 @@ export class WorldScene {
     // Tray: a base slab, the floor, and four bevelled lips.
     const { hx, hz, wallHeight } = BOUNDS;
     const base = new THREE.Mesh(new THREE.BoxGeometry(hx * 2 + 1.2, 0.36, hz * 2 + 1.2), toon({ color: PAL.gun1 }));
-    base.position.y = -0.18;
+    // Keep the slab top well below the tray floor plane (y = 0.001) to prevent z-fighting.
+    base.position.y = -0.22;
     base.receiveShadow = true;
     base.castShadow = true;
     s.add(base);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2, hz * 2),
-      toon({ map: canvasTexture(paintTrayFloor(Math.round(hx * 32), Math.round(hz * 32))) }));
+      toon({ map: canvasTexture(paintTrayFloor(Math.round(hx * 32), Math.round(hz * 32))), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.001;
+    floor.position.y = 0.002;
     floor.receiveShadow = true;
     s.add(floor);
     const rimTex = canvasTexture(paintRim(64, 8));
@@ -121,9 +122,9 @@ export class WorldScene {
     s.add(io);
     const deckPort = (x: number, label2: string, plug: CableEnd['plug']): CableEnd => {
       io.add(box(0.18, 0.14, 0.03, '#0b0a12', [x, -0.08, -0.26]));
-      io.add(decal(0.5, 0.1, label(label2, PAL.bone, null), [x, -0.08, -0.27], [0, Math.PI, 0]));
+      io.add(decal(0.5, 0.1, label(label2, PAL.bone, null), [x, -0.08, -0.29], [0, Math.PI, 0]));
       io.updateMatrixWorld(true);
-      return { p: new THREE.Vector3(x + -0.4, wallHeight + 0.05 - 0.08, -hz - 0.72 - 0.27), n: new THREE.Vector3(0, 0, -1), plug };
+      return { p: new THREE.Vector3(x + -0.4, wallHeight + 0.05 - 0.08, -hz - 0.72 - 0.29), n: new THREE.Vector3(0, 0, -1), plug };
     };
     this.deck = { lan: deckPort(2.0, 'LAN', 'rj45'), console: deckPort(-1.0, 'CONSOLE', 'rj45'), usb: deckPort(-2.4, 'USB', 'usb') };
 
@@ -158,7 +159,8 @@ export class WorldScene {
     this.keyLight.shadow.mapSize.set(1024, 1024);
     const sc = this.keyLight.shadow.camera;
     sc.left = -14; sc.right = 14; sc.top = 13; sc.bottom = -12; sc.near = 1; sc.far = 50;
-    this.keyLight.shadow.bias = -0.0015;
+    this.keyLight.shadow.bias = -0.003;
+    this.keyLight.shadow.normalBias = 0.02;
     s.add(this.keyLight);
     this.fillLight = new THREE.DirectionalLight('#9fd8ff', 0.7);
     this.fillLight.position.set(-8, 6, 12);

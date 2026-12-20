@@ -244,6 +244,9 @@ export class Machine {
     this.screenMat = new THREE.ShaderMaterial({
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
       fragmentShader: screenFrag,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
       uniforms: {
         map: { value: this.screenTex }, glitch: { value: 0 }, off: { value: 0 }, time: { value: 0 },
         flash: { value: 0 }, crt: { value: s.crt ? 1 : 0 }, res: { value: new THREE.Vector2(96, 72) },

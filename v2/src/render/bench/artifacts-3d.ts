@@ -701,12 +701,12 @@ export class ArtifactShelf {
     this.root.add(chassis);
 
     // Front bay legend decal facing the player camera
-    this.root.add(decal(0.68, 0.13, label('BAY 01-08', PAL.bone, PAL.gun1), [0, RAIL_H - 0.14, RAIL_LEN / 2 + 0.006]));
+    this.root.add(decal(0.68, 0.13, label('BAY 01-08', PAL.bone, PAL.gun1), [0, RAIL_H - 0.14, RAIL_LEN / 2 + 0.03]));
 
     // Front power-bus accent strip (can be tinted by CorpVisualTheme)
     this.railAccentMat = lit(PAL.cyan);
     const accentStrip = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.04, 0.02), this.railAccentMat);
-    accentStrip.position.set(0, RAIL_H - 0.30, RAIL_LEN / 2 + 0.008);
+    accentStrip.position.set(0, RAIL_H - 0.30, RAIL_LEN / 2 + 0.025);
     this.root.add(accentStrip);
 
     // ---- 8 interactive bay slots --------------------------------------------

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { drawText } from '../../ui/pixel-font';
 import { canvasTexture } from '../painters';
-import { toon } from './materials';
+import { glowOnly, toon } from './materials';
 
 export type V3 = [number, number, number];
 
@@ -89,11 +89,13 @@ export function painted(w: number, h: number, draw: (ctx: CanvasRenderingContext
 /** A flat label or panel facing +z (a sticker, a poster, a port legend). */
 export function decal(w: number, h: number, tex: THREE.Texture, pos: V3, rot: V3 = [0, 0, 0], lit = false): THREE.Mesh {
   const mat = lit
-    ? new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5 })
-    : toon({ map: tex, transparent: true, alphaTest: 0.5 });
+    ? new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+    : toon({ map: tex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   m.receiveShadow = !lit;
-  return place(m, pos, rot);
+  // Keep alpha-tested decals out of the normal pass so MeshNormalMaterial doesn't
+  // draw solid opaque rectangles that flicker creases over walls and panels.
+  return glowOnly(place(m, pos, rot));
 }
 
 /** Text label texture: pixel font on a coloured ground (bg null for transparent). */

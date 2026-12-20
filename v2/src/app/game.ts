@@ -103,6 +103,7 @@ export class Game {
   private boxes = { bits: { x: 0, y: 0, w: 0, h: 0 }, mult: { x: 0, y: 0, w: 0, h: 0 }, dmg: { x: 0, y: 0, w: 0, h: 0 } };
   private lastMigrated = false;
   private leakFloatAt = 0;
+  private leakSaveAt = 0;
   private rig = new RigView(() => this.run, {
     onReorder: () => {
       sfx.click(); this.updatePreview(); this.persist(); this.boot?.event({ t: 'reordered' });
@@ -690,20 +691,49 @@ export class Game {
       localStorage.removeItem(SAVE_KEY);
       return;
     }
+    const s = this.run.state;
+    if (s.phase === 'traced') {
+      localStorage.removeItem(SAVE_KEY);
+      this.run = null;
+      return;
+    }
     this.story = null;
     this.devCheated = false;
     this.screen = 'run';
     this.overlay = null;
+    this.busy = false;
     this.world.drift = 0;
-    this.world.syncPool(this.run.state.dice);
-    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    this.world.syncPool(s.dice);
+    this.world.setArtifacts(s.artifacts, s.editions);
     this.world.setCorpTheme(this.run.corp.id);
     this.lastCorpId = this.run.corp.id;
-    if (this.run.state.phase === 'shop') {
+    if (s.phase === 'shop') {
       this.market.open();
       music.setMood('market');
       this.hints.checkShop(this.run, this.dialogue, false);
-    } else this.beginNodePresentation();
+    } else if (s.phase === 'breached') {
+      this.beginNodePresentation({ resumed: true, skipIntro: true });
+      this.world.setIntegrity(0);
+      this.hp.set(0, true);
+      const { reward, interest } = this.run.breachReward();
+      this.overlay = { kind: 'breach', reward, interest, migrated: s.node >= NODES_PER_SERVER, contractDone: false, t: 0 };
+      this.busy = false;
+    } else {
+      const midNode = s.phase !== 'ready' || s.executes < s.maxExecutes || s.enemy.hp < s.enemy.max;
+      this.beginNodePresentation({ resumed: true, skipIntro: midNode });
+      if (s.phase === 'manip') {
+        for (const d of s.dice) {
+          this.world.setDieValue(d.id, d.value, false);
+          this.world.setLocked(d.id, d.locked);
+        }
+        this.world.refreshFaces(s.dice);
+        this.markRefusals();
+        this.updatePreview();
+      } else if (s.phase === 'leaking') {
+        this.world.setIntegrity(s.enemy.hp / Math.max(1, s.enemy.max));
+        this.hp.set(s.enemy.hp, true);
+      }
+    }
   }
 
   /** Save the run, so closing the tab never costs it. Sandbox/story/tutorial runs are not saved. */
@@ -714,16 +744,17 @@ export class Game {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(run.serialize())); } catch { /* storage full or blocked */ }
   }
 
-  private beginNodePresentation(): void {
+  private beginNodePresentation(opts: { resumed?: boolean; skipIntro?: boolean } = {}): void {
     const run = this.run!;
     const s = run.state;
     const corpId = run.corp.id;
     this.world.setCorpTheme(corpId);
     this.world.setArtifacts(s.artifacts, s.editions);
     this.world.resetNode(!!s.enemy.boss, s.enemy.boss);
+    this.world.setIntegrity(s.enemy.hp / Math.max(1, s.enemy.max));
     for (const d of s.dice) this.world.setRefused(d.id, null);
     this.hp.set(s.enemy.hp, true);
-    this.hpGhost = 1;
+    this.hpGhost = s.enemy.hp / Math.max(1, s.enemy.max);
     this.bits.set(0, true); this.mult.set(1, true); this.dmg.set(0, true);
     this.preview = null;
     this.monitor.setBoss(s.enemy.boss);
@@ -740,21 +771,21 @@ export class Game {
       music.setMood('boss', s.enemy.boss);
     } else music.setMood('node');
     this.updateIntensity();
-    if (!s.enemy.boss) {
+    if (!s.enemy.boss && !opts.skipIntro) {
       this.showBanner(s.enemy.name, `${run.corp.name} · NODE ${s.node} OF ${NODES_PER_SERVER}`, PAL.bone, 2);
       if (corpId !== this.lastCorpId && !this.boot) this.dialogue.corpSay(corpId, 'greet');
     }
     this.lastCorpId = corpId;
     this.handleNotices(run.takeNotices());
-    this.persist();
-    if (s.enemy.boss) {
+    if (!opts.resumed) this.persist();
+    if (s.enemy.boss && !opts.skipIntro) {
       // The protocol introduces itself in the terminal before anyone rolls.
       this.busy = true;
       void this.dialogue.intro().then(() => {
         this.busy = false;
         if (this.run === run) this.hints.checkNode(run, this.dialogue, !!this.boot);
       });
-    } else {
+    } else if (!opts.skipIntro) {
       this.hints.checkNode(run, this.dialogue, !!this.boot);
       this.hints.observeTurn(run, this.dialogue);
     }
@@ -862,6 +893,7 @@ export class Game {
     if (script) run.scriptRolls(script);
     const ids = run.roll();
     if (!ids.length) return;
+    this.persist();
     this.bits.set(0, true); this.mult.set(1, true); this.dmg.set(0, true);
     this.dialogue.observe({ kind: 'roll', count: ids.length });
     this.throwFor(ids, first);
@@ -874,6 +906,7 @@ export class Game {
     if (script && this.run.state.phase === 'manip' && this.run.state.rerolls > 0) this.run.scriptRolls(script);
     const ids = this.run.reroll();
     if (!ids) { sfx.deny(); return; }
+    this.persist();
     this.throwFor(ids, false);
     this.dialogue.observe({ kind: 'reroll', dieIds: ids, rerollsUsed: this.run.state.rerollsSpent, rerollsLeft: this.run.state.rerolls });
   }
@@ -882,6 +915,7 @@ export class Game {
     if (!this.run || this.busy || !this.gate('lock')) return;
     const locked = this.run.toggleLock(id);
     if (locked === null) return;
+    this.persist();
     sfx.lock(locked);
     this.updatePreview();
     const die = this.dieViews().find(d => d.id === id);
@@ -913,6 +947,9 @@ export class Game {
     const pre = run.preview(this.world.payoutOrder());
     const out = run.execute(this.world.payoutOrder());
     if (!out) return;
+    // Commit the spent execute and damage BEFORE playback so exiting/reloading
+    // mid-animation can never refund a free execution.
+    this.persist();
     this.dialogue.observe({ kind: 'execute', bits: pre.bits, mult: pre.mult, rerollsUsed: run.state.rerollsSpent });
     this.busy = true;
     this.scoring = true;
@@ -1111,6 +1148,7 @@ export class Game {
         this.monitor.die();
         void sleep(700).then(() => this.dialogue.outro('defeat')).then(show);
       } else setTimeout(show, 900);
+      this.persist();
     }
   }
 
@@ -1162,7 +1200,8 @@ export class Game {
     }
     if (tick.outcome === 'breached') this.onBreach();
     else if (tick.outcome === 'traced') this.onTraced();
-    else if (tick.outcome === 'restored') this.handleNotices(run.takeNotices());
+    else if (tick.outcome === 'restored') { this.handleNotices(run.takeNotices()); this.persist(); }
+    else if (this.time > this.leakSaveAt) { this.leakSaveAt = this.time + 1; this.persist(); }
   }
 
   // ---- Abilities and the market ---------------------------------------------
@@ -1179,6 +1218,7 @@ export class Game {
       this.handleNotices(run.takeNotices());
       return;
     }
+    this.persist();
     sfx.click();
     this.showBanner(name, res.message.toUpperCase(), PAL.cyan, 1.4);
     for (const c of res.changes) {
@@ -1254,7 +1294,7 @@ export class Game {
   }
 
   private continueAfterBreach(): void {
-    if (!this.run) return;
+    if (!this.run || this.busy || this.dialogue.inScene) return;
     sfx.click();
     if (this.story?.completed) {
       this.overlay = null;
@@ -1448,6 +1488,8 @@ export class Game {
       }
     });
     addEventListener('keyup', e => { if (e.key === ' ') this.holdFF = false; });
+    addEventListener('pagehide', () => this.persist());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.persist(); });
     addEventListener('resize', () => {
       if (this.pipe.resize()) this.world.setAspect(this.pipe.vp.w, this.pipe.vp.h);
     });
@@ -1588,7 +1630,16 @@ export class Game {
     // Talk: an intro/outro is its own scene; otherwise speech is a caption, and
     // the full session only appears when the player opens it.
     this.replyRects = [];
-    if (this.screen === 'run' && this.showTerminal && !this.inMarket && !this.overlay) {
+    if (this.inMarket) {
+      this.market.draw(ctx, w, h, this.time);
+      this.market.drawOfferTooltip(ctx, w, h);
+    } else if (this.screen === 'run' && !this.overlay && this.rig.hover) {
+      const tip = this.rig.tooltipLines();
+      if (tip) drawTooltip(ctx, this.rig.hover.rect, w, h, tip, (t, width) => wrap(t, width));
+    }
+    this.fx.draw(ctx);
+    if (this.overlay) this.drawOverlay(ctx, w, h);
+    if (this.screen === 'run' && this.showTerminal) {
       if (this.dialogue.inScene) this.dialogue.draw(ctx, w, h, { terminal: this.termRect(w, h) });
       else if (this.termOpen) {
         ctx.fillStyle = 'rgba(11,10,18,0.72)';
@@ -1597,16 +1648,6 @@ export class Game {
         drawText(ctx, 'TAB / ESC CLOSE · WHEEL SCROLLS · 1-3 REPLY', w / 2, h - 58, { color: PAL.dust, align: 'center' });
       } else this.drawCaption(ctx, w, h);
     }
-    if (this.inMarket) {
-      this.market.draw(ctx, w, h, this.time);
-      this.market.drawOfferTooltip(ctx, w, h);
-    }
-    else if (this.screen === 'run' && !this.overlay && this.rig.hover) {
-      const tip = this.rig.tooltipLines();
-      if (tip) drawTooltip(ctx, this.rig.hover.rect, w, h, tip, (t, width) => wrap(t, width));
-    }
-    this.fx.draw(ctx);
-    if (this.overlay) this.drawOverlay(ctx, w, h);
     // Boot Camp's channel sits over everything, the market included.
     if (this.boot && this.screen === 'run') {
       this.boot.draw(ctx, w, this.inMarket ? h - 104 : 46, h, this.inMarket);
@@ -1922,37 +1963,95 @@ export class Game {
     drawTooltip(ctx, { x: Math.round(p.x - 10), y: Math.round(p.y - 24), w: 20, h: 20 }, w, h, { title: info.name, color: info.color, lines }, (t, width) => wrap(t, width));
   }
 
-  /** Who is talking, as a subtitle over the near edge of the table, plus any replies on offer. */
+  /**
+   * Who is talking, docked outside the dice tray play zone (and outside the
+   * market offer cards / rig), plus any replies on offer.
+   */
   private drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     const term = this.dialogue.terminal;
     const c = getSettings().captions ? term.caption() : null;
     const options = term.offered;
     if (!c && !options.length) return;
-    const cw = Math.min(440, w - (w < h ? 20 : 80));
-    const x = Math.round((w - cw) / 2);
-    let y = h - (w < h ? 190 : 160);
+    const portrait = w < h;
+    const fitLines = (raw: string[], maxLines: number): string[] => {
+      if (raw.length <= maxLines) return raw;
+      const kept = raw.slice(0, maxLines);
+      kept[maxLines - 1] = kept[maxLines - 1].length > 1 ? `${kept[maxLines - 1].slice(0, -1)}…` : '…';
+      return kept;
+    };
+
+    let cw: number;
+    let x: number;
+    let y: number;
+    let maxLines: number;
+    let stackReplies: boolean;
+
+    if (this.overlay) {
+      // Post-breach / traced overlay: sit neatly above the centered card.
+      cw = Math.min(400, w - 24);
+      x = Math.round((w - cw) / 2);
+      y = 8;
+      maxLines = 2;
+      stackReplies = false;
+    } else if (this.inMarket) {
+      // Market: sit cleanly between the rig/dice row and the bottom buttons/status line.
+      cw = Math.min(440, w - 24);
+      x = Math.round((w - cw) / 2);
+      y = h - 62; // bottom anchor (shifted up by box height below)
+      maxLines = 2;
+      stackReplies = false;
+    } else if (!portrait && w >= 520) {
+      // Mid-battle landscape: pin to the upper-left wall/pegboard clear of both
+      // the boss machine screen (center) and the entire dice tray (lower half).
+      cw = Math.min(212, Math.floor(w * 0.34));
+      x = 8;
+      y = 56;
+      maxLines = 4;
+      stackReplies = true;
+    } else {
+      // Mid-battle portrait / narrow: sit in the empty wall band under the HP bar.
+      cw = w - 16;
+      x = 8;
+      y = portrait ? 82 : 56;
+      maxLines = 3;
+      stackReplies = false;
+    }
+
+    let boxBottom = y;
     if (c) {
-      const lines = wrap(c.text, cw - 14);
-      const typedLines = wrap(c.typed, cw - 14);
+      const fullLines = fitLines(wrap(c.text, cw - 14), maxLines);
+      const typedLines = fitLines(wrap(c.typed, cw - 14), maxLines);
       const fade = c.done ? Math.max(0, 1 - Math.max(0, c.age - 1.8) / 0.7) : 1;
-      const ch = 15 + lines.length * 9 + 3;
-      y = h - (w < h ? 172 : 124) - ch;
-      panel(ctx, { x, y, w: cw, h: ch }, { fill: PAL.void, edge: mix(PAL.void, c.tagColor, 0.7), alpha: 0.88 * fade });
+      const ch = 15 + fullLines.length * 9 + 3;
+      if (this.inMarket) y = h - 62 - ch;
+      boxBottom = y + ch;
+      panel(ctx, { x, y, w: cw, h: ch }, { fill: PAL.void, edge: mix(PAL.void, c.tagColor, 0.7), alpha: 0.9 * fade });
       drawText(ctx, c.tag.replace(/[<>:]+$/, '').toUpperCase(), x + 7, y + 4, { color: c.tagColor, alpha: fade });
       typedLines.forEach((l, i) => drawText(ctx, l, x + 7, y + 15 + i * 9, { color: PAL.bone, alpha: fade }));
     }
     if (options.length) {
-      const bw = Math.min(150, Math.floor((cw - (options.length - 1) * 6) / options.length));
-      const total = options.length * bw + (options.length - 1) * 6;
-      const oy = c ? y - 20 : h - 132;
-      options.forEach((o, i) => {
-        const r = { x: Math.round((w - total) / 2) + i * (bw + 6), y: oy, w: bw, h: 15 };
-        this.replyRects.push(r);
-        const hov = inRect(r, this.pointer.x, this.pointer.y);
-        panel(ctx, r, { fill: hov ? mix(PAL.void, PAL.lime, 0.25) : PAL.void, edge: PAL.lime });
-        const label = o.label.length > 26 ? `${o.label.slice(0, 25)}…` : o.label;
-        drawText(ctx, `> ${label}`, r.x + 5, r.y + 4, { color: PAL.lime });
-      });
+      if (stackReplies) {
+        options.forEach((o, i) => {
+          const r = { x, y: (c ? boxBottom + 4 : y) + i * 18, w: cw, h: 15 };
+          this.replyRects.push(r);
+          const hov = inRect(r, this.pointer.x, this.pointer.y);
+          panel(ctx, r, { fill: hov ? mix(PAL.void, PAL.lime, 0.25) : PAL.void, edge: PAL.lime });
+          const label = o.label.length > 26 ? `${o.label.slice(0, 25)}…` : o.label;
+          drawText(ctx, `> ${label}`, r.x + 5, r.y + 4, { color: PAL.lime });
+        });
+      } else {
+        const bw = Math.min(150, Math.floor((cw - (options.length - 1) * 6) / options.length));
+        const total = options.length * bw + (options.length - 1) * 6;
+        const oy = this.inMarket ? (c ? y - 19 : h - 77) : (c ? boxBottom + 4 : y);
+        options.forEach((o, i) => {
+          const r = { x: Math.round(x + (cw - total) / 2) + i * (bw + 6), y: oy, w: bw, h: 15 };
+          this.replyRects.push(r);
+          const hov = inRect(r, this.pointer.x, this.pointer.y);
+          panel(ctx, r, { fill: hov ? mix(PAL.void, PAL.lime, 0.25) : PAL.void, edge: PAL.lime });
+          const label = o.label.length > 26 ? `${o.label.slice(0, 25)}…` : o.label;
+          drawText(ctx, `> ${label}`, r.x + 5, r.y + 4, { color: PAL.lime });
+        });
+      }
     }
   }
 

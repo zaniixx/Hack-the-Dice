@@ -220,8 +220,8 @@ export class Bench {
     this.signCanvas.width = 64;
     this.signCanvas.height = 22;
     this.signTex = canvasTexture(this.signCanvas);
-    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 0.62), new THREE.MeshBasicMaterial({ map: this.signTex }));
-    signFace.position.set(0, 0, 0.06);
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 0.62), new THREE.MeshBasicMaterial({ map: this.signTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    signFace.position.set(0, 0, 0.072);
     signGroup.add(signFace);
     g.add(signGroup);
     this.drawCorpSign(CORP_VISUALS.omnidyne);
@@ -231,7 +231,7 @@ export class Bench {
     g.add(box(4.4, 0.45, 0.25, '#24222f', [-5.5, 3.2, pz]));
     for (let i = 0; i < 24; i++) g.add(box(0.13, 0.11, 0.02, '#0b0a12', [-7.4 + i * 0.165, 3.18, pz + 0.13]));
     for (let i = 0; i < 6; i++) this.leds.add(g, [-7.4 + i * 0.66, 3.34, pz + 0.13], '#a6ff4d', { size: [0.04, 0.03, 0.02] });
-    g.add(decal(1.1, 0.13, label('PATCH A 01-24', '#e8e2d0', null), [-6.6, 3.5, pz + 0.01]));
+    g.add(decal(1.1, 0.13, label('PATCH A 01-24', '#e8e2d0', null), [-6.6, 3.5, pz + 0.02]));
     const loopColors = ['#2f6bd8', '#ffb63d', '#2f6bd8', '#a6ff4d', '#ff4d5e'];
     loopColors.forEach((c, i) => {
       const x = -7.2 + i * 0.75;
@@ -333,8 +333,8 @@ export class Bench {
     // A second, crushed one.
     g.add(cyl(0.22, 0.3, '#a6ff4d', [-9.2, y0 + 0.15, -0.6], [0.2, 0, 1.4], 8));
     // Sticky notes on the bench.
-    g.add(decal(0.6, 0.6, sticky(['admin', 'admin']), [8.4, y0 + 0.01, 0.8], [-Math.PI / 2, 0, 0.3]));
-    g.add(decal(0.6, 0.6, sticky(['vlan', '42'], '#7fd3ff'), [-8.2, y0 + 0.01, 1.5], [-Math.PI / 2, 0, -0.2]));
+    g.add(decal(0.6, 0.6, sticky(['admin', 'admin']), [8.4, y0 + 0.025, 0.8], [-Math.PI / 2, 0, 0.3]));
+    g.add(decal(0.6, 0.6, sticky(['vlan', '42'], '#7fd3ff'), [-8.2, y0 + 0.025, 1.5], [-Math.PI / 2, 0, -0.2]));
     // Cable spool against the wall.
     const spool = new THREE.Group();
     spool.add(cyl(1.0, 0.12, '#8a6446', [0, 1.0, -0.4], [Math.PI / 2, 0, 0], 12));
@@ -372,8 +372,8 @@ export class Bench {
       this.switchPorts.push({ p: new THREE.Vector3(x, 0.17, 0.57), n: new THREE.Vector3(0, 0, 1) });
     }
     sw.add(box(0.2, 0.12, 0.03, '#47e5ff', [1.0, 0.17, 0.56]));
-    sw.add(decal(0.4, 0.1, label('MGMT', '#e8e2d0', null), [1.0, 0.3, 0.57]));
-    sw.add(decal(1.4, 0.1, label('1 2 3 4 5 6 7 8', '#8f8aa0', null), [-0.23, 0.05, 0.57]));
+    sw.add(decal(0.4, 0.1, label('MGMT', '#e8e2d0', null), [1.0, 0.3, 0.585]));
+    sw.add(decal(1.4, 0.1, label('1 2 3 4 5 6 7 8', '#8f8aa0', null), [-0.23, 0.05, 0.585]));
     sw.position.set(7.4, y0, -6.2);
     sw.rotation.y = -0.35;
     g.add(sw);
@@ -394,7 +394,7 @@ export class Bench {
       ctx.fillStyle = '#3a3747';
       for (let y = 1; y < 14; y += 3) for (let x = 1 + (y % 2); x < 39; x += 3) ctx.fillRect(x, y, 2, 2);
       ctx.fillRect(12, 15, 16, 2);
-    }), [0, 0.205, 0.05], [-Math.PI / 2, 0, 0]));
+    }), [0, 0.22, 0.05], [-Math.PI / 2, 0, 0]));
     const lid = new THREE.Group();
     lid.add(box(2.3, 1.55, 0.12, olive, [0, 0.78, 0]));
     for (const [x, y] of [[-1.12, 0.05], [1.12, 0.05], [-1.12, 1.5], [1.12, 1.5]]) lid.add(box(0.2, 0.2, 0.18, '#24222f', [x, y, 0]));
@@ -403,11 +403,11 @@ export class Bench {
     this.termFallback.width = 96;
     this.termFallback.height = 64;
     this.termTex = canvasTexture(this.termFallback);
-    this.termMat = new THREE.MeshBasicMaterial({ map: this.termTex });
+    this.termMat = new THREE.MeshBasicMaterial({ map: this.termTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.16), this.termMat);
-    screen.position.set(0, 0.8, 0.08);
+    screen.position.set(0, 0.8, 0.095);
     lid.add(screen);
-    lid.add(decal(0.4, 0.4, sticky(['pw', '1234']), [0.9, 1.3, 0.07], [0, 0, 0.15]));
+    lid.add(decal(0.4, 0.4, sticky(['pw', '1234']), [0.9, 1.3, 0.105], [0, 0, 0.15]));
     lid.position.set(0, 0.2, -0.75);
     lid.rotation.x = -0.28;
     lap.add(lid);

@@ -21,7 +21,7 @@ function bezel(g: THREE.Group, w: number, h: number, d: number, color: string, p
   g.add(box(w, h, d, color, pos));
   // Dark recess behind the glass so the screen edge reads as an inset.
   g.add(box(screen.w + 0.08, screen.h + 0.08, 0.02, '#16151f', [pos[0], pos[1], pos[2] + d / 2 + 0.005]));
-  return [pos[0], pos[1], pos[2] + d / 2 + 0.02];
+  return [pos[0], pos[1], pos[2] + d / 2 + 0.04];
 }
 
 /** A row of RJ45 jacks with link/activity LEDs, on a front face at z. */
@@ -106,8 +106,8 @@ function appliance(): MachineParts {
   for (const x of [-1.4, 1.4]) for (const z of [-0.6, 0.6]) g.add(box(0.2, 0.08, 0.2, '#0b0a12', [x, 0.04, z]));
   g.add(box(W, H, D, '#3a3747', [0, 0.08 + H / 2, 0]));
   g.add(box(W + 0.02, 0.1, D + 0.02, '#ff4d5e', [0, 0.08 + H - 0.1, 0]));
-  g.add(decal(1.2, 0.5, vents(24, 10, '#3a3747', '#16151f'), [-1.0, 0.5, D / 2 + 0.01]));
-  jacks(g, leds, 8, -0.15, 0.42, D / 2 + 0.01);
+  g.add(decal(1.2, 0.5, vents(24, 10, '#3a3747', '#16151f'), [-1.0, 0.5, D / 2 + 0.03]));
+  jacks(g, leds, 8, -0.15, 0.42, D / 2 + 0.02);
   for (const [x, r] of [[-1.3, 0.35], [1.3, -0.35]] as const) {
     g.add(cyl(0.05, 1.4, '#16151f', [x, 1.3, -D / 2 + 0.1], [0.15, 0, r]));
   }
@@ -152,15 +152,15 @@ function antivirus(): MachineParts {
   }), [0, 0, 0.06]));
   drawer.position.set(-1.45, 0.55, 0.9);
   g.add(drawer);
-  portLabel(g, 'QUARANTINE', [-1.45, 0.3, 0.91], '#1c1a26', '#ffb63d');
+  portLabel(g, 'QUARANTINE', [-1.45, 0.3, 0.93], '#1c1a26', '#ffb63d');
   // CRT monitor on a riser.
   g.add(box(2.2, 0.2, 1.6, beigeDark, [0.75, 0.1, -0.1]));
   g.add(box(2.4, 2.0, 1.4, beige, [0.75, 1.25, 0.05]));
   g.add(box(1.7, 1.5, 1.0, beigeDark, [0.75, 1.25, -0.95]));
   const sp = bezel(g, 2.1, 1.75, 0.1, beigeDark, [0.75, 1.3, 0.75], { w: 1.86, h: 1.4 });
   leds.add(g, [1.7, 0.42, 0.78], '#a6ff4d', { steady: true });
-  g.add(decal(0.8, 0.2, label('PREMIUM', '#ff4fa3', '#e8e2d0'), [0.15, 0.4, 0.76]));
-  portLabel(g, 'COM1', [-1.15, 0.16, 0.91]);
+  g.add(decal(0.8, 0.2, label('PREMIUM', '#ff4fa3', '#e8e2d0'), [0.15, 0.4, 0.78]));
+  portLabel(g, 'COM1', [-1.15, 0.16, 0.93]);
   let open = 0;
   return {
     root: g, leds,
@@ -235,7 +235,7 @@ function watchdog(): MachineParts {
   const body = new THREE.Group();
   body.add(box(2.0, 0.85, 1.3, shell, [0, 0, 0]));
   body.add(box(2.04, 0.18, 1.34, '#ffb63d', [0, -0.3, 0]));
-  body.add(decal(0.9, 0.36, vents(20, 8, shell, '#8f8aa0'), [0.3, 0.05, 0.66]));
+  body.add(decal(0.9, 0.36, vents(20, 8, shell, '#8f8aa0'), [0.3, 0.05, 0.675]));
   for (let i = 0; i < 4; i++) leds.add(body, [-0.75 + i * 0.12, 0.25, 0.66], '#47e5ff', { rate: 2 + i });
   body.position.y = 1.15;
   g.add(body);
@@ -268,7 +268,7 @@ function watchdog(): MachineParts {
   tailG.position.set(0, 1.4, -0.65);
   g.add(tailG);
   // The screen sits in the head; Machine adds it at this local point.
-  const screenPos: V3 = [0, 2.2, 0.75 + 0.28];
+  const screenPos: V3 = [0, 2.2, 0.75 + 0.305];
   let jump = 0;
   let dead = false;
   const look = new THREE.Vector3();
@@ -319,7 +319,7 @@ function ratelimiter(): MachineParts {
   g.add(box(0.14, 0.5, 0.14, '#24222f', [-0.2, 1.1, -0.2]));
   const sp = bezel(g, 2.2, 1.7, 0.16, '#24222f', [-0.2, 2.1, -0.12], { w: 1.92, h: 1.44 });
   g.add(box(1.3, 0.24, 0.1, '#16151f', [-0.2, 3.05, -0.12]));
-  g.add(decal(1.2, 0.2, label('NOW SERVING', '#ffb63d', '#16151f'), [-0.2, 3.05, -0.06]));
+  g.add(decal(1.2, 0.2, label('NOW SERVING', '#ffb63d', '#16151f'), [-0.2, 3.05, -0.045]));
   // Ticket printer on the right; tickets curl out of the slot.
   g.add(box(0.8, 0.55, 0.75, '#e8e2d0', [1.25, 0.84 + 0.27, 0.2]));
   g.add(box(0.5, 0.04, 0.05, '#1c1a26', [1.25, 1.2, 0.58]));
@@ -362,7 +362,7 @@ function ratelimiter(): MachineParts {
         if (feed >= 1) {
           // Tear off: the ticket drops onto the desk with the others.
           const f = ticket.clone();
-          f.position.set(1.25 + (Math.random() - 0.5) * 0.6, 0.85 + 0.02 + fallen.length * 0.002, 0.95 + Math.random() * 0.3);
+          f.position.set(1.25 + (Math.random() - 0.5) * 0.6, 0.85 + 0.02 + fallen.length * 0.02, 0.95 + Math.random() * 0.3);
           f.rotation.set(-Math.PI / 2, 0, Math.random() * 2);
           f.scale.y = 1;
           g.add(f);
@@ -484,7 +484,7 @@ function ransomware(): MachineParts {
   cd.width = 40; cd.height = 9;
   const cdTex = canvasTexture(cd);
   g.add(box(1.0, 0.26, 0.04, '#16151f', [-0.45, 1.22, 1.08]));
-  g.add(decal(0.92, 0.2, cdTex, [-0.45, 1.22, 1.11], [0, 0, 0], true));
+  g.add(decal(0.92, 0.2, cdTex, [-0.45, 1.22, 1.125], [0, 0, 0], true));
   // The ransom note, taped on.
   const note = painted(18, 22, (ctx) => {
     ctx.fillStyle = '#f2efe4'; ctx.fillRect(0, 0, 18, 22);
@@ -493,7 +493,7 @@ function ransomware(): MachineParts {
     drawText(ctx, 'UP', 2, 12, { color: '#1c1a26', shadow: null });
   });
   g.add(decal(0.55, 0.68, note, [1.52, 1.6, 0.3], [0, Math.PI / 2, 0.08]));
-  portLabel(g, 'CONSOLE', [1.15, 0.25, 1.08]);
+  portLabel(g, 'CONSOLE', [1.15, 0.25, 1.1]);
   let spin = 0;
   let secs = 72 * 3600;
   let dead = false;
@@ -534,9 +534,9 @@ function sandbox(): MachineParts {
   g.add(box(3.34, 0.14, 1.84, '#b5f0d4', [0, 0.07, 0]));
   const sp = bezel(g, 2.0, 1.56, 0.06, '#f2efe4', [-0.55, 1.0, 0.9], { w: 1.8, h: 1.35 });
   for (let i = 0; i < 3; i++) leds.add(g, [1.0 + i * 0.2, 1.55, 0.92], ['#ff8fc8', '#b5f0d4', '#c9b8f0'][i], { rate: 0.6 + i * 0.3, duty: 0.7 });
-  g.add(decal(0.8, 0.2, label('NAP TIME', '#9b7bff', '#f2efe4'), [1.2, 1.25, 0.91]));
+  g.add(decal(0.8, 0.2, label('NAP TIME', '#9b7bff', '#f2efe4'), [1.2, 1.25, 0.935]));
   // The glass cube and the little guest inside it.
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), toon({ color: '#d8f4ff', transparent: true, opacity: 0.28, depthWrite: false }));
+  const glass = glowOnly(new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), toon({ color: '#d8f4ff', transparent: true, opacity: 0.28, depthWrite: false })));
   glass.position.set(0.7, 2.58, -0.1);
   g.add(glass);
   const edges = glowOnly(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.2, 1.2, 1.2)), new THREE.LineBasicMaterial({ color: '#ffffff' })));
@@ -548,7 +548,7 @@ function sandbox(): MachineParts {
   leds.add(guest, [0.12, -0.2, 0.26], '#a6ff4d', { rate: 2 });
   guest.position.copy(glass.position);
   g.add(guest);
-  portLabel(g, 'CONSOLE', [1.1, 0.4, 0.91]);
+  portLabel(g, 'CONSOLE', [1.1, 0.4, 0.935]);
   let shake = 0;
   let dead = false;
   return {
@@ -591,7 +591,7 @@ function revenant(): MachineParts {
   }
   g.add(box(1.5, 0.02, 0.02, '#4a3a2a', [0, 2.15, 0.88]));
   const glassMat = toon({ color: '#9fd8ff', transparent: true, opacity: 0.18, depthWrite: false });
-  g.add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.1), glassMat).translateY(2.45).translateZ(0.92));
+  g.add(glowOnly(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.1), glassMat).translateY(2.45).translateZ(0.94)));
   const picker = box(0.3, 0.2, 0.2, '#ffb63d', [0, 1.88, 0.86]);
   picker.userData.live = true;
   g.add(picker);

@@ -83,10 +83,10 @@ export class DieView {
     this.mesh.userData.dieId = die.id;
     this.group.add(this.mesh);
     this.addExtras();
-    this.marker = new THREE.Mesh(
+    this.marker = glowOnly(new THREE.Mesh(
       new THREE.PlaneGeometry(1.5, 1.5),
-      new THREE.MeshBasicMaterial({ map: markerTex.lock, transparent: true, depthWrite: false }),
-    );
+      new THREE.MeshBasicMaterial({ map: markerTex.lock, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    ));
     this.marker.rotation.x = -Math.PI / 2;
     this.marker.visible = false;
     this.baseColors = this.mats.map(m => m.color.clone());

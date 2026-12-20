@@ -931,4 +931,55 @@ describe('narrative, dialogue, hints & bootcamp', () => {
       }
     }
   });
+
+  it('save/restore mid-battle strictly preserves spent executes, rerolls, HP, breached, and leaking state', () => {
+    const run = new Run({ seed: 'NOFREEEXEC', difficulty: 'pen-tester' });
+    const startExecutes = run.state.executes;
+    const startHp = run.state.enemy.hp;
+    run.scriptRolls([2, 2, 3, 4, 5], [1, 1, 1]);
+    run.roll();
+    run.toggleLock(run.state.dice[0].id);
+    run.toggleLock(run.state.dice[1].id);
+    run.reroll();
+
+    const midManip = Run.restore(run.serialize());
+    expect(midManip.state.phase).toBe('manip');
+    expect(midManip.state.executes).toBe(startExecutes);
+    expect(midManip.state.rerolls).toBe(run.state.rerolls);
+    expect(midManip.state.dice.map(d => [d.value, d.locked])).toEqual(run.state.dice.map(d => [d.value, d.locked]));
+
+    // Simulate exiting immediately after run.execute() before playback completes.
+    const out = midManip.execute(ids(midManip));
+    expect(out).not.toBeNull();
+    const afterExec = Run.restore(midManip.serialize());
+    expect(afterExec.state.executes).toBe(startExecutes - 1);
+    expect(afterExec.state.enemy.hp).toBe(midManip.state.enemy.hp);
+    expect(afterExec.state.enemy.hp).toBeLessThan(startHp);
+    expect(afterExec.state.phase).toBe('ready');
+
+    // Leaking state persists without refunding executes.
+    const leakRun = new Run({ seed: 'LEAKSAVE', difficulty: 'pen-tester', artifacts: ['memleak'] });
+    leakRun.state.enemy.hp = 500;
+    leakRun.state.enemy.max = 500;
+    leakRun.state.executes = 1;
+    leakRun.scriptRolls([1, 2, 3, 4, 5]);
+    leakRun.roll();
+    const leakOut = leakRun.execute(ids(leakRun));
+    expect(leakOut?.outcome).toBe('leaking');
+    const restoredLeak = Run.restore(leakRun.serialize());
+    expect(restoredLeak.state.phase).toBe('leaking');
+    expect(restoredLeak.state.executes).toBe(0);
+    expect(restoredLeak.state.leak).not.toBeNull();
+
+    // Breached state persists without resetting node.
+    const breachRun = new Run({ seed: 'BREACHSAVE', difficulty: 'pen-tester' });
+    breachRun.state.enemy.hp = 1;
+    breachRun.scriptRolls([6, 6, 6, 6, 6]);
+    breachRun.roll();
+    const breachOut = breachRun.execute(ids(breachRun));
+    expect(breachOut?.outcome).toBe('breached');
+    const restoredBreach = Run.restore(breachRun.serialize());
+    expect(restoredBreach.state.phase).toBe('breached');
+    expect(restoredBreach.state.enemy.hp).toBe(0);
+  });
 });
