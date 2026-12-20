@@ -33,6 +33,7 @@ export type Beat =
   | 'grudge'       // replaces the first intro line if you beat this boss last time
   | 'firstRoll'    // the player's first throw of the fight
   | 'rule'         // their rule visibly fires
+  | 'ruleUnpaid'   // RANSOMWARE only: player couldn't afford the fee (damage halved)
   | 'weak'         // an execute that dealt < 5% of max HP
   | 'big'          // an execute that dealt >= 35% of max HP
   | 'half'         // firewall crosses 50%
@@ -772,6 +773,13 @@ export const BOSS_VOICES: Record<string, BossVoice> = {
         'Ka-ching, kid. Ka. Ching.',
         'Every swing, a fee. Every fee, a little smile. Mine.',
         'Lenny\'s counting, kid. Three for me. None for you.',
+      ],
+      ruleUnpaid: [
+        'No scrap? No full swing, kid. Half off the damage, full price on the humiliation.',
+        'Broke? In MY vault? I\'m takin\' half your payload as collateral.',
+        'Can\'t make the cover charge, kid? Fine. You get half a swing and my disappointment.',
+        'Empty pockets, half damage. Lenny doesn\'t run a charity, kid.',
+        'Declined? DECLINED? I\'m cuttin\' your damage in half and reportin\' you to three credit bureaus, kid.',
       ],
       weak: [
         'That\'s a rounding error, kid. I take rounding errors as tips.',

@@ -95,7 +95,7 @@ export class Menu {
 
   pointerUp(): void { this.dragging = -1; }
 
-  private sliderTrack(r: Rect): Rect { return { x: r.x + r.w - 112, y: r.y + 4, w: 100, h: 5 }; }
+  private sliderTrack(r: Rect): Rect { return { x: r.x + r.w - 128, y: r.y + 4, w: 100, h: 5 }; }
 
   private setSliderFrom(i: number, x: number): void {
     const r = this.rows[i];

@@ -216,12 +216,16 @@ export const ARTIFACTS: Record<string, ArtifactDef> = {
   },
   energydrink: {
     name: 'ENERGY DRINK', tier: 2, cost: 13, junk: true,
-    // Three nodes of being the best thing in the rig, then the crash (Run.beginNode).
+    // Three nodes of being the best thing in the rig, then the crash for the rest of the server (Run.beginNode / Run.advance).
     desc: 'x3 Mult for three nodes. Then -1 Execute for the rest of the server.',
     stacksOn: 'breach', countsFromPurchase: true,
-    multiplier: ctx => (stack(ctx.run, 'energydrink') < ENERGY_DRINK_NODES ? [xMult(3)] : []),
+    multiplier: ctx => {
+      const n = stack(ctx.run, 'energydrink');
+      return n >= 0 && n < ENERGY_DRINK_NODES ? [xMult(3)] : [];
+    },
     stackLabel: run => {
       const n = stack(run, 'energydrink');
+      if (n < 0) return 'empty';
       return n < ENERGY_DRINK_NODES ? `${ENERGY_DRINK_NODES - n} left` : 'crashed';
     },
   },

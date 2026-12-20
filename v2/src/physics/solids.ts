@@ -214,7 +214,7 @@ function build(key: SolidKey): Solid {
     case 'd20': pts = icosaPoints(D20_R); damping = { linear: 0.12, angular: 0.36 }; break;
     case 'd50': pts = truncIcosaPoints(D50_R); damping = { linear: 0.3, angular: 0.8 }; break;
     case 'coin': pts = prismPoints(COIN.r, COIN.h, COIN.n, 'y', 0); damping = { linear: 0.1, angular: 0.25 }; break;
-    case 'lego': pts = boxPoints(LEGO_HALF.x, LEGO_HALF.y, LEGO_HALF.z); box = LEGO_HALF.clone(); damping = { linear: 0.08, angular: 0.14 }; break;
+    case 'lego': pts = boxPoints(LEGO_HALF.x, LEGO_HALF.y, LEGO_HALF.z); box = LEGO_HALF.clone(); damping = { linear: 0.12, angular: 0.22 }; break;
     // Phase puts a facet normal exactly on ±y, so the battery can lie flat.
     case 'battery': pts = prismPoints(BATTERY.r, BATTERY.half, BATTERY.n, 'x', Math.PI / BATTERY.n); damping = { linear: 0.16, angular: 0.5 }; break;
     case 'gum': pts = gumPoints(); damping = { linear: 0.22, angular: 0.42 }; break;
@@ -275,4 +275,10 @@ export function legoValue(upLocal: THREE.Vector3): number {
 /** Faces a die may finish on, given the value the engine decided. */
 export function restFacesFor(type: string, value: number): number[] | undefined {
   return type === 'lego' ? legoRestFaces(value) : undefined;
+}
+
+/** True when standing on `face` balances the solid on a tall, narrow end (e.g. a LEGO brick's 1). */
+export function isNarrowRestFace(s: Solid, face: number): boolean {
+  const minDist = Math.min(...s.rest.map(i => s.dists[i]));
+  return s.dists[face] > minDist * 1.8;
 }

@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <title>Hack the Dice</title>
 <style>
   html, body { margin: 0; height: 100%; background: #0b0a12; overflow: hidden; overscroll-behavior: none; }
@@ -21,5 +24,12 @@
 <canvas id="game" tabindex="0"></canvas>
 <div id="boot">BOOTING RIG</div>
 <script type="module" src="/src/main.ts"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>

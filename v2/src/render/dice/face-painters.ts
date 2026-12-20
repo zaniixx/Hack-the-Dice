@@ -215,10 +215,10 @@ export function paintReeding(ctx: CanvasRenderingContext2D, c: Cell, s: DieStyle
  * The AA battery's wrapper, unrolled: x along the cell is along the battery
  * (− end at the left), y around it, `band` px per facet. The charge window
  * straddles facet `win` and its two neighbours and shows the charge both as a
- * bar of `value` cells and as a numeral, which `flip` turns upside down so it
- * reads upright from the camera however the battery lies.
+ * bar of `value` cells and as a numeral, rotated by `rot` quarter turns so it
+ * reads upright from the camera whether the battery lies sideways or end-on.
  */
-export function paintBatteryWrapper(ctx: CanvasRenderingContext2D, c: Cell, s: DieStyle, band: number, win: number, value: number, flip: boolean): void {
+export function paintBatteryWrapper(ctx: CanvasRenderingContext2D, c: Cell, s: DieStyle, band: number, win: number, value: number, rot: number): void {
   const facets = Math.round(c.h / band);
   for (let y = 0; y < c.h; y++) {
     for (let x = 0; x < c.w; x++) {
@@ -226,7 +226,7 @@ export function paintBatteryWrapper(ctx: CanvasRenderingContext2D, c: Cell, s: D
       if (x < 4) col = '#24222f';
       else if (x === 4) col = '#3a3747';
       else if (x >= c.w - 2) col = '#cfd6ea';
-      else if ((y + x * 0) % (band * 3) === 0) col = mix(s.body, s.edge, 0.35);
+      else if (y % (band * 3) === 0) col = mix(s.body, s.edge, 0.35);
       ctx.fillStyle = col;
       ctx.fillRect(c.x + x, c.y + y, 1, 1);
     }
@@ -235,30 +235,54 @@ export function paintBatteryWrapper(ctx: CanvasRenderingContext2D, c: Cell, s: D
   const opp = ((win + facets / 2) % facets) * band;
   ctx.fillStyle = s.edge;
   for (let x = 8; x < c.w - 6; x += 3) ctx.fillRect(c.x + x, c.y + opp + 1, 2, band - 2);
-  // The charge window: an LCD inset across three facets, painted upright and
-  // turned half a turn when the battery lies the other way round.
+  // The charge window: an LCD inset across three facets, laid out in landscape
+  // (0°/180°, rot 0/2) or portrait (90°/270°, rot 1/3) so the numeral always
+  // reads upright toward the camera regardless of cylinder axis direction.
   const top = (win - 1) * band;
   const wy = ((top % c.h) + c.h) % c.h;
   const ww = c.w - 10;
   const wh = band * 3;
+  const r = ((rot % 4) + 4) % 4;
+  const vertical = r % 2 === 1;
   const tmp = document.createElement('canvas');
-  tmp.width = ww;
-  tmp.height = wh;
+  tmp.width = vertical ? wh : ww;
+  tmp.height = vertical ? ww : wh;
   const t = tmp.getContext('2d')!;
   t.fillStyle = '#1c1a26';
-  t.fillRect(0, 0, ww, wh);
+  t.fillRect(0, 0, tmp.width, tmp.height);
   t.fillStyle = '#0b0a12';
-  t.fillRect(0, wh - 1, ww, 1);
+  t.fillRect(0, 0, tmp.width, 1);
+  t.fillRect(0, tmp.height - 1, tmp.width, 1);
   const lcd = '#c8ff7a';
   const text = String(value);
   const tw = measure(text, 1);
-  drawText(t, text, 2, Math.floor((wh - GLYPH_H) / 2), { color: lcd, shadow: null });
   const bars = Math.max(0, Math.min(10, value));
-  for (let i = 0; i < 10; i++) {
-    t.fillStyle = i < bars ? (bars <= 2 ? '#ff4d5e' : lcd) : '#2c3a24';
-    t.fillRect(tw + 4 + i, 2, 1, wh - 4);
+  const barColor = bars <= 2 ? '#ff4d5e' : lcd;
+  if (vertical) {
+    // Portrait LCD (12×20): numeral centred on top, 10 charge bars beneath.
+    drawText(t, text, Math.floor((tmp.width - tw) / 2), 2, { color: lcd, shadow: null });
+    for (let i = 0; i < 10; i++) {
+      t.fillStyle = i < bars ? barColor : '#2c3a24';
+      t.fillRect(1 + i, 11, 1, 6);
+    }
+  } else if (tw + 14 <= ww) {
+    // Landscape LCD (20×12), single digit + 10 charge bars to the right.
+    drawText(t, text, 2, Math.floor((wh - GLYPH_H) / 2), { color: lcd, shadow: null });
+    for (let i = 0; i < 10; i++) {
+      t.fillStyle = i < bars ? barColor : '#2c3a24';
+      t.fillRect(tw + 4 + i, 2, 1, wh - 4);
+    }
+  } else {
+    // Landscape LCD (20×12), two digits (10) + scaled charge bars fitting cleanly.
+    drawText(t, text, 1, Math.floor((wh - GLYPH_H) / 2), { color: lcd, shadow: null });
+    const segs = Math.max(1, ww - tw - 3);
+    const lit = Math.round((bars / 10) * segs);
+    for (let i = 0; i < segs; i++) {
+      t.fillStyle = i < lit ? barColor : '#2c3a24';
+      t.fillRect(tw + 2 + i, 2, 1, wh - 4);
+    }
   }
-  blitRotated(ctx, tmp, c.x + 6 + ww / 2, c.y + wy + wh / 2, flip ? 2 : 0);
+  blitRotated(ctx, tmp, c.x + 6 + ww / 2, c.y + wy + wh / 2, r);
 }
 
 /** One face of the brick: `dots` embossed marks so every way it lies reads as a count. */

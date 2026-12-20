@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "node tests/e2e/smoke.mjs",
-    "voices": "node --env-file-if-exists=.env tools/voices.ts"
+    "voices": "node --env-file-if-exists=.env tools/voices.ts",
+    "voices:gemini": "node --env-file-if-exists=.env tools/voices-gemini.ts"
   },
   "dependencies": {
     "cannon-es": "^0.20.0",

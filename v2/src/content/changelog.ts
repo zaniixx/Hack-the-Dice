@@ -18,6 +18,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.0.0-alpha.4',
+    date: '2026-12-20',
+    title: 'Desk artifacts, meta, story mode and Gemini voices',
+    changes: [
+      'Installed artifacts now appear as 3D objects on your bench, tinted by edition.',
+      'Each corporation shifts the bench lighting, wall sign and switch accents.',
+      'Portrait phones now play cleanly upright with responsive HUD and camera framing.',
+      'Global leaderboards, v1-compatible tournaments, custom seeds, Archive Codex and 18 medals.',
+      'Story Mode: 6 corporate contracts with GHOST briefings and intercepted boss taunts.',
+      'One-time contextual GHOST hints, corp terminal chatter, and BIG LENNY unpaid-fee lines.',
+      'ENERGY DRINK crash now clears on server migration instead of lasting forever.',
+      'In-game Dev Tools drawer (F1 or backquote) and Gemini 3.8 expressive TTS voice pipeline.',
+      'Installable as a PWA with offline shell caching and pixel-art icons.',
+    ],
+    note: 'v2 is now feature-complete ahead of final voice rendering and cutover from v1.',
+  },
+  {
     version: '2.0.0-alpha.3',
     date: '2026-12-20',
     title: 'Settings, captions and a cleaner table',

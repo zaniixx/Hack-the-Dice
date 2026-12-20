@@ -403,11 +403,11 @@ to `/classic/`). Installable as a PWA for a chrome-less window.
 | --- | --- |
 | **M1 Foundation** ✅ | Scaffold; engine core (RNG, d6 family, scoring events, node state) with tests; pixel pipeline; 3D dice with physics and decided faces; roll/lock/reroll/execute against one firewall; pixel font; title screen |
 | **M2 Engine port** ✅ | All 19 dice, 26 artifacts, 15 abilities, 8 bosses, editions, threat levels, servers, market, save; parity tests against v1 numbers; boss beats raised by the engine |
-| **M3 Run UI** ✅ (node map pending) | Artifact cartridges (drag to reorder, live re-preview), ability chips, market scene, node map and migration, run summary |
-| **M3b Boss characters** ✅ | Terminal session with replies, dialogue director with temperaments and story arcs, machine-screen faces, intro/outro scenes, boss memory, voice blips |
-| **M4 Art pass** ✅ (artifacts as desk objects pending) | Polyhedral and junk dice, boss and node machines, the bench and its wiring, corp identities, VFX, artifacts as desk objects |
-| **M5 Boot Camp** ✅ (contextual hints pending) | Scripted tutorial, GHOST comm panel, contextual hints |
-| **M6 Audio** ✅ (mix needs an ear) | Synth SFX (clacks from impact velocity, lock, payout ticks, hits), adaptive music, ElevenLabs voice pipeline and casting |
-| **M7 Meta** | Leaderboards and tournaments against the existing Worker, seeds, archive, achievements, settings, PWA, portrait layout |
-| **M8 Story** | Contracts campaign |
+| **M3 Run UI** ✅ | Artifact cartridges (drag to reorder, live re-preview), ability chips, market scene, node map and migration, run summary |
+| **M3b Boss characters** ✅ | Terminal session with replies, dialogue director with temperaments and story arcs, machine-screen faces, intro/outro scenes, boss memory, voice blips, corp chatter, unpaid-fee lines |
+| **M4 Art pass** ✅ | Polyhedral and junk dice, boss and node machines, the bench and its wiring, corp identities, VFX, artifacts as desk objects, firewall screen clearance, upright battery numerals |
+| **M5 Boot Camp** ✅ | Scripted tutorial, GHOST comm panel, terminal scrollback mirror, contextual one-time hints |
+| **M6 Audio** ✅ (voice render pending key) | Synth SFX (clacks from impact velocity, lock, payout ticks, hits), adaptive music, ElevenLabs & Gemini 3.8 expressive TTS pipelines and casting |
+| **M7 Meta** ✅ | Leaderboards and tournaments against the existing Worker, seeds, archive, achievements, settings, PWA, portrait layout |
+| **M8 Story** ✅ | Six corporate contracts with briefings, intercepts and debriefs |
 | **Cutover** | v2 becomes the root site; v1 moves to `/classic/` |

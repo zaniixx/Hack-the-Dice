@@ -76,6 +76,17 @@ const screenFrag = /* glsl */`
   }
 `;
 
+const latticeVert = /* glsl */`
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  void main() {
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
 const latticeFrag = /* glsl */`
   uniform float integrity;
   uniform float time;
@@ -83,7 +94,13 @@ const latticeFrag = /* glsl */`
   uniform float collapse;
   uniform vec2 res;
   uniform vec3 color;
+  uniform vec3 screenPos;
+  uniform vec3 screenRight;
+  uniform vec3 screenUp;
+  uniform vec3 screenNormal;
+  uniform vec2 screenHalf;
   varying vec2 vUv;
+  varying vec3 vWorldPos;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float hexDist(vec2 p) { p = abs(p); return max(dot(p, normalize(vec2(1.0, 1.7320508))), p.x); }
   void main() {
@@ -105,14 +122,27 @@ const latticeFrag = /* glsl */`
     float alive = step(cell, integrity);
     float flicker = 0.7 + 0.3 * step(0.5, fract(time * 1.3 + cell * 7.0));
     float scan = step(0.97, fract(q.y * 1.5 - time * 0.5));
-    float a2 = edge * mix(0.02, 0.22 * flicker, alive) + (1.0 - edge) * alive * scan * 0.1;
-    a2 += hit * edge;
+    // Project the view ray onto the machine's world-space screen plane so the
+    // clear window tracks scale, shake, tilt, and off-centre/wide layouts.
+    vec3 dir = vWorldPos - cameraPosition;
+    float denom = dot(dir, screenNormal);
+    float safeDenom = abs(denom) > 0.0001 ? denom : -0.0001;
+    float tPlane = dot(screenPos - cameraPosition, screenNormal) / safeDenom;
+    vec3 rel = cameraPosition + dir * tPlane - screenPos;
+    vec2 sp = vec2(dot(rel, screenRight), dot(rel, screenUp));
+    vec2 over = abs(sp) - screenHalf;
+    float sDist = length(max(over, 0.0)) + min(max(over.x, over.y), 0.0);
+    // Keep the boss face and inner recess completely unobstructed; frame the bezel with crisp hexes.
+    float win = smoothstep(0.08, 0.36, sDist);
+    float rim = smoothstep(0.08, 0.20, sDist) * smoothstep(0.48, 0.22, sDist);
+    float a2 = edge * mix(0.02, 0.26 * flicker, alive) + (1.0 - edge) * alive * scan * 0.1;
+    a2 *= win;
+    a2 += edge * alive * rim * 0.14 * flicker;
+    // Hits flash the full barrier with a brief trace across the window.
+    a2 += hit * edge * mix(0.18, 1.0, win);
     a2 *= 1.0 - collapse * 0.8;
-    // Fade toward the emitters' far edge so it reads as projected light, and
-    // thin out in the middle so the screen behind stays readable: a frame of
-    // light around the machine more than a wall in front of it.
+    // Fade toward the emitters' far edge so it reads as projected light.
     a2 *= smoothstep(1.0, 0.75, q.y);
-    a2 *= mix(0.3, 1.0, smoothstep(0.18, 0.42, abs(q.x - 0.5)));
     gl_FragColor = vec4(mix(color, vec3(1.0), hit * 0.6) * a2, 1.0);
   }
 `;
@@ -196,6 +226,9 @@ export class Machine {
   private dead = -1;
   private rise = 0;
   private emitters: THREE.Mesh[] = [];
+  private screenRightTmp = new THREE.Vector3(1, 0, 0);
+  private screenUpTmp = new THREE.Vector3(0, 1, 0);
+  private screenNormalTmp = new THREE.Vector3(0, 0, 1);
   readonly fx = new THREE.Group();
 
   constructor(readonly parts: MachineParts, readonly kind: string) {
@@ -224,16 +257,36 @@ export class Machine {
     // The firewall: two emitters on the desk and the lattice of light between them.
     const sh = parts.shield;
     this.latticeMat = new THREE.ShaderMaterial({
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      vertexShader: latticeVert,
       fragmentShader: latticeFrag,
       uniforms: {
         integrity: { value: 1 }, time: { value: 0 }, hit: { value: 0 }, collapse: { value: 0 },
         res: { value: new THREE.Vector2(Math.round(sh.w * 26), Math.round(sh.h * 26)) }, color: { value: new THREE.Color('#ff4d5e') },
+        screenPos: { value: new THREE.Vector3(...s.pos) },
+        screenRight: { value: new THREE.Vector3(1, 0, 0) },
+        screenUp: { value: new THREE.Vector3(0, 1, 0) },
+        screenNormal: { value: new THREE.Vector3(0, 0, 1) },
+        screenHalf: { value: new THREE.Vector2(s.w * 0.5, s.h * 0.5) },
       },
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     this.lattice = glowOnly(new THREE.Mesh(new THREE.PlaneGeometry(sh.w, sh.h), this.latticeMat));
     this.lattice.position.set(0, sh.h / 2 + 0.05, sh.z);
+    this.lattice.onBeforeRender = () => {
+      const lu = this.latticeMat.uniforms;
+      this.screen.updateWorldMatrix(true, false);
+      this.screen.matrixWorld.extractBasis(this.screenRightTmp, this.screenUpTmp, this.screenNormalTmp);
+      const sx = this.screenRightTmp.length() || 1;
+      const sy = this.screenUpTmp.length() || 1;
+      this.screenRightTmp.divideScalar(sx);
+      this.screenUpTmp.divideScalar(sy);
+      this.screenNormalTmp.normalize();
+      this.screen.getWorldPosition(lu.screenPos.value);
+      lu.screenRight.value.copy(this.screenRightTmp);
+      lu.screenUp.value.copy(this.screenUpTmp);
+      lu.screenNormal.value.copy(this.screenNormalTmp);
+      lu.screenHalf.value.set(s.w * 0.5 * sx, s.h * 0.5 * sy);
+    };
     this.root.add(this.lattice);
     for (const x of [-sh.w / 2, sh.w / 2]) {
       const post = new THREE.Group();

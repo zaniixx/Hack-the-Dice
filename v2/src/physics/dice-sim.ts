@@ -22,7 +22,7 @@
  */
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
-import { faceToward, type Solid } from './solids';
+import { faceToward, isNarrowRestFace, type Solid } from './solids';
 
 export const SIM_HZ = 120;
 const DT = 1 / SIM_HZ;
@@ -291,7 +291,8 @@ export function simulateThrow(
     const t = h.t / HOP_STEPS;
     const e = t * t * (3 - 2 * t);
     const p = h.from.p.clone().lerp(h.to.p, e);
-    p.y += Math.sin(Math.PI * t) * 1.1;
+    const horiz = Math.hypot(h.to.p.x - h.from.p.x, h.to.p.z - h.from.p.z);
+    p.y += Math.sin(Math.PI * t) * Math.min(1.1, 0.5 + horiz * 0.45);
     const q = h.from.q.clone().slerp(h.to.q, e);
     const b = d.body;
     b.position.set(p.x, p.y, p.z);
@@ -300,8 +301,19 @@ export function simulateThrow(
       d.hop = null;
       b.velocity.setZero();
       b.angularVelocity.setZero();
-      world.addBody(b);
-      b.wakeUp();
+      const st = restState(d.solid, p, q, d.accept);
+      if (st.ok && isNarrowRestFace(d.solid, st.face)) {
+        // Standing on a tall narrow end (LEGO 1): lock in place once hopped
+        // onto its free spot so floor contacts or late bumps cannot topple it.
+        b.type = CANNON.Body.STATIC;
+        b.mass = 0;
+        b.updateMassProperties();
+        d.ok = true;
+        world.addBody(b);
+      } else {
+        world.addBody(b);
+        b.wakeUp();
+      }
     }
   };
 
@@ -334,6 +346,16 @@ export function simulateThrow(
     if (axis.lengthSq() < 1e-6) axis = new THREE.Vector3(1, 0, 0).applyQuaternion(q).setY(0);
     if (axis.lengthSq() < 1e-6) axis.set(0, 0, 1);
     axis.normalize();
+    // Temporarily lift the late-throw brake so the tip-over can complete cleanly.
+    b.linearDamping = d.solid.damping.linear;
+    b.angularDamping = d.solid.damping.angular;
+    if (d.solid.key === 'lego') {
+      // Calibrated roll impulse: clears the 0.32 corner diagonal cleanly onto ±y or ±z,
+      // paired with the overdamped righting torque so it lands squarely without overshoot.
+      b.velocity.set(rnd(-0.15, 0.15), 3.9 + angle * 0.25, rnd(-0.15, 0.15));
+      b.angularVelocity.set(axis.x * angle * 3.2, axis.y * angle * 3.2, axis.z * angle * 3.2);
+      return;
+    }
     b.velocity.set(rnd(-0.4, 0.4), 2.4 + angle * 1.4, rnd(-0.4, 0.4));
     b.angularVelocity.set(axis.x * angle * 5, axis.y * angle * 5, axis.z * angle * 5);
   };
@@ -342,6 +364,74 @@ export function simulateThrow(
   const NUDGE_UNTIL = Math.round(SIM_HZ * 1.1);
   const BRAKE_AT = Math.round(SIM_HZ * 0.9);
   for (; step < MAX_STEPS; step++) {
+    if (step >= 12) {
+      // Gentle physical righting torque for restricted-face bricks (LEGO) so
+      // they roll naturally onto their target face during the flight and bounce
+      // instead of landing wrong and hopping afterward.
+      for (const d of live) {
+        if (d.ok || d.hop || d.solid.key !== 'lego' || d.accept.length >= d.solid.faces.length) continue;
+        const b = d.body;
+        const q = tq(b);
+        const downLocal = DOWN.clone().applyQuaternion(q.clone().invert());
+        const target = faceToward(d.solid, downLocal, d.accept);
+        const nW = d.solid.normals[target].clone().applyQuaternion(q);
+        const dot = THREE.MathUtils.clamp(nW.dot(DOWN), -1, 1);
+        const narrow = isNarrowRestFace(d.solid, target);
+        const angle = Math.acos(dot);
+        if (narrow) {
+          // Standing on the tall narrow end (1): steer cleanly while airborne;
+          // if near vertical on the floor, strongly damp tilt so it catches cleanly
+          // without rocking; if it fell flat on its side, brake it quickly for a clean hop.
+          const uprightCatch = b.position.y >= 0.60 && angle < 0.42;
+          if (b.position.y <= 0.78 && !uprightCatch) {
+            if (step >= 40) {
+              b.linearDamping = Math.max(b.linearDamping, 0.55);
+              b.angularDamping = Math.max(b.angularDamping, 0.72);
+            }
+            continue;
+          }
+          if (uprightCatch) {
+            b.velocity.x *= 0.92;
+            b.velocity.z *= 0.92;
+            b.angularVelocity.x *= 0.86;
+            b.angularVelocity.z *= 0.86;
+          }
+          if (dot > 0.9995) continue;
+          const axis = new THREE.Vector3().crossVectors(nW, DOWN);
+          const sinA = axis.length();
+          if (sinA < 1e-4) continue;
+          axis.divideScalar(sinA);
+          const gain = uprightCatch ? 26.0 : 14.0;
+          const damp = uprightCatch ? 5.2 : 3.6;
+          const cap = uprightCatch ? 26.0 : 16.0;
+          const wAxis = b.angularVelocity.x * axis.x + b.angularVelocity.y * axis.y + b.angularVelocity.z * axis.z;
+          const mag = Math.min(cap, angle * gain) - wAxis * damp;
+          b.torque.x += axis.x * mag;
+          b.torque.y += axis.y * mag;
+          b.torque.z += axis.z * mag;
+          continue;
+        }
+        // Stable faces (2 on ±z, 3/4 on ±y): overdamped roll torque so the brick
+        // settles smoothly onto its face without tipping past the narrower ±y edge.
+        if (dot > 0.999) continue;
+        const axis = new THREE.Vector3().crossVectors(nW, DOWN);
+        const sinA = axis.length();
+        if (sinA < 1e-4) continue;
+        axis.divideScalar(sinA);
+        const tallerBase = d.solid.dists[target] > 0.22; // ±y (val 3/4) is narrower than ±z (val 2)
+        const inCone = angle < 0.65;
+        const moving = b.position.y > d.solid.dists[target] + 0.04 || b.velocity.length() > 0.55 || b.angularVelocity.length() > 0.75;
+        if (!inCone && !moving) continue;
+        const gain = tallerBase ? (inCone ? 8.2 : 9.6) : 5.4;
+        const damp = tallerBase ? 1.55 : 1.0;
+        const cap = tallerBase ? 11.5 : 7.0;
+        const wAxis = b.angularVelocity.x * axis.x + b.angularVelocity.y * axis.y + b.angularVelocity.z * axis.z;
+        const mag = Math.min(cap, angle * gain) - wAxis * damp;
+        b.torque.x += axis.x * mag;
+        b.torque.y += axis.y * mag;
+        b.torque.z += axis.z * mag;
+      }
+    }
     if (step >= BRAKE_AT) {
       // Ramp the brake in over half a second: round dice (d12, d50) would
       // otherwise roll around the tray until the cap and then be hopped.
@@ -365,11 +455,24 @@ export function simulateThrow(
       if (!still) { d.ok = false; settled = false; continue; }
       if (d.ok) continue;
       const st = restState(d.solid, tv(b), tq(b), d.accept);
-      if (st.ok) { d.ok = true; continue; }
+      if (st.ok) {
+        d.ok = true;
+        if (isNarrowRestFace(d.solid, st.face)) {
+          b.velocity.setZero();
+          b.angularVelocity.setZero();
+          b.type = CANNON.Body.STATIC;
+          b.mass = 0;
+          b.updateMassProperties();
+        }
+        continue;
+      }
       settled = false;
-      // A nudge is a relaunch (about a second more); late in the throw a
-      // quick hop into place is kinder than another wait.
-      if (d.nudges < MAX_NUDGES && step < NUDGE_UNTIL) nudge(d, st);
+      // A nudge is a relaunch (about a second more); late in the throw, or when
+      // a brick must stand on its tall narrow end, a smooth hop is kinder than a
+      // doomed tip-over attempt.
+      const target = faceToward(d.solid, st.downLocal, d.accept);
+      const doomedTip = st.flat && st.onFloor && !st.accepted && isNarrowRestFace(d.solid, target);
+      if (!doomedTip && d.nudges < MAX_NUDGES && step < NUDGE_UNTIL) nudge(d, st);
       else startHop(d);
     }
     if (settled) break;

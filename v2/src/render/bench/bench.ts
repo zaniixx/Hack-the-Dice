@@ -13,11 +13,70 @@ import * as THREE from 'three';
 import { drawText } from '../../ui/pixel-font';
 import { canvasTexture } from '../painters';
 import { mix } from '../palette';
-import { toon } from './materials';
+import { glowOnly, lit, toon } from './materials';
 import { Leds, box, cyl, decal, label, mergeStatic, painted } from './props';
 
 export const DESK_Y = -0.36;
 export const WALL_Z = -11;
+
+export interface CorpVisualConfig {
+  readonly id: string;
+  readonly sign: string;
+  readonly sub: string;
+  readonly accent: string;
+  readonly glow: string;
+  readonly wall: string;
+  readonly key: string;
+  readonly keyIntensity: number;
+  readonly fill: string;
+  readonly fillIntensity: number;
+  readonly hemiSky: string;
+  readonly hemiGround: string;
+  readonly accentIntensity: number;
+}
+
+export const CORP_VISUALS: Readonly<Record<string, CorpVisualConfig>> = {
+  omnidyne: {
+    id: 'omnidyne', sign: 'OMNIDYNE', sub: 'CORP NET',
+    accent: '#4a7ec7', glow: '#66b2ff', wall: '#5d6478',
+    key: '#ffe2b8', keyIntensity: 2.8, fill: '#94b8de', fillIntensity: 0.75,
+    hemiSky: '#c8d2ff', hemiGround: '#6a4a34', accentIntensity: 2.6,
+  },
+  kairos: {
+    id: 'kairos', sign: 'KAIROS', sub: 'BIOTECH',
+    accent: '#26c9a8', glow: '#4cf5d4', wall: '#4b6a6e',
+    key: '#e6fff8', keyIntensity: 2.75, fill: '#73ebdc', fillIntensity: 0.85,
+    hemiSky: '#b8f2eb', hemiGround: '#505a54', accentIntensity: 3.2,
+  },
+  helix: {
+    id: 'helix', sign: 'HELIX', sub: 'CAPITAL',
+    accent: '#d9b85b', glow: '#f5d97e', wall: '#635f56',
+    key: '#fff0c8', keyIntensity: 2.8, fill: '#e0cf96', fillIntensity: 0.78,
+    hemiSky: '#e8e0c5', hemiGround: '#665438', accentIntensity: 3.0,
+  },
+  zentra: {
+    id: 'zentra', sign: 'ZENTRA', sub: 'DEFENSE',
+    accent: '#e85a35', glow: '#ff7040', wall: '#5e5052',
+    key: '#ffd4aa', keyIntensity: 2.7, fill: '#ff8a6b', fillIntensity: 0.8,
+    hemiSky: '#dec2c0', hemiGround: '#6b4232', accentIntensity: 3.4,
+  },
+  nullsec: {
+    id: 'nullsec', sign: 'NULLSEC', sub: 'ORBITAL',
+    accent: '#8668e0', glow: '#a88aff', wall: '#47425e',
+    key: '#dcd4f5', keyIntensity: 2.38, fill: '#9b82e8', fillIntensity: 0.84,
+    hemiSky: '#b4a8e6', hemiGround: '#4a3e54', accentIntensity: 3.6,
+  },
+  archon: {
+    id: 'archon', sign: 'ARCHON', sub: 'AI CORE',
+    accent: '#98ebff', glow: '#d6fbff', wall: '#5a6c7a',
+    key: '#eefaff', keyIntensity: 2.88, fill: '#c4f2ff', fillIntensity: 0.9,
+    hemiSky: '#d8f6ff', hemiGround: '#525d6b', accentIntensity: 3.2,
+  },
+};
+
+export function corpVisualFor(corpId: string): CorpVisualConfig {
+  return CORP_VISUALS[corpId.trim().toLowerCase()] ?? CORP_VISUALS.omnidyne;
+}
 
 const hash = (x: number, y: number, s = 0) => {
   let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
@@ -98,6 +157,14 @@ export class Bench {
   private termFallback: HTMLCanvasElement;
   private termSource: HTMLCanvasElement | null = null;
   private termMat: THREE.MeshBasicMaterial;
+  private wallMat: THREE.MeshToonMaterial;
+  private switchStripeMat: THREE.MeshToonMaterial;
+  private switchGlowMat: THREE.MeshBasicMaterial;
+  private signTrimMat: THREE.MeshBasicMaterial;
+  private signCanvas: HTMLCanvasElement;
+  private signTex: THREE.CanvasTexture;
+  private signGlowMat: THREE.MeshBasicMaterial;
+  private corpId = 'omnidyne';
   private t = 0;
 
   constructor() {
@@ -105,16 +172,17 @@ export class Bench {
     // ---- Bench top and wall --------------------------------------------------
     const wood = paintWood(128, 64);
     wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
-    wood.repeat.set(5, 3);
-    const desk = new THREE.Mesh(new THREE.PlaneGeometry(44, 22), toon({ map: wood }));
+    wood.repeat.set(5, 4.6);
+    const desk = new THREE.Mesh(new THREE.PlaneGeometry(44, 34), toon({ map: wood }));
     desk.rotation.x = -Math.PI / 2;
-    desk.position.set(0, DESK_Y, WALL_Z + 11);
+    desk.position.set(0, DESK_Y, WALL_Z + 17);
     desk.receiveShadow = true;
     g.add(desk);
-    // Front edge of the bench, so wide screens see a thickness, not a cliff.
-    g.add(box(44, 0.5, 0.4, '#5e4330', [0, DESK_Y - 0.25, WALL_Z + 22]));
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(44, 14), toon({ color: '#5d6478' }));
-    wall.position.set(0, DESK_Y + 7, WALL_Z);
+    // Front edge of the bench, so wide/portrait screens see wood, not a cliff.
+    g.add(box(44, 0.5, 0.4, '#5e4330', [0, DESK_Y - 0.25, WALL_Z + 34]));
+    this.wallMat = toon({ color: CORP_VISUALS.omnidyne.wall });
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(44, 20), this.wallMat);
+    wall.position.set(0, DESK_Y + 10, WALL_Z);
     wall.receiveShadow = true;
     g.add(wall);
     // Backsplash strip along the wall.
@@ -126,8 +194,39 @@ export class Bench {
     g.add(pegboard);
     g.add(box(24.3, 0.16, 0.16, '#6b4a30', [0, DESK_Y + 0.6, WALL_Z + 0.1]));
 
-    // ---- On the pegboard --------------------------------------------------------
+    // ---- Corp network wall sign (pegboard right of machine) -----------------
     const pz = WALL_Z + 0.2;
+    this.signTrimMat = lit(CORP_VISUALS.omnidyne.glow);
+    this.signGlowMat = new THREE.MeshBasicMaterial({
+      color: CORP_VISUALS.omnidyne.glow,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const signGroup = new THREE.Group();
+    signGroup.position.set(4.15, 1.95, pz + 0.04);
+    const housing = box(2.15, 0.78, 0.10, '#1e1d29', [0, 0, 0]);
+    housing.userData.live = true;
+    signGroup.add(housing);
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.045, 0.04), this.signTrimMat);
+    topBar.position.set(0, 0.34, 0.05);
+    const botBar = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.035, 0.04), this.signTrimMat);
+    botBar.position.set(0, -0.34, 0.05);
+    const halo = glowOnly(new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.0), this.signGlowMat));
+    halo.position.set(0, 0, 0.02);
+    signGroup.add(topBar, botBar, halo);
+    this.signCanvas = document.createElement('canvas');
+    this.signCanvas.width = 64;
+    this.signCanvas.height = 22;
+    this.signTex = canvasTexture(this.signCanvas);
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 0.62), new THREE.MeshBasicMaterial({ map: this.signTex }));
+    signFace.position.set(0, 0, 0.06);
+    signGroup.add(signFace);
+    g.add(signGroup);
+    this.drawCorpSign(CORP_VISUALS.omnidyne);
+
+    // ---- On the pegboard --------------------------------------------------------
     // Patch panel, 24 ports, a few patch leads hanging out of it in loops.
     g.add(box(4.4, 0.45, 0.25, '#24222f', [-5.5, 3.2, pz]));
     for (let i = 0; i < 24; i++) g.add(box(0.13, 0.11, 0.02, '#0b0a12', [-7.4 + i * 0.165, 3.18, pz + 0.13]));
@@ -252,7 +351,19 @@ export class Bench {
     // ---- The managed switch (player's kit) -----------------------------------
     const sw = new THREE.Group();
     sw.add(box(2.6, 0.4, 1.1, '#3a3747', [0, 0.2, 0]));
-    sw.add(box(2.62, 0.06, 1.12, '#2f6bd8', [0, 0.37, 0]));
+    this.switchStripeMat = toon({
+      color: CORP_VISUALS.omnidyne.accent,
+      emissive: new THREE.Color(CORP_VISUALS.omnidyne.glow),
+      emissiveIntensity: 0.22,
+    });
+    const swStripe = box(2.62, 0.06, 1.12, this.switchStripeMat, [0, 0.37, 0]);
+    swStripe.userData.live = true;
+    sw.add(swStripe);
+    this.switchGlowMat = lit(CORP_VISUALS.omnidyne.glow);
+    const swGlow = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.03, 0.03), this.switchGlowMat);
+    swGlow.position.set(0, 0.365, 0.565);
+    swGlow.userData.live = true;
+    sw.add(swGlow);
     for (let i = 0; i < 8; i++) {
       const x = -1.0 + i * 0.22;
       sw.add(box(0.16, 0.13, 0.03, '#0b0a12', [x, 0.17, 0.56]));
@@ -335,6 +446,34 @@ export class Bench {
       if (Math.floor(this.t * 2) !== Math.floor((this.t - dt) * 2)) this.drawTerminal();
     }
     this.termTex.needsUpdate = true;
+  }
+
+  /** Shift wall tint, backlit corp sign, and switch glow to match the active corporation. */
+  setCorpTheme(theme: CorpVisualConfig): void {
+    this.wallMat.color.set(theme.wall);
+    this.switchStripeMat.color.set(theme.accent);
+    this.switchStripeMat.emissive.set(theme.glow);
+    this.switchGlowMat.color.set(theme.glow);
+    this.signTrimMat.color.set(theme.glow);
+    this.signGlowMat.color.set(theme.glow);
+    if (this.corpId !== theme.id) {
+      this.corpId = theme.id;
+      this.drawCorpSign(theme);
+    }
+  }
+
+  private drawCorpSign(theme: CorpVisualConfig): void {
+    const ctx = this.signCanvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = mix('#0d0d16', theme.wall, 0.18);
+    ctx.fillRect(0, 0, 64, 22);
+    ctx.fillStyle = mix('#0d0d16', theme.accent, 0.22);
+    for (let y = 0; y < 22; y += 2) ctx.fillRect(0, y, 64, 1);
+    ctx.fillStyle = theme.glow;
+    ctx.fillRect(2, 3, 2, 16);
+    drawText(ctx, theme.sign, 34, 3, { color: theme.glow, align: 'center', shadow: null });
+    drawText(ctx, theme.sub, 34, 13, { color: mix('#e8e2d0', theme.accent, 0.35), align: 'center', shadow: null });
+    this.signTex.needsUpdate = true;
   }
 
   /** Link lights go wild while a pulse crosses the switch. */

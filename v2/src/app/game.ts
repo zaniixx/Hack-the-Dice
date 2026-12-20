@@ -34,14 +34,29 @@ import { UpdatesView } from '../ui/updates-view';
 import { LATEST_VERSION } from '../content/changelog';
 import { generateOffers } from '../engine/market';
 import { DevMenu, type DevHost, type DevRunOptions } from '../devtools';
+import { HintTracker } from './hints';
+import { StoryRunner } from './story';
+import type { StoryContract } from '../content/contracts';
+import { StoryView } from '../ui/story-view';
+import {
+  ArchiveView, HandleModal, LeaderboardView, NodeMapView, SeedModal,
+  type HandleSubmitOutcome, type MetaView,
+} from '../ui/meta-views';
+import {
+  apiAddTournamentScore, apiListScores, apiListTournamentScores, apiSubmitScore,
+  buildRunResult, compareEntries, getProfile, saveProfile,
+} from '../meta/api';
+import { recordBreach, recordItem, recordNodeSeen, recordOffers, recordRunEnd, recordRunStart } from '../meta/archive';
+import { checkAchievements, type AchievementDef } from '../meta/achievements';
+import type { Tournament } from '../meta/tournaments';
 
 type Screen = 'title' | 'run';
 
 interface Banner { title: string; sub: string; color: string; t: number; dur: number; }
 
 type Overlay =
-  | { kind: 'breach'; reward: number; interest: number; migrated: boolean; t: number }
-  | { kind: 'traced'; t: number };
+  | { kind: 'breach'; reward: number; interest: number; migrated: boolean; contractDone?: boolean; t: number }
+  | { kind: 'traced'; score: number; posted: boolean; rank: number | null; status: string; t: number };
 
 const DIFF_ORDER = ['script-kiddie', 'pen-tester', 'black-hat', 'nation-state'];
 const DIFF_COLORS: Record<string, string> = {
@@ -90,7 +105,10 @@ export class Game {
   private rig = new RigView(() => this.run, {
     onReorder: () => {
       sfx.click(); this.updatePreview(); this.persist(); this.boot?.event({ t: 'reordered' });
-      if (this.run) this.dialogue.observe({ kind: 'artifacts', order: [...this.run.state.artifacts] });
+      if (this.run) {
+        this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+        this.dialogue.observe({ kind: 'artifacts', order: [...this.run.state.artifacts] });
+      }
     },
     onAbility: id => this.useAbility(id),
   });
@@ -110,10 +128,16 @@ export class Game {
   private bDiffL = new Button('<', () => this.cycleDiff(-1), 'ghost', '', PAL.bone);
   private bDiffR = new Button('>', () => this.cycleDiff(1), 'ghost', '', PAL.bone);
   private bContinue = new Button('CONTINUE', () => this.continueAfterBreach(), 'primary', 'SPACE', PAL.lime);
-  private bRetry = new Button('TRY AGAIN', () => this.startRun(), 'primary', 'SPACE', PAL.amber);
-  private bTitle = new Button('TITLE', () => this.toTitle(), 'secondary', 'ESC', PAL.bone);
+  private bPostScore = new Button('POST SCORE', () => this.openSubmitScore(), 'primary', 'P', PAL.cyan);
+  private bRetry = new Button('TRY AGAIN', () => this.startRun(), 'secondary', 'SPACE', PAL.amber);
+  private bTitle = new Button('TITLE', () => this.toTitle(), 'ghost', 'ESC', PAL.bone);
   private bContinueRun = new Button('CONTINUE', () => this.continueSaved(), 'secondary', 'C', PAL.lime);
   private bBootCamp = new Button('BOOT CAMP', () => this.startBootCamp(), 'secondary', 'B', PAL.lime);
+  private bStory = new Button('STORY', () => this.openStory(), 'secondary', 'S', PAL.amber);
+  private bRanks = new Button('RANKS', () => this.openLeaderboard(), 'ghost', '', PAL.cyan);
+  private bArchive = new Button('ARCHIVE', () => this.openArchive(), 'ghost', '', PAL.bone);
+  private bSeed = new Button('SEED', () => this.openSeed(), 'ghost', '', PAL.lime);
+  private bMap = new Button('MAP', () => this.openNodeMap('inspect'), 'ghost', '', PAL.cyan);
   private bSkipBoot = new Button('SKIP', () => this.boot?.skip(), 'ghost', '', PAL.dust);
   /**
    * The terminal is not docked over the table: it lives on the laptop on the
@@ -121,13 +145,49 @@ export class Game {
    * opens over the game on Tab or the TERMINAL button.
    */
   private termOpen = false;
-  /** A menu over everything (pause, settings, updates). Freezes the table while open. */
-  private modal: { kind: 'menu'; menu: Menu } | { kind: 'updates' } | null = null;
+  /** A menu over everything (pause, settings, updates, meta views, story). Freezes the table while open. */
+  private modal:
+    | { kind: 'menu'; menu: Menu }
+    | { kind: 'updates' }
+    | { kind: 'story' }
+    | { kind: 'meta'; id: string; view: MetaView }
+    | null = null;
   private updates = new UpdatesView(() => this.closeModal());
+  private hints = new HintTracker({ isBootCamp: () => !!this.boot });
+  private story: StoryRunner | null = null;
+  private activeTournament: Tournament | null = null;
+  private lastCorpId = '';
+  private storyView = new StoryView(
+    (contract: StoryContract) => this.startStoryContract(contract),
+    () => this.closeModal(),
+    kind => (kind === 'move' ? sfx.hover() : kind === 'deny' ? sfx.deny() : kind === 'back' ? sfx.close() : sfx.click()),
+  );
+  private leaderboardView = new LeaderboardView({
+    onBack: () => this.closeModal(),
+    onPlayTournament: t => {
+      this.closeModal();
+      this.activeTournament = t;
+      const idx = DIFF_ORDER.indexOf(t.difficulty);
+      if (idx >= 0) this.diffIndex = idx;
+      this.startRun({ difficulty: t.difficulty, seed: t.seed || undefined });
+      this.toast(`OP ${t.id} STARTED`);
+    },
+  });
+  private archiveView = new ArchiveView(() => this.closeModal());
+  private seedModal = new SeedModal({
+    onStart: seed => { this.closeModal(); this.activeTournament = null; this.startRun({ seed }); },
+    onCancel: () => this.closeModal(),
+  });
+  private handleModal = new HandleModal({
+    onSubmit: handle => this.submitScoreWithHandle(handle),
+    onClose: () => this.closeModal(),
+  });
+  private nodeMapView = new NodeMapView(() => this.closeModal());
   private bSettings = new Button('SETTINGS', () => this.openSettings(), 'ghost', '', PAL.bone);
   private bUpdates = new Button('UPDATES', () => this.openUpdates(), 'ghost', '', PAL.bone);
   /** Held Space or mouse during a payout: fast-forward. */
   private holdFF = false;
+  private toastQueue: string[] = [];
   private toastMsg: { text: string; t: number } | null = null;
   private hoverDie: number | null = null;
   private termCanvas = document.createElement('canvas');
@@ -139,6 +199,7 @@ export class Game {
   private timeScale = 1;
   private showHud = true;
   private showTerminal = true;
+  private devCheated = false;
 
   private toggleTerminal(open = !this.termOpen): void {
     this.termOpen = open;
@@ -148,8 +209,9 @@ export class Game {
 
   /** Where the opened terminal sits: wide and central, the table dimmed behind it. */
   private termRect(w: number, h: number): Rect {
-    const tw = Math.round(Math.min(460, w * 0.72));
-    return { x: Math.round((w - tw) / 2), y: 52, w: tw, h: h - 52 - 64 };
+    const portrait = w < h;
+    const tw = portrait ? w - 16 : Math.round(Math.min(460, w * 0.72));
+    return { x: Math.round((w - tw) / 2), y: portrait ? 56 : 52, w: tw, h: Math.max(120, h - (portrait ? 132 : 116)) };
   }
 
   /** The tutorial script, while Boot Camp is running. */
@@ -164,7 +226,26 @@ export class Game {
 
   /** Read-only hooks for automated checks (dev builds only). */
   debug() {
-    return { state: this.run?.state ?? null, faces: this.world.visibleFaces(), busy: this.busy, screen: this.screen, overlay: this.overlay?.kind ?? (this.inMarket ? 'market' : null), boot: this.boot?.step ?? null, scene: this.dialogue.inScene, modal: this.modal ? (this.modal.kind === 'menu' ? this.modal.menu.title : 'updates') : null, devOpen: this.devMenu?.open ?? false, devTab: this.devMenu?.tab ?? null, timeScale: this.timeScale, order: this.world.payoutOrder(), rail: this.rig.rail, scale: this.pipe.vp.scale / (devicePixelRatio || 1) };
+    const modal = this.modal
+      ? (this.modal.kind === 'menu' ? this.modal.menu.title : this.modal.kind === 'meta' ? this.modal.id : this.modal.kind)
+      : null;
+    return {
+      state: this.run?.state ?? null,
+      faces: this.world.visibleFaces(),
+      busy: this.busy,
+      screen: this.screen,
+      overlay: this.overlay?.kind ?? (this.inMarket ? 'market' : null),
+      boot: this.boot?.step ?? null,
+      storyActive: !!this.story,
+      scene: this.dialogue.inScene,
+      modal,
+      devOpen: this.devMenu?.open ?? false,
+      devTab: this.devMenu?.tab ?? null,
+      timeScale: this.timeScale,
+      order: this.world.payoutOrder(),
+      rail: this.rig.rail,
+      scale: this.pipe.vp.scale / (devicePixelRatio || 1),
+    };
   }
 
   /** Run a dev-console command directly (e2e / debugging). */
@@ -247,14 +328,22 @@ export class Game {
       toTitle() { self.boot = null; self.toTitle(); },
       loadRun(run: Run) {
         self.boot = null;
+        self.story = null;
+        self.devCheated = true;
         self.run = run;
         self.screen = 'run';
         self.overlay = null;
         self.busy = false;
         self.world.drift = 0;
         self.world.syncPool(run.state.dice);
-        if (run.state.phase === 'shop') { self.market.open(); music.setMood('market'); music.setIntensity(null); }
-        else self.beginNodePresentation();
+        self.world.setArtifacts(run.state.artifacts, run.state.editions);
+        if (run.state.phase === 'shop') {
+          self.dialogue.setBoss(null);
+          self.monitor.setBoss(null);
+          self.market.open();
+          music.setMood('market');
+          music.setIntensity(null);
+        } else self.beginNodePresentation();
         self.persist();
       },
       toast(text: string) { self.toast(text); },
@@ -264,8 +353,10 @@ export class Game {
   private devRefresh(): void {
     const run = this.run;
     if (!run) return;
+    this.devCheated = true;
     const s = run.state;
     this.world.syncPool(s.dice);
+    this.world.setArtifacts(s.artifacts, s.editions);
     this.world.refreshFaces(s.dice);
     this.hp.set(s.enemy.hp, true);
     this.world.setIntegrity(s.enemy.hp / Math.max(1, s.enemy.max));
@@ -277,12 +368,18 @@ export class Game {
 
   private get buttons(): Button[] {
     if (this.overlay?.kind === 'breach') return [this.bContinue];
-    if (this.overlay?.kind === 'traced') return [this.bRetry, this.bTitle];
+    if (this.overlay?.kind === 'traced') return this.overlay.posted || this.isScoreBlocked() ? [this.bRetry, this.bTitle] : [this.bPostScore, this.bRetry, this.bTitle];
     if (this.modal) return [];
     const dev = this.devEnabled ? [this.bDev] : [];
-    if (this.screen === 'title') return [this.bStart, this.bDiffL, this.bDiffR, this.bContinueRun, this.bBootCamp, this.bSettings, this.bUpdates, ...dev];
+    if (this.screen === 'title') {
+      return [this.bStart, this.bDiffL, this.bDiffR, this.bContinueRun, this.bBootCamp, this.bStory, this.bRanks, this.bArchive, this.bSeed, this.bSettings, this.bUpdates, ...dev];
+    }
     if (this.inMarket) return this.boot ? [...this.market.buttons, this.bSkipBoot, ...dev] : [...this.market.buttons, ...dev];
-    return this.boot ? [this.bReroll, this.bPrimary, this.bTerminal, this.bSkipBoot, ...dev] : [this.bReroll, this.bPrimary, this.bTerminal, ...dev];
+    return this.boot ? [this.bReroll, this.bPrimary, this.bTerminal, this.bMap, this.bSkipBoot, ...dev] : [this.bReroll, this.bPrimary, this.bTerminal, this.bMap, ...dev];
+  }
+
+  private isScoreBlocked(): boolean {
+    return isSandboxed(this.sandbox) || this.devCheated || !!this.boot || !!this.story;
   }
 
   // ---- Flow -----------------------------------------------------------------
@@ -290,10 +387,14 @@ export class Game {
   private toTitle(): void {
     this.screen = 'title';
     this.run = null;
+    this.story = null;
     this.overlay = null;
     this.banner = null;
+    this.lastCorpId = '';
     this.dialogue.setBoss(null);
     this.monitor.setBoss(null);
+    this.world.setArtifacts([], {});
+    this.world.setCorpTheme('omnidyne');
     this.world.drift = 1.6;
     // A showcase pool to tumble behind the logo.
     const showcase: Die[] = ['d6', 'virus', 'amp', 'd6', 'nova', 'qubit', 'd12'].map((type, i) => ({
@@ -349,7 +450,113 @@ export class Game {
     navigator.clipboard?.writeText(seed).then(() => this.toast(`SEED ${seed} COPIED`), () => this.toast(`SEED ${seed}`));
   }
 
-  toast(text: string): void { this.toastMsg = { text, t: 0 }; }
+  toast(text: string): void {
+    if (!this.toastMsg) this.toastMsg = { text, t: 0 };
+    else this.toastQueue.push(text);
+  }
+
+  private announceAchievements(defs: AchievementDef[]): void {
+    for (const a of defs) this.toast(`MEDAL: ${a.name}`);
+  }
+
+  private openStory(): void {
+    this.storyView.open({ unlockAll: this.devEnabled });
+    this.modal = { kind: 'story' };
+    sfx.open();
+  }
+
+  private openLeaderboard(tab: 'global' | 'tournaments' = 'global'): void {
+    this.leaderboardView.open(tab);
+    this.modal = { kind: 'meta', id: 'leaderboard', view: this.leaderboardView };
+    sfx.open();
+  }
+
+  private openArchive(): void {
+    this.archiveView.open('dice');
+    this.modal = { kind: 'meta', id: 'archive', view: this.archiveView };
+    sfx.open();
+  }
+
+  private openSeed(): void {
+    this.seedModal.open(this.sandbox.seed ?? '');
+    this.modal = { kind: 'meta', id: 'seed', view: this.seedModal };
+    sfx.open();
+  }
+
+  private openNodeMap(mode: 'inspect' | 'migrate', fromCorp?: string, previousServer?: number): void {
+    if (!this.run) return;
+    this.nodeMapView.open(this.run, { mode, fromCorp, previousServer });
+    this.modal = { kind: 'meta', id: 'nodemap', view: this.nodeMapView };
+    sfx.open();
+  }
+
+  private openSubmitScore(): void {
+    const run = this.run;
+    if (!run || this.overlay?.kind !== 'traced') return;
+    if (this.isScoreBlocked()) { this.toast('SANDBOX / STORY RUNS NOT RANKED'); return; }
+    const s = run.state;
+    const savedHandle = getProfile().handle;
+    this.handleModal.open({
+      score: run.score(),
+      server: s.server,
+      node: s.node,
+      difficulty: s.difficulty,
+      handle: savedHandle,
+    });
+    this.modal = { kind: 'meta', id: 'handle', view: this.handleModal };
+    sfx.open();
+  }
+
+  private async submitScoreWithHandle(handle: string): Promise<HandleSubmitOutcome> {
+    const run = this.run;
+    if (!run) return { ok: false, message: 'NO RUN TO SUBMIT' };
+    saveProfile({ handle });
+    const entry = buildRunResult(run, {
+      reason: 'traced',
+      handle,
+      tournament: this.activeTournament,
+      sandboxed: isSandboxed(this.sandbox) || this.devCheated,
+    });
+    const banked = await apiSubmitScore(entry);
+    if (!banked) {
+      if (this.overlay?.kind === 'traced') this.overlay.status = 'BOARD OFFLINE';
+      return { ok: false, message: 'BOARD OFFLINE - TRY LATER' };
+    }
+    const board = await apiListScores({ difficulty: entry.difficulty, limit: 100 });
+    const sorted = board ? [...board].sort(compareEntries) : [];
+    const rank = sorted.findIndex(r => r.id === entry.id) + 1 || null;
+    if (entry.tournament) {
+      await apiAddTournamentScore(entry.tournament, entry);
+      await apiListTournamentScores(entry.tournament);
+    }
+    if (this.overlay?.kind === 'traced') {
+      this.overlay.posted = true;
+      this.overlay.rank = rank;
+      this.overlay.status = rank ? `RANK #${rank}` : 'POSTED';
+    }
+    return { ok: true, rank, message: rank ? `POSTED! RANK #${rank}` : 'SCORE POSTED' };
+  }
+
+  private startStoryContract(contract: StoryContract): void {
+    unlockAudio();
+    sfx.click();
+    this.modal = null;
+    this.boot = null;
+    this.activeTournament = null;
+    this.devCheated = false;
+    this.hints.resetRun();
+    this.story = new StoryRunner(contract);
+    this.run = this.story.createRun();
+    this.screen = 'run';
+    this.overlay = null;
+    this.busy = false;
+    this.lastCorpId = '';
+    this.world.drift = 0;
+    this.world.syncPool(this.run.state.dice);
+    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    this.beginNodePresentation();
+    this.story.playBriefing(this.dialogue);
+  }
 
   private openSettings(back: () => void = () => this.closeModal()): void {
     const g = getSettings;
@@ -402,11 +609,16 @@ export class Game {
   private startBootCamp(): void {
     unlockAudio();
     sfx.click();
+    this.story = null;
+    this.activeTournament = null;
+    this.devCheated = false;
     this.run = new Run({ difficulty: 'pen-tester', seed: 'BOOTCAMP' });
     this.screen = 'run';
     this.overlay = null;
+    this.lastCorpId = '';
     this.world.drift = 0;
     this.world.syncPool(this.run.state.dice);
+    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
     this.boot = new BootCamp(this.run, {
       firewallChanged: () => {
         const e = this.run!.state.enemy;
@@ -414,16 +626,23 @@ export class Game {
         this.hpGhost = 1;
         this.world.setIntegrity(e.hp / e.max);
       },
-      poolChanged: () => this.world.syncPool(this.run!.state.dice),
+      poolChanged: () => {
+        this.world.syncPool(this.run!.state.dice);
+        this.world.setArtifacts(this.run!.state.artifacts, this.run!.state.editions);
+      },
       skipMarket: () => setTimeout(() => this.leaveMarket(true), 0),
       finish: () => { this.boot = null; this.toTitle(); },
       point: () => { /* arrows land with the terminal pass */ },
-    });
+    }, this.dialogue);
     this.beginNodePresentation();
   }
 
   private startRun(opts?: DevRunOptions): void {
     this.boot = null;
+    this.story = null;
+    this.devCheated = !!opts;
+    this.hints.resetRun();
+    this.lastCorpId = '';
     unlockAudio();
     sfx.click();
     const difficulty = opts?.difficulty ?? DIFF_ORDER[this.diffIndex];
@@ -453,6 +672,8 @@ export class Game {
     this.busy = false;
     this.world.drift = 0;
     this.world.syncPool(this.run.state.dice);
+    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    if (!isSandboxed(this.sandbox) && !this.devCheated) recordRunStart(this.run);
     this.beginNodePresentation();
   }
 
@@ -468,24 +689,36 @@ export class Game {
       localStorage.removeItem(SAVE_KEY);
       return;
     }
+    this.story = null;
+    this.devCheated = false;
     this.screen = 'run';
     this.overlay = null;
     this.world.drift = 0;
     this.world.syncPool(this.run.state.dice);
-    if (this.run.state.phase === 'shop') { this.market.open(); music.setMood('market'); }
-    else this.beginNodePresentation();
+    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    this.world.setCorpTheme(this.run.corp.id);
+    this.lastCorpId = this.run.corp.id;
+    if (this.run.state.phase === 'shop') {
+      this.market.open();
+      music.setMood('market');
+      this.hints.checkShop(this.run, this.dialogue, false);
+    } else this.beginNodePresentation();
   }
 
-  /** Save the run, so closing the tab never costs it. Sandbox runs are not saved. */
+  /** Save the run, so closing the tab never costs it. Sandbox/story/tutorial runs are not saved. */
   private persist(): void {
     const run = this.run;
-    if (!run || isSandboxed(this.sandbox) || this.boot) return;
+    if (!run || isSandboxed(this.sandbox) || this.boot || this.story) return;
     if (run.state.phase === 'traced') { localStorage.removeItem(SAVE_KEY); return; }
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(run.serialize())); } catch { /* storage full or blocked */ }
   }
 
   private beginNodePresentation(): void {
-    const s = this.run!.state;
+    const run = this.run!;
+    const s = run.state;
+    const corpId = run.corp.id;
+    this.world.setCorpTheme(corpId);
+    this.world.setArtifacts(s.artifacts, s.editions);
     this.world.resetNode(!!s.enemy.boss, s.enemy.boss);
     for (const d of s.dice) this.world.setRefused(d.id, null);
     this.hp.set(s.enemy.hp, true);
@@ -495,7 +728,8 @@ export class Game {
     this.monitor.setBoss(s.enemy.boss);
     // The face lives on the machine across the table; ordinary nodes show their own status screen.
     this.world.setMachineScreen(s.enemy.boss ? this.monitor.canvas : null);
-    this.dialogue.observe({ kind: 'node', name: s.enemy.name, corp: this.run!.corp.name, server: s.server, node: s.node, boss: s.enemy.boss });
+    this.dialogue.observe({ kind: 'node', name: s.enemy.name, corp: run.corp.name, server: s.server, node: s.node, boss: s.enemy.boss });
+    if (!this.boot && !isSandboxed(this.sandbox)) recordNodeSeen(run);
     if (s.enemy.boss) sfx.crtOn();
     sfx.modem();
     ambience.spinUp?.(1);
@@ -505,13 +739,23 @@ export class Game {
       music.setMood('boss', s.enemy.boss);
     } else music.setMood('node');
     this.updateIntensity();
-    if (!s.enemy.boss) this.showBanner(s.enemy.name, `${this.run!.corp.name} · NODE ${s.node} OF ${NODES_PER_SERVER}`, PAL.bone, 2);
-    this.handleNotices(this.run!.takeNotices());
+    if (!s.enemy.boss) {
+      this.showBanner(s.enemy.name, `${run.corp.name} · NODE ${s.node} OF ${NODES_PER_SERVER}`, PAL.bone, 2);
+      if (corpId !== this.lastCorpId && !this.boot) this.dialogue.corpSay(corpId, 'greet');
+    }
+    this.lastCorpId = corpId;
+    this.handleNotices(run.takeNotices());
     this.persist();
     if (s.enemy.boss) {
       // The protocol introduces itself in the terminal before anyone rolls.
       this.busy = true;
-      void this.dialogue.intro().then(() => { this.busy = false; });
+      void this.dialogue.intro().then(() => {
+        this.busy = false;
+        if (this.run === run) this.hints.checkNode(run, this.dialogue, !!this.boot);
+      });
+    } else {
+      this.hints.checkNode(run, this.dialogue, !!this.boot);
+      this.hints.observeTurn(run, this.dialogue);
     }
   }
 
@@ -602,6 +846,7 @@ export class Game {
         this.markRefusals();
         this.updatePreview();
         this.dialogue.observe({ kind: 'settle', dice: this.dieViews(), first: firstRoll, notices });
+        if (this.run) this.hints.checkRoll(this.run, this.dialogue, !!this.boot);
         this.boot?.event({ t: 'settled' });
         this.handleNotices(notices, false);
       },
@@ -779,11 +1024,25 @@ export class Game {
   }
 
   private afterExecute(out: ExecuteOutcome): void {
-    const s = this.run!.state;
+    const run = this.run!;
+    const s = run.state;
     this.boot?.event({ t: 'executed', outcome: out.outcome });
-    const notices = this.run!.takeNotices();
+    const notices = run.takeNotices();
     // The hit first (flinch, damage beats, the next story turn), then the rules.
     this.dialogue.observe({ kind: 'hit', damage: out.damage, hp: s.enemy.hp, max: s.enemy.max, moments: out.moments, executesLeft: s.executes });
+    if (!s.enemy.boss && !this.boot) {
+      if (out.moments.includes('big') || out.moments.includes('critical')) this.dialogue.corpSay(run.corp.id, 'hurt');
+      else if (out.moments.includes('weak')) this.dialogue.corpSay(run.corp.id, 'weak');
+    }
+    if (!this.isScoreBlocked()) {
+      this.announceAchievements(checkAchievements('execute', {
+        run: s,
+        total: out.result.total,
+        killed: out.outcome === 'breached',
+        firstExecute: out.moments.length >= 0 && !s.firstExecute && s.executes === s.maxExecutes - 1,
+        enemy: s.enemy,
+      }));
+    }
     this.handleNotices(notices);
     this.world.setIntegrity(s.enemy.hp / s.enemy.max);
     this.hp.set(s.enemy.hp);
@@ -793,13 +1052,18 @@ export class Game {
     this.bits.set(0); this.mult.set(1); this.dmg.set(0);
     for (const d of s.dice) this.world.setRefused(d.id, null);
     this.updateIntensity();
+    this.hints.observeTurn(run, this.dialogue);
     if (out.outcome === 'leaking') this.showBanner('MEMORY LEAK', 'OUT OF EXECUTES · THE LEAK IS STILL DRAINING', PAL.lime, 2.2);
     else if (s.executes === 1) this.showBanner('LAST EXECUTE', 'MAKE IT COUNT', PAL.red, 1.4);
     this.persist();
   }
 
   private onBreach(): void {
-    const s = this.run!.state;
+    const run = this.run!;
+    const s = run.state;
+    const wasBoss = !!s.enemy.boss;
+    const bossId = s.enemy.boss;
+    const contractDone = !!this.story?.checkCompletion(run);
     this.busy = true;
     music.sting('breach');
     music.setMood('breach');
@@ -813,13 +1077,36 @@ export class Game {
       this.fx.shake(0.6);
       const core = this.world.coreScreenPos(this.pipe.vp.w, this.pipe.vp.h);
       this.fx.burst(core.x, core.y, PAL.lime, 60, 180);
-      const { reward, interest } = this.run!.breachReward();
+      const { reward, interest } = run.breachReward();
       this.dialogue.observe({ kind: 'breach', reward });
+      if (!this.boot) {
+        if (wasBoss) this.dialogue.corpSay(run.corp.id, 'owned');
+        else this.dialogue.corpSay(run.corp.id, 'breach');
+      }
+      if (this.story && !contractDone) {
+        this.story.playIntercept(this.story.nodeIndex, this.dialogue);
+      }
+      if (!this.boot && !isSandboxed(this.sandbox)) {
+        recordBreach(run, { wasBoss, bossId, hit: s.stats.biggest });
+      }
+      if (!this.isScoreBlocked()) {
+        this.announceAchievements(checkAchievements('breach', {
+          run: s,
+          wasBoss,
+          rerollsLeft: s.rerolls,
+          rerollsAllowed: run.difficulty.rerolls,
+          slots: run.artifactSlots,
+        }));
+      }
       const show = () => {
-        this.overlay = { kind: 'breach', reward, interest, migrated: s.node >= NODES_PER_SERVER, t: 0 };
+        if (contractDone && this.story) {
+          this.story.playDebrief(this.dialogue);
+          this.showBanner('CONTRACT COMPLETE', this.story.contract.rewardLabel, PAL.lime, 3);
+        }
+        this.overlay = { kind: 'breach', reward, interest, migrated: s.node >= NODES_PER_SERVER, contractDone, t: 0 };
         this.busy = false;
       };
-      if (s.enemy.boss) {
+      if (wasBoss) {
         this.monitor.die();
         void sleep(700).then(() => this.dialogue.outro('defeat')).then(show);
       } else setTimeout(show, 900);
@@ -827,7 +1114,8 @@ export class Game {
   }
 
   private onTraced(): void {
-    const s = this.run!.state;
+    const run = this.run!;
+    const s = run.state;
     this.busy = true;
     music.sting('traced');
     music.setMood('traced');
@@ -837,7 +1125,18 @@ export class Game {
       this.pipe.flash = 0.45;
       this.fx.shake(0.5);
       this.dialogue.observe({ kind: 'traced' });
-      const show = () => { this.overlay = { kind: 'traced', t: 0 }; this.busy = false; };
+      if (!this.boot) this.dialogue.corpSay(run.corp.id, 'traced');
+      const score = run.score();
+      if (!this.boot && !isSandboxed(this.sandbox)) {
+        recordRunEnd(run, { score });
+      }
+      if (!this.isScoreBlocked()) {
+        this.announceAchievements(checkAchievements('run', { run: s, reason: 'traced' }));
+      }
+      const show = () => {
+        this.overlay = { kind: 'traced', score, posted: false, rank: null, status: '', t: 0 };
+        this.busy = false;
+      };
       if (s.enemy.boss) void sleep(700).then(() => this.dialogue.outro('victory')).then(show);
       else setTimeout(show, 1100);
       this.persist();
@@ -903,6 +1202,11 @@ export class Game {
     this.market.say(`INSTALLED ${infoFor(res.offer.kind, res.offer.id).name}`, PAL.lime);
     this.boot?.event({ t: 'bought' });
     this.world.syncPool(run.state.dice);
+    this.world.setArtifacts(run.state.artifacts, run.state.editions);
+    if (!this.boot && !isSandboxed(this.sandbox)) {
+      recordItem(res.offer.kind, res.offer.id);
+      if (res.offer.edition) recordItem('edition', res.offer.edition);
+    }
     this.persist();
   }
 
@@ -914,6 +1218,7 @@ export class Game {
     sfx.click();
     this.market.say(`SOLD FOR ◆ ${res.value}`, PAL.amber);
     this.world.syncPool(run.state.dice);
+    this.world.setArtifacts(run.state.artifacts, run.state.editions);
     this.persist();
   }
 
@@ -922,6 +1227,8 @@ export class Game {
     if (!run || !this.gate('refresh')) return;
     if (!run.refreshShop()) { sfx.deny(); this.market.say('NOT ENOUGH SCRAP TO REFRESH', PAL.red); return; }
     sfx.click();
+    if (!this.boot && !isSandboxed(this.sandbox)) recordOffers(run.state.shop);
+    this.hints.checkShop(run, this.dialogue, !!this.boot);
     this.persist();
   }
 
@@ -929,25 +1236,44 @@ export class Game {
     const run = this.run;
     if (!run || (!force && !this.gate('leave')) || !run.leaveShop()) return;
     sfx.click();
+    const prevCorp = this.lastCorpId;
+    const prevServer = Math.max(1, run.state.server - 1);
+    if (this.story) this.story.advanceNode(run);
     this.boot?.event({ t: 'node' });
     this.world.syncPool(run.state.dice);
+    this.world.setArtifacts(run.state.artifacts, run.state.editions);
     this.beginNodePresentation();
-    if (this.lastMigrated) this.showBanner(`SERVER ${run.state.server}`, `${run.corp.name} · THE FIREWALLS GOT FASTER`, PAL.violet, 2.4);
+    if (this.lastMigrated && !this.story) {
+      if (!this.isScoreBlocked()) {
+        this.announceAchievements(checkAchievements('server', { run: run.state }));
+      }
+      this.openNodeMap('migrate', prevCorp || run.corp.id, prevServer);
+    }
     this.lastMigrated = false;
   }
 
   private continueAfterBreach(): void {
     if (!this.run) return;
     sfx.click();
+    if (this.story?.completed) {
+      this.overlay = null;
+      this.story = null;
+      this.toTitle();
+      this.openStory();
+      return;
+    }
     const res = this.run.advance();
     this.lastMigrated = res.migrated;
     this.boot?.event({ t: 'breach-continue' });
     if (!this.run) return; // Boot Camp ended and went back to the title
     this.overlay = null;
     this.world.syncPool(this.run.state.dice);
+    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
     this.dialogue.setBoss(null);
     this.monitor.setBoss(null);
     this.market.open();
+    if (!this.boot && !isSandboxed(this.sandbox)) recordOffers(this.run.state.shop);
+    this.hints.checkShop(this.run, this.dialogue, !!this.boot);
     sfx.open();
     music.setMood('market');
     music.setIntensity(null);
@@ -972,6 +1298,7 @@ export class Game {
       const p = this.toVirtual(e as unknown as PointerEvent);
       if (this.devMenu?.wheel(p.x, p.y, -e.deltaY)) { e.preventDefault(); return; }
       if (this.modal?.kind === 'updates') { this.updates.wheel(-e.deltaY); e.preventDefault(); return; }
+      if (this.modal?.kind === 'meta') { this.modal.view.wheel(-e.deltaY); e.preventDefault(); return; }
       if (this.screen === 'run' && (this.termOpen || this.dialogue.inScene) && this.dialogue.wheel(p.x, p.y, -e.deltaY)) e.preventDefault();
     }, { passive: false });
     canvas.addEventListener('pointermove', e => {
@@ -979,6 +1306,8 @@ export class Game {
       this.idle = 0;
       if (this.devMenu?.pointerMove(this.pointer.x, this.pointer.y)) return;
       if (this.modal?.kind === 'menu') { this.modal.menu.pointerMove(this.pointer.x, this.pointer.y); return; }
+      if (this.modal?.kind === 'story') { this.storyView.pointerMove(this.pointer.x, this.pointer.y); return; }
+      if (this.modal?.kind === 'meta') { this.modal.view.pointerMove(this.pointer.x, this.pointer.y); return; }
       if (this.inMarket) this.market.pointerMove(this.pointer.x, this.pointer.y);
       else if (this.screen === 'run') this.rig.pointerMove(this.pointer.x, this.pointer.y);
     });
@@ -990,6 +1319,8 @@ export class Game {
       if (this.scoring) this.holdFF = true;
       if (this.modal) {
         if (this.modal.kind === 'menu') this.modal.menu.pointerDown(this.pointer.x, this.pointer.y);
+        else if (this.modal.kind === 'story') this.storyView.pointerDown(this.pointer.x, this.pointer.y);
+        else if (this.modal.kind === 'meta') this.modal.view.pointerDown(this.pointer.x, this.pointer.y);
         return;
       }
       if (this.screen === 'run' && this.termOpen) {
@@ -1014,6 +1345,8 @@ export class Game {
     addEventListener('pointerup', () => {
       this.holdFF = false;
       if (this.modal?.kind === 'menu') this.modal.menu.pointerUp();
+      else if (this.modal?.kind === 'story') this.storyView.pointerUp();
+      else if (this.modal?.kind === 'meta') this.modal.view.pointerUp();
       if (this.inMarket) this.market.pointerUp();
       else this.rig.pointerUp();
       const b = this.pressedButton;
@@ -1021,6 +1354,12 @@ export class Game {
       if (!b) return;
       b.pressed = false;
       if (b.enabled && inRect(b.rect, this.pointer.x, this.pointer.y)) b.onPress();
+    });
+    addEventListener('paste', e => {
+      if (this.modal?.kind === 'meta' && this.modal.view.paste) {
+        const text = e.clipboardData?.getData('text') ?? '';
+        if (text && this.modal.view.paste(text)) e.preventDefault();
+      }
     });
     addEventListener('keydown', e => {
       unlockAudio();
@@ -1038,7 +1377,8 @@ export class Game {
             this.devMenu.key(k);
             return;
           }
-          if (!e.repeat && this.devMenu.key(k)) {
+          const repeatable = k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown';
+          if ((!e.repeat || repeatable) && this.devMenu.key(k)) {
             e.preventDefault();
             return;
           }
@@ -1047,14 +1387,20 @@ export class Game {
       if (e.key === ' ' && this.scoring) this.holdFF = true;
       if (e.repeat) return;
       if (this.modal) {
+        if (this.modal.kind === 'meta' && this.modal.view.typing && (e.ctrlKey || e.metaKey) && k.toLowerCase() === 'v') {
+          return; // allow browser paste event to reach the listener
+        }
         e.preventDefault();
         if (this.modal.kind === 'menu') this.modal.menu.key(k);
+        else if (this.modal.kind === 'story') this.storyView.key(k);
+        else if (this.modal.kind === 'meta') this.modal.view.key(k, e.ctrlKey || e.metaKey);
         else this.updates.key(k);
         return;
       }
       if ((k === 'f' || k === 'F') && !this.termOpen) { this.toggleFullscreen(); return; }
       if (this.overlay?.kind === 'breach' && (k === ' ' || k === 'Enter')) { e.preventDefault(); this.continueAfterBreach(); return; }
       if (this.overlay?.kind === 'traced') {
+        if ((k === 'p' || k === 'P') && !this.overlay.posted && !this.isScoreBlocked()) { this.openSubmitScore(); return; }
         if (k === ' ' || k === 'Enter') { e.preventDefault(); this.startRun(); }
         if (k === 'Escape') this.toTitle();
         return;
@@ -1067,11 +1413,19 @@ export class Game {
       if (this.screen === 'title') {
         if (k === ' ' || k === 'Enter') { e.preventDefault(); this.startRun(); }
         if ((k === 'c' || k === 'C') && loadSave()) this.continueSaved();
-      if (k === 'b' || k === 'B') this.startBootCamp();
-        if (k === 'ArrowLeft' || k === 'a') this.cycleDiff(-1);
-        if (k === 'ArrowRight' || k === 'd') this.cycleDiff(1);
+        if (k === 'b' || k === 'B') this.startBootCamp();
+        if (k === 's' || k === 'S') this.openStory();
+        if (k === 'l' || k === 'L') this.openLeaderboard();
+        if (k === 'a' || k === 'A') this.openArchive();
+        if (k === 'd' || k === 'D') this.openSeed();
+        if (k === 'ArrowLeft') this.cycleDiff(-1);
+        if (k === 'ArrowRight') this.cycleDiff(1);
         if (k === 'Escape' || k === 'o' || k === 'O') this.openSettings();
         if (k === 'u' || k === 'U') this.openUpdates();
+        return;
+      }
+      if ((k === 'm' || k === 'M') && !this.termOpen && !this.dialogue.inScene && this.run) {
+        this.openNodeMap('inspect');
         return;
       }
       if (k === 'Tab' && !this.dialogue.inScene) { e.preventDefault(); this.toggleTerminal(); return; }
@@ -1139,7 +1493,10 @@ export class Game {
     if (!frozen) this.idle += dt;
     this.devMenu?.update(dt);
     this.update(scaled);
-    if (this.toastMsg && (this.toastMsg.t += dt) > 2) this.toastMsg = null;
+    if (this.toastMsg && (this.toastMsg.t += dt) > 2.2) {
+      const next = this.toastQueue.shift();
+      this.toastMsg = next ? { text: next, t: 0 } : null;
+    }
     this.draw();
     const set = getSettings();
     const [sx, sy] = this.fx.shakeOffset();
@@ -1173,10 +1530,14 @@ export class Game {
     this.monitor.update(dt, this.dialogue.talking);
     if (this.monitor.active && this.run) this.monitor.render(this.run.state.enemy.hp / this.run.state.enemy.max);
     this.boot?.update(dt);
+    if (this.modal?.kind === 'story') this.storyView.update(dt);
     for (const c of [this.bits, this.mult, this.dmg, this.hp]) c.update(dt);
     this.rig.update(dt);
     this.rig.locked = this.busy;
-    if (this.inMarket) this.market.update(dt);
+    if (this.inMarket) {
+      this.market.update(dt);
+      if (this.run && !this.modal) this.hints.tickMarket(dt, this.run, this.dialogue);
+    }
     this.tickLeak(dt);
     if (this.banner) {
       this.banner.t += dt;
@@ -1199,13 +1560,13 @@ export class Game {
     }
 
     // Hover
-    this.bDev.visible = this.devEnabled && this.showHud && !this.devMenu?.open;
+    this.bDev.visible = this.devEnabled && this.showHud && !this.devMenu?.open && !this.modal && !this.overlay;
     const overDev = !!this.devMenu?.contains(this.pointer.x, this.pointer.y);
     const canPick = !overDev && this.screen === 'run' && !this.overlay && !this.inMarket && s?.phase === 'manip' && !this.busy && !this.rig.hover && !this.rig.dragging;
     let overButton = false;
     for (const b of this.buttons) {
       const was = b.hover;
-      b.hover = b.visible && b.enabled && inRect(b.rect, this.pointer.x, this.pointer.y);
+      b.hover = !overDev && b.visible && b.enabled && inRect(b.rect, this.pointer.x, this.pointer.y);
       if (b.hover) overButton = true;
       if (b.hover && !was) sfx.hover();
     }
@@ -1213,8 +1574,8 @@ export class Game {
     this.world.setHover(hoverDie);
     this.hoverDie = hoverDie;
     this.rig.showLabels = getSettings().hints;
-    const overRig = !!this.rig.hover;
-    this.pipe.canvas.style.cursor = this.rig.dragging ? 'grabbing' : overButton || hoverDie !== null || overRig ? 'pointer' : 'default';
+    const overRig = !overDev && !!this.rig.hover;
+    this.pipe.canvas.style.cursor = overDev ? 'default' : this.rig.dragging ? 'grabbing' : overButton || hoverDie !== null || overRig ? 'pointer' : 'default';
   }
 
   private draw(): void {
@@ -1247,13 +1608,13 @@ export class Game {
     if (this.overlay) this.drawOverlay(ctx, w, h);
     // Boot Camp's channel sits over everything, the market included.
     if (this.boot && this.screen === 'run') {
-      this.boot.draw(ctx, w, this.inMarket ? h - 104 : 46);
+      this.boot.draw(ctx, w, this.inMarket ? h - 104 : 46, h, this.inMarket);
       this.bSkipBoot.label = "I'VE PLAYED BEFORE";
       this.bSkipBoot.layout(w / 2 - 50, this.inMarket ? 4 : 44, 100, 14).draw(ctx, this.time);
     }
     if (this.toastMsg) {
-      const a = this.toastMsg.t > 1.6 ? 1 - (this.toastMsg.t - 1.6) / 0.4 : 1;
-      const tw = measure(this.toastMsg.text) + 16;
+      const a = this.toastMsg.t > 1.8 ? 1 - (this.toastMsg.t - 1.8) / 0.4 : 1;
+      const tw = Math.min(w - 16, measure(this.toastMsg.text) + 16);
       panel(ctx, { x: Math.round(w / 2 - tw / 2), y: 58, w: tw, h: 15 }, { fill: PAL.void, edge: PAL.cyan, alpha: a });
       drawText(ctx, this.toastMsg.text, w / 2, 62, { color: PAL.cyan, align: 'center', alpha: a });
     }
@@ -1263,20 +1624,21 @@ export class Game {
         ctx.fillStyle = 'rgba(11,10,18,0.7)';
         ctx.fillRect(0, 0, w, h);
         this.modal.menu.draw(ctx, w, h, this.time);
+      } else if (this.modal.kind === 'story') {
+        this.storyView.draw(ctx, w, h, this.time);
+      } else if (this.modal.kind === 'meta') {
+        this.modal.view.draw(ctx, w, h, this.time);
       } else this.updates.draw(ctx, w, h);
     }
     if (this.debugOverlay) this.drawDebug(ctx, w);
-    if (this.devEnabled && this.showHud && !this.devMenu?.open) {
-      const dx = this.screen === 'title' ? 8 : this.inMarket ? w - 42 : 104;
-      const dy = this.screen === 'title' ? 8 : this.inMarket ? 6 : 39;
+    if (this.devEnabled && this.showHud && !this.devMenu?.open && !this.modal && !this.overlay) {
+      const portrait = w < h;
+      const dx = this.screen === 'title' ? 8 : this.inMarket ? w - 42 : portrait ? w - 42 : 104;
+      const dy = this.screen === 'title' ? 28 : this.inMarket ? 6 : portrait ? 30 : 39;
       this.bDev.layout(dx, dy, 34, 13).draw(ctx, this.time);
     }
     this.devMenu?.draw(ctx, w, h, this.time);
     if (this.screen === 'run' && isSandboxed(this.sandbox) && !this.devMenu?.open) drawText(ctx, 'SANDBOX', w - 8, 37, { color: PAL.violet, align: 'right', alpha: 0.8 });
-    if (w < h) {
-      panel(ctx, { x: 8, y: h - 40, w: w - 16, h: 30 }, { fill: PAL.void, edge: PAL.amber });
-      drawText(ctx, 'TURN YOUR DEVICE SIDEWAYS', w / 2, h - 29, { color: PAL.amber, align: 'center' });
-    }
   }
 
   private drawTitle(ctx: CanvasRenderingContext2D, w: number, h: number): void {
@@ -1288,41 +1650,91 @@ export class Game {
     ctx.fillRect(0, 0, w, h * 0.55);
 
     const cx = w / 2;
-    const top = Math.round(h * 0.1);
-    drawText(ctx, 'HACK THE', cx, top, { color: PAL.dust, scale: 3, align: 'center' });
-    const big = w < 600 ? 7 : 9;
-    const y2 = top + 26;
+    const portrait = w < h;
+    const top = Math.round(h * (portrait ? 0.14 : 0.1));
+    drawText(ctx, 'HACK THE', cx, top, { color: PAL.dust, scale: portrait ? 2 : 3, align: 'center' });
+    const big = portrait ? 7 : w < 600 ? 7 : 9;
+    const y2 = top + (portrait ? 20 : 26);
     const jitter = Math.sin(this.time * 23) > 0.96 ? 2 : 0;
     drawText(ctx, 'DICE', cx - 2 - jitter, y2, { color: PAL.cyan, scale: big, align: 'center', shadow: null, alpha: 0.85 });
     drawText(ctx, 'DICE', cx + 2 + jitter, y2 + 1, { color: PAL.magenta, scale: big, align: 'center', shadow: null, alpha: 0.85 });
     drawText(ctx, 'DICE', cx, y2, { color: PAL.bone, scale: big, align: 'center', shadow: PAL.void });
-    drawText(ctx, 'A DICE ROGUELIKE OF CORPORATE INTRUSION', cx, y2 + 7 * big + 8, { color: PAL.dust, align: 'center' });
+    drawText(ctx, portrait ? 'A DICE ROGUELIKE' : 'A DICE ROGUELIKE OF CORPORATE INTRUSION', cx, y2 + 7 * big + 8, { color: PAL.dust, align: 'center' });
 
     // Threat level selector + start.
-    const by = h - 92;
     const diff = DIFFICULTIES[DIFF_ORDER[this.diffIndex]];
     const color = DIFF_COLORS[diff.id];
-    const sw = 200;
-    panel(ctx, { x: cx - sw / 2, y: by, w: sw, h: 30 }, { fill: PAL.void, edge: mix(PAL.gun3, color, 0.4) });
-    drawText(ctx, 'THREAT LEVEL', cx, by + 4, { color: PAL.dust, align: 'center' });
-    drawText(ctx, diff.name, cx, by + 15, { color, align: 'center' });
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = i <= this.diffIndex ? color : PAL.gun3;
-      ctx.fillRect(cx + sw / 2 - 30 + i * 6, by + 5, 4, 4);
-    }
-    this.bDiffL.layout(cx - sw / 2 - 26, by + 3, 22, 24).draw(ctx, this.time);
-    this.bDiffR.layout(cx + sw / 2 + 4, by + 3, 22, 24).draw(ctx, this.time);
-    drawText(ctx, diff.tagline, cx, by + 36, { color: PAL.dust, align: 'center' });
-    this.bStart.pulse = 1;
-    this.bStart.layout(cx - 70, h - 46, 140, 30).draw(ctx, this.time);
     const saved = loadSave();
     this.bContinueRun.visible = !!saved;
-    if (saved) this.bContinueRun.layout(cx + 78, h - 46, 96, 30).draw(ctx, this.time);
+    this.bStart.pulse = 1;
     this.bBootCamp.pulse = bootCampDone() ? 0 : 1;
-    this.bBootCamp.layout(cx - 78 - 104, h - 46, 104, 30).draw(ctx, this.time);
+
+    if (portrait) {
+      const sw = Math.min(200, w - 76);
+      const by = h - 166;
+      panel(ctx, { x: cx - sw / 2, y: by, w: sw, h: 30 }, { fill: PAL.void, edge: mix(PAL.gun3, color, 0.4) });
+      drawText(ctx, 'THREAT LEVEL', cx, by + 4, { color: PAL.dust, align: 'center' });
+      drawText(ctx, diff.name, cx, by + 15, { color, align: 'center' });
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = i <= this.diffIndex ? color : PAL.gun3;
+        ctx.fillRect(cx + sw / 2 - 30 + i * 6, by + 5, 4, 4);
+      }
+      this.bDiffL.layout(cx - sw / 2 - 26, by + 3, 22, 24).draw(ctx, this.time);
+      this.bDiffR.layout(cx + sw / 2 + 4, by + 3, 22, 24).draw(ctx, this.time);
+      drawText(ctx, diff.tagline, cx, by + 35, { color: PAL.dust, align: 'center' });
+      const bw = Math.min(180, w - 40);
+      this.bStart.layout(cx - bw / 2, h - 114, bw, 32).draw(ctx, this.time);
+      const rowY = h - 72;
+      const hw = saved ? Math.floor((w - 36) / 3) : Math.floor((w - 28) / 2);
+      if (saved) {
+        this.bBootCamp.layout(12, rowY, hw, 28).draw(ctx, this.time);
+        this.bStory.layout(12 + hw + 6, rowY, hw, 28).draw(ctx, this.time);
+        this.bContinueRun.layout(12 + (hw + 6) * 2, rowY, hw, 28).draw(ctx, this.time);
+      } else {
+        this.bBootCamp.layout(12, rowY, hw, 28).draw(ctx, this.time);
+        this.bStory.layout(12 + hw + 6, rowY, hw, 28).draw(ctx, this.time);
+      }
+      // Top utility strip split compactly on portrait
+      const uGap = 4;
+      const uw = Math.floor((w - 16 - uGap * 4) / 5);
+      const topBtns = [this.bRanks, this.bArchive, this.bSeed, this.bUpdates, this.bSettings];
+      topBtns.forEach((b, i) => b.layout(8 + i * (uw + uGap), 8, uw, 16).draw(ctx, this.time));
+    } else {
+      const by = h - 94;
+      const sw = 200;
+      panel(ctx, { x: cx - sw / 2, y: by, w: sw, h: 30 }, { fill: PAL.void, edge: mix(PAL.gun3, color, 0.4) });
+      drawText(ctx, 'THREAT LEVEL', cx, by + 4, { color: PAL.dust, align: 'center' });
+      drawText(ctx, diff.name, cx, by + 15, { color, align: 'center' });
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = i <= this.diffIndex ? color : PAL.gun3;
+        ctx.fillRect(cx + sw / 2 - 30 + i * 6, by + 5, 4, 4);
+      }
+      this.bDiffL.layout(cx - sw / 2 - 26, by + 3, 22, 24).draw(ctx, this.time);
+      this.bDiffR.layout(cx + sw / 2 + 4, by + 3, 22, 24).draw(ctx, this.time);
+      drawText(ctx, diff.tagline, cx, by + 35, { color: PAL.dust, align: 'center' });
+
+      // Primary action row
+      const rowY = h - 46;
+      const gap = 8;
+      const specs: [Button, number][] = [
+        [this.bBootCamp, 96],
+        [this.bStart, 128],
+        [this.bStory, 82],
+      ];
+      if (saved) specs.push([this.bContinueRun, 94]);
+      const rowW = specs.reduce((s, [, bw]) => s + bw, 0) + gap * (specs.length - 1);
+      let rx = Math.round(cx - rowW / 2);
+      for (const [b, bw] of specs) { b.layout(rx, rowY, bw, 30).draw(ctx, this.time); rx += bw + gap; }
+
+      // Top utility buttons
+      this.bRanks.layout(8, 8, 62, 16).draw(ctx, this.time);
+      this.bArchive.layout(8 + 66, 8, 68, 16).draw(ctx, this.time);
+      this.bSeed.layout(8 + 66 + 72, 8, 56, 16).draw(ctx, this.time);
+      this.bSettings.layout(w - 8 - 74, 8, 74, 16).draw(ctx, this.time);
+      this.bUpdates.layout(w - 8 - 74 - 6 - 74, 8, 74, 16).draw(ctx, this.time);
+    }
+
     drawText(ctx, `V${LATEST_VERSION.toUpperCase()}`, w - 6, h - 12, { color: PAL.gun4, align: 'right', shadow: null });
-    this.bSettings.layout(w - 8 - 74, 8, 74, 16).draw(ctx, this.time);
-    this.bUpdates.layout(w - 8 - 74 - 6 - 74, 8, 74, 16).draw(ctx, this.time);
     if (getSettings().seenVersion !== LATEST_VERSION) {
       const bx = this.bUpdates.rect.x + this.bUpdates.rect.w - 8;
       panel(ctx, { x: bx, y: 3, w: 24, h: 10 }, { fill: PAL.red, edge: PAL.red, shadow: false });
@@ -1333,18 +1745,17 @@ export class Game {
   private drawRun(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     const s = this.run!.state;
     const m = 8;
+    const portrait = w < h;
     // ---- Top strip
-    // The bench is lit now, so the top strip needs a firmer backing to stay readable.
-    const topGrd = ctx.createLinearGradient(0, 0, 0, 52);
+    const topH = portrait ? 78 : 52;
+    const topGrd = ctx.createLinearGradient(0, 0, 0, topH);
     topGrd.addColorStop(0, 'rgba(11,10,18,0.95)');
-    topGrd.addColorStop(0.6, 'rgba(11,10,18,0.75)');
+    topGrd.addColorStop(0.65, 'rgba(11,10,18,0.75)');
     topGrd.addColorStop(1, 'rgba(11,10,18,0)');
     ctx.fillStyle = topGrd;
-    ctx.fillRect(0, 0, w, 52);
+    ctx.fillRect(0, 0, w, topH);
     drawText(ctx, this.run!.corp.name, m, m, { color: PAL.dust });
-    drawText(ctx, `SERVER ${s.server}`, m, m + 10, { color: PAL.bone });
-    this.bTerminal.label = this.termOpen ? 'CLOSE TERMINAL' : 'TERMINAL · TAB';
-    this.bTerminal.layout(m, m + 31, 92, 13).draw(ctx, this.time);
+    drawText(ctx, this.story ? this.story.progressLabel : `SERVER ${s.server}`, m, m + 10, { color: PAL.bone });
     for (let i = 1; i <= NODES_PER_SERVER; i++) {
       const x = m + (i - 1) * 9;
       const y = m + 21;
@@ -1352,12 +1763,15 @@ export class Game {
       ctx.fillStyle = i < s.node ? PAL.lime : i === s.node ? (boss ? PAL.red : PAL.bone) : PAL.gun3;
       if (boss) { ctx.fillRect(x + 2, y, 3, 7); ctx.fillRect(x, y + 2, 7, 3); } else ctx.fillRect(x, y, 7, 7);
     }
+    this.bTerminal.label = this.termOpen ? 'CLOSE' : portrait ? 'TERM' : 'TERMINAL · TAB';
+    this.bTerminal.layout(m, m + 31, portrait ? 48 : 92, 13).draw(ctx, this.time);
+    this.bMap.layout(m + (portrait ? 52 : 96), m + 31, 34, 13).draw(ctx, this.time);
 
-    const bw = Math.min(260, Math.round(w * 0.42));
+    const bw = portrait ? w - 32 : Math.min(260, Math.round(w * 0.42));
     const bx = Math.round((w - bw) / 2);
-    const by = m + 11;
+    const by = portrait ? 56 : m + 11;
     const title = s.enemy.boss ? `${BOSS_VOICES[s.enemy.boss]?.persona ?? ''} · ${s.enemy.name}` : s.enemy.name;
-    drawText(ctx, title, w / 2, m, { color: s.enemy.boss ? PAL.red : PAL.bone, align: 'center' });
+    drawText(ctx, title, w / 2, portrait ? 45 : m, { color: s.enemy.boss ? PAL.red : PAL.bone, align: 'center' });
     panel(ctx, { x: bx - 2, y: by - 2, w: bw + 4, h: 14 }, { fill: PAL.void, edge: PAL.gun3 });
     const frac = Math.max(0, this.hp.shown / s.enemy.max);
     ctx.fillStyle = PAL.bone;
@@ -1370,60 +1784,118 @@ export class Game {
     for (let x = bx + 8; x < bx + bw; x += 8) ctx.fillRect(x, by, 1, 10);
     drawText(ctx, `${fmt(Math.ceil(this.hp.shown))} / ${fmt(s.enemy.max)}`, w / 2, by + 15, { color: PAL.dust, align: 'center' });
 
-    drawText(ctx, `◆ ${s.scrap}`, w - m, m, { color: PAL.amber, scale: 2, align: 'right' });
-    drawText(ctx, `SEED ${s.seed}`, w - m, m + 19, { color: PAL.gun4, align: 'right' });
+    drawText(ctx, `◆ ${s.scrap}`, w - m, m, { color: PAL.amber, scale: portrait ? 1 : 2, align: 'right' });
+    drawText(ctx, `SEED ${s.seed}`, w - m, portrait ? m + 10 : m + 19, { color: PAL.gun4, align: 'right' });
 
-    // The boss on its monitor, the speech box beside it.
-    // The boss's face is on its machine now (see beginNodePresentation); the
-    // persona's name stays readable here.
-
-
-    // ---- Bottom: clock on the left, score plate in the middle, actions right.
-    const botGrd = ctx.createLinearGradient(0, h - 64, 0, h);
+    // ---- Bottom HUD: stacked on portrait phones, single strip on landscape
+    const botH = portrait ? 132 : 64;
+    const botGrd = ctx.createLinearGradient(0, h - botH, 0, h);
     botGrd.addColorStop(0, 'rgba(11,10,18,0)');
-    botGrd.addColorStop(1, 'rgba(11,10,18,0.9)');
+    botGrd.addColorStop(1, 'rgba(11,10,18,0.92)');
     ctx.fillStyle = botGrd;
-    ctx.fillRect(0, h - 64, w, 64);
+    ctx.fillRect(0, h - botH, w, botH);
 
-    const pipsY = h - m - 30;
-    drawText(ctx, 'EXECUTES', m, pipsY, { color: PAL.dust });
-    for (let i = 0; i < s.maxExecutes; i++) {
-      const on = i < s.executes;
-      ctx.fillStyle = on ? (s.executes === 1 ? PAL.red : PAL.amber) : PAL.gun3;
-      ctx.fillRect(m + i * 10, pipsY + 10, 8, 5);
-      if (on) { ctx.fillStyle = mix(on && s.executes === 1 ? PAL.red : PAL.amber, '#ffffff', 0.4); ctx.fillRect(m + i * 10, pipsY + 10, 8, 1); }
-    }
-    const rr = s.phase === 'manip' ? s.rerolls : this.run!.difficulty.rerolls;
-    drawText(ctx, 'REROLLS', m, pipsY + 18, { color: PAL.dust });
-    for (let i = 0; i < this.run!.difficulty.rerolls; i++) {
-      ctx.fillStyle = i < rr ? PAL.cyan : PAL.gun3;
-      ctx.fillRect(m + 46 + i * 8, pipsY + 18, 6, 6);
-    }
-
-    // Score plate
-    const compact = w < 620;
-    const boxW = compact ? 56 : 70;
-    const dmgW = compact ? 70 : 88;
-    const gap = 14;
-    const plateW = boxW * 2 + dmgW + gap * 2;
-    const px = Math.round((w - plateW) / 2) - (compact ? 20 : 0);
-    const py = h - m - 30;
-    this.boxes.bits = { x: px, y: py, w: boxW, h: 30 };
-    this.boxes.mult = { x: px + boxW + gap, y: py, w: boxW, h: 30 };
-    this.boxes.dmg = { x: px + boxW * 2 + gap * 2, y: py, w: dmgW, h: 30 };
+    const ready = s.phase === 'ready';
+    const manip = s.phase === 'manip';
     const projecting = !!this.preview && !this.scoring;
-    this.drawBox(ctx, this.boxes.bits, 'BITS', fmt(this.bits.shown), PAL.cyan, this.bits.bump);
-    drawText(ctx, '×', px + boxW + gap / 2, py + 11, { color: PAL.dust, align: 'center' });
-    this.drawBox(ctx, this.boxes.mult, 'MULT', fmtMult(Math.round(this.mult.shown * 100) / 100), PAL.magenta, this.mult.bump);
-    drawText(ctx, '=', px + boxW * 2 + gap * 1.5, py + 11, { color: PAL.dust, align: 'center' });
-    this.drawBox(ctx, this.boxes.dmg, projecting ? 'PREVIEW' : 'DAMAGE', fmt(this.dmg.shown), PAL.amber, this.dmg.bump);
-    // The rig sits on the near lip of the tray: cartridges centred over the
-    // score plate, ability chips at the left above the clock.
-    if (!this.inMarket) {
-      this.rig.rail = { x: Math.round(px + plateW / 2 - this.rig.railWidth / 2), y: py - 36 };
-      this.rig.chips = { x: m, y: py - 36 };
-      this.rig.draw(ctx, this.time);
+    this.bPrimary.label = ready ? 'ROLL' : 'EXECUTE';
+    this.bPrimary.color = ready ? PAL.cyan : PAL.amber;
+    this.bPrimary.enabled = !this.busy && (ready || manip) && !this.overlay;
+    this.bPrimary.pulse = this.bPrimary.enabled && (ready || (this.preview?.total ?? 0) >= s.enemy.hp) ? 1 : 0;
+    this.bReroll.enabled = !this.busy && manip && s.rerolls > 0 && s.dice.some(d => !d.locked);
+    this.bReroll.label = manip ? `REROLL ${s.rerolls}` : 'REROLL';
+
+    let py: number;
+    let plateW: number;
+    let px: number;
+    let dmgW: number;
+
+    if (portrait) {
+      // Bottom row: actions + clock pips
+      const actY = h - m - 32;
+      const rw = 82;
+      const pw = 112;
+      this.bPrimary.layout(w - m - pw, actY, pw, 32).draw(ctx, this.time);
+      this.bReroll.layout(w - m - pw - 6 - rw, actY, rw, 32).draw(ctx, this.time);
+
+      drawText(ctx, 'EXEC', m, actY + 2, { color: PAL.dust });
+      for (let i = 0; i < s.maxExecutes; i++) {
+        const on = i < s.executes;
+        ctx.fillStyle = on ? (s.executes === 1 ? PAL.red : PAL.amber) : PAL.gun3;
+        ctx.fillRect(m + 28 + i * 9, actY + 2, 7, 5);
+      }
+      const rr = s.phase === 'manip' ? s.rerolls : this.run!.difficulty.rerolls;
+      drawText(ctx, 'RR', m, actY + 18, { color: PAL.dust });
+      for (let i = 0; i < this.run!.difficulty.rerolls; i++) {
+        ctx.fillStyle = i < rr ? PAL.cyan : PAL.gun3;
+        ctx.fillRect(m + 28 + i * 9, actY + 18, 6, 6);
+      }
+
+      // Middle row: score plate centred across the full width
+      const boxW = Math.min(82, Math.floor((w - 60) * 0.31));
+      dmgW = Math.min(110, Math.floor((w - 60) * 0.38));
+      const gap = 12;
+      plateW = boxW * 2 + dmgW + gap * 2;
+      px = Math.round((w - plateW) / 2);
+      py = actY - 38;
+      this.boxes.bits = { x: px, y: py, w: boxW, h: 30 };
+      this.boxes.mult = { x: px + boxW + gap, y: py, w: boxW, h: 30 };
+      this.boxes.dmg = { x: px + boxW * 2 + gap * 2, y: py, w: dmgW, h: 30 };
+      this.drawBox(ctx, this.boxes.bits, 'BITS', fmt(this.bits.shown), PAL.cyan, this.bits.bump);
+      drawText(ctx, '×', px + boxW + gap / 2, py + 11, { color: PAL.dust, align: 'center' });
+      this.drawBox(ctx, this.boxes.mult, 'MULT', fmtMult(Math.round(this.mult.shown * 100) / 100), PAL.magenta, this.mult.bump);
+      drawText(ctx, '=', px + boxW * 2 + gap * 1.5, py + 11, { color: PAL.dust, align: 'center' });
+      this.drawBox(ctx, this.boxes.dmg, projecting ? 'PREVIEW' : 'DAMAGE', fmt(this.dmg.shown), PAL.amber, this.dmg.bump);
+
+      if (!this.inMarket) {
+        const railW = this.rig.railWidth;
+        this.rig.rail = { x: Math.round((w - railW) / 2), y: py - 34 };
+        this.rig.chips = { x: m, y: py - 34 };
+        this.rig.draw(ctx, this.time);
+      }
+    } else {
+      const pipsY = h - m - 30;
+      drawText(ctx, 'EXECUTES', m, pipsY, { color: PAL.dust });
+      for (let i = 0; i < s.maxExecutes; i++) {
+        const on = i < s.executes;
+        ctx.fillStyle = on ? (s.executes === 1 ? PAL.red : PAL.amber) : PAL.gun3;
+        ctx.fillRect(m + i * 10, pipsY + 10, 8, 5);
+        if (on) { ctx.fillStyle = mix(s.executes === 1 ? PAL.red : PAL.amber, '#ffffff', 0.4); ctx.fillRect(m + i * 10, pipsY + 10, 8, 1); }
+      }
+      const rr = s.phase === 'manip' ? s.rerolls : this.run!.difficulty.rerolls;
+      drawText(ctx, 'REROLLS', m, pipsY + 18, { color: PAL.dust });
+      for (let i = 0; i < this.run!.difficulty.rerolls; i++) {
+        ctx.fillStyle = i < rr ? PAL.cyan : PAL.gun3;
+        ctx.fillRect(m + 46 + i * 8, pipsY + 18, 6, 6);
+      }
+
+      const compact = w < 620;
+      const boxW = compact ? 56 : 70;
+      dmgW = compact ? 70 : 88;
+      const gap = 14;
+      plateW = boxW * 2 + dmgW + gap * 2;
+      px = Math.round((w - plateW) / 2) - (compact ? 20 : 0);
+      py = h - m - 30;
+      this.boxes.bits = { x: px, y: py, w: boxW, h: 30 };
+      this.boxes.mult = { x: px + boxW + gap, y: py, w: boxW, h: 30 };
+      this.boxes.dmg = { x: px + boxW * 2 + gap * 2, y: py, w: dmgW, h: 30 };
+      this.drawBox(ctx, this.boxes.bits, 'BITS', fmt(this.bits.shown), PAL.cyan, this.bits.bump);
+      drawText(ctx, '×', px + boxW + gap / 2, py + 11, { color: PAL.dust, align: 'center' });
+      this.drawBox(ctx, this.boxes.mult, 'MULT', fmtMult(Math.round(this.mult.shown * 100) / 100), PAL.magenta, this.mult.bump);
+      drawText(ctx, '=', px + boxW * 2 + gap * 1.5, py + 11, { color: PAL.dust, align: 'center' });
+      this.drawBox(ctx, this.boxes.dmg, projecting ? 'PREVIEW' : 'DAMAGE', fmt(this.dmg.shown), PAL.amber, this.dmg.bump);
+
+      if (!this.inMarket) {
+        this.rig.rail = { x: Math.round(px + plateW / 2 - this.rig.railWidth / 2), y: py - 36 };
+        this.rig.chips = { x: m, y: py - 36 };
+        this.rig.draw(ctx, this.time);
+      }
+      const pw = compact ? 84 : 96;
+      const rw = compact ? 66 : 76;
+      this.bPrimary.layout(w - m - pw, h - m - 30, pw, 30).draw(ctx, this.time);
+      this.bReroll.layout(w - m - pw - 6 - rw, h - m - 30, rw, 30).draw(ctx, this.time);
     }
+
     if (this.preview?.tags.length && !this.scoring) {
       drawText(ctx, this.preview.tags.join(' · '), px + plateW / 2, py - 11, { color: PAL.lime, align: 'center' });
     }
@@ -1431,20 +1903,6 @@ export class Game {
       const blink = Math.sin(this.time * 8) > 0;
       if (blink) drawText(ctx, 'LETHAL', this.boxes.dmg.x + dmgW / 2, py - 11, { color: PAL.amber, align: 'center' });
     }
-
-    // Actions
-    const ready = s.phase === 'ready';
-    const manip = s.phase === 'manip';
-    this.bPrimary.label = ready ? 'ROLL' : 'EXECUTE';
-    this.bPrimary.color = ready ? PAL.cyan : PAL.amber;
-    this.bPrimary.enabled = !this.busy && (ready || manip) && !this.overlay;
-    this.bPrimary.pulse = this.bPrimary.enabled && (ready || (this.preview?.total ?? 0) >= s.enemy.hp) ? 1 : 0;
-    this.bReroll.enabled = !this.busy && manip && s.rerolls > 0 && s.dice.some(d => !d.locked);
-    this.bReroll.label = manip ? `REROLL ${s.rerolls}` : 'REROLL';
-    const pw = compact ? 84 : 96;
-    const rw = compact ? 66 : 76;
-    this.bPrimary.layout(w - m - pw, h - m - 30, pw, 30).draw(ctx, this.time);
-    this.bReroll.layout(w - m - pw - 6 - rw, h - m - 30, rw, 30).draw(ctx, this.time);
 
     // Contextual hint, quiet, until the player has shown they know.
     if (getSettings().hints && manip && !this.busy && s.dice.every(d => !d.locked) && s.rerolls === this.run!.difficulty.rerolls && s.firstExecute) {
@@ -1476,15 +1934,15 @@ export class Game {
     const c = getSettings().captions ? term.caption() : null;
     const options = term.offered;
     if (!c && !options.length) return;
-    const cw = Math.min(440, w - 80);
+    const cw = Math.min(440, w - (w < h ? 20 : 80));
     const x = Math.round((w - cw) / 2);
-    let y = h - 160;
+    let y = h - (w < h ? 190 : 160);
     if (c) {
       const lines = wrap(c.text, cw - 14);
       const typedLines = wrap(c.typed, cw - 14);
       const fade = c.done ? Math.max(0, 1 - Math.max(0, c.age - 1.8) / 0.7) : 1;
       const ch = 15 + lines.length * 9 + 3;
-      y = h - 112 - ch;
+      y = h - (w < h ? 172 : 124) - ch;
       panel(ctx, { x, y, w: cw, h: ch }, { fill: PAL.void, edge: mix(PAL.void, c.tagColor, 0.7), alpha: 0.88 * fade });
       drawText(ctx, c.tag.replace(/[<>:]+$/, '').toUpperCase(), x + 7, y + 4, { color: c.tagColor, alpha: fade });
       typedLines.forEach((l, i) => drawText(ctx, l, x + 7, y + 15 + i * 9, { color: PAL.bone, alpha: fade }));
@@ -1547,28 +2005,44 @@ export class Game {
     const y = Math.round((h - ph) / 2 - (1 - a) * 12);
     if (o.kind === 'breach') {
       panel(ctx, { x, y, w: pw, h: ph }, { fill: PAL.gun1, edge: PAL.lime, alpha: a });
-      drawText(ctx, s.enemy.boss ? 'PROTOCOL DOWN' : 'NODE BREACHED', w / 2, y + 12, { color: PAL.lime, scale: 2, align: 'center', alpha: a });
+      drawText(ctx, o.contractDone ? 'CONTRACT COMPLETE' : s.enemy.boss ? 'PROTOCOL DOWN' : 'NODE BREACHED', w / 2, y + 12, { color: PAL.lime, scale: o.contractDone ? 1 : 2, align: 'center', alpha: a });
       drawText(ctx, s.enemy.name, w / 2, y + 32, { color: PAL.dust, align: 'center', alpha: a });
       drawText(ctx, `+${o.reward} SCRAP`, w / 2, y + 50, { color: PAL.amber, scale: 2, align: 'center', alpha: a });
       const extra = [`${s.executes} UNUSED EXECUTE${s.executes === 1 ? '' : 'S'} PAID`, o.interest ? `+${o.interest} INTEREST` : ''].filter(Boolean).join(' · ');
       drawText(ctx, extra, w / 2, y + 70, { color: PAL.dust, align: 'center', alpha: a });
-      drawText(ctx, o.migrated ? 'NEXT: A DEEPER SERVER' : 'NEXT: BLACK MARKET', w / 2, y + 82, { color: PAL.gun4, align: 'center', alpha: a });
+      const next = o.contractDone ? 'BACK TO CONTRACT BOARD' : o.migrated ? 'NEXT: A DEEPER SERVER' : 'NEXT: BLACK MARKET';
+      drawText(ctx, next, w / 2, y + 82, { color: PAL.gun4, align: 'center', alpha: a });
       this.bContinue.layout(w / 2 - 60, y + ph - 38, 120, 28).draw(ctx, this.time);
     } else {
-      panel(ctx, { x, y, w: pw, h: ph + 10 }, { fill: PAL.gun1, edge: PAL.red, alpha: a });
-      drawText(ctx, 'TRACED', w / 2, y + 12, { color: PAL.red, scale: 3, align: 'center', alpha: a });
+      const th = ph + 28;
+      const ty = Math.round((h - th) / 2 - (1 - a) * 12);
+      panel(ctx, { x, y: ty, w: pw, h: th }, { fill: PAL.gun1, edge: PAL.red, alpha: a });
+      drawText(ctx, 'TRACED', w / 2, ty + 10, { color: PAL.red, scale: 3, align: 'center', alpha: a });
       const st = s.stats;
       const rows: [string, string][] = [
+        ['SCORE', fmt(o.score)],
         ['REACHED', `SERVER ${s.server} · NODE ${s.node}`],
         ['NODES BREACHED', String(st.nodes)],
         ['BIGGEST HIT', fmt(st.biggest)],
       ];
       rows.forEach(([k, v], i) => {
-        drawText(ctx, k, x + 16, y + 42 + i * 12, { color: PAL.dust, alpha: a });
-        drawText(ctx, v, x + pw - 16, y + 42 + i * 12, { color: PAL.bone, align: 'right', alpha: a });
+        drawText(ctx, k, x + 16, ty + 40 + i * 12, { color: PAL.dust, alpha: a });
+        drawText(ctx, v, x + pw - 16, ty + 40 + i * 12, { color: i === 0 ? PAL.amber : PAL.bone, align: 'right', alpha: a });
       });
-      this.bRetry.layout(x + 16, y + ph - 30, pw / 2 - 22, 28).draw(ctx, this.time);
-      this.bTitle.layout(x + pw / 2 + 6, y + ph - 30, pw / 2 - 22, 28).draw(ctx, this.time);
+      if (o.status) {
+        drawText(ctx, o.status, w / 2, ty + 92, { color: o.posted ? PAL.lime : PAL.amber, align: 'center', alpha: a });
+      }
+      const canPost = !o.posted && !this.isScoreBlocked();
+      const by = ty + th - 36;
+      if (canPost) {
+        const bw = Math.floor((pw - 32 - 8) / 3);
+        this.bPostScore.layout(x + 16, by, bw + 6, 26).draw(ctx, this.time);
+        this.bRetry.layout(x + 16 + bw + 10, by, bw - 3, 26).draw(ctx, this.time);
+        this.bTitle.layout(x + 16 + bw * 2 + 11, by, bw - 3, 26).draw(ctx, this.time);
+      } else {
+        this.bRetry.layout(x + 16, by, pw / 2 - 22, 26).draw(ctx, this.time);
+        this.bTitle.layout(x + pw / 2 + 6, by, pw / 2 - 22, 26).draw(ctx, this.time);
+      }
     }
   }
 }

@@ -15,7 +15,7 @@ import { inRect, panel, type Rect } from '../ui/kit';
 import { drawText, measure } from '../ui/pixel-font';
 import { BOSS_VOICES, type Beat } from '../content/boss-voices';
 import {
-  DevError, STORAGE_KEYS, addDie, addOffer, adoptRun, diffSnapshots, enforceGod,
+  BOSS_LIST, DevError, STORAGE_KEYS, addDie, addOffer, adoptRun, diffSnapshots, enforceGod,
   forceBoss, freeMarket, giveAbility, giveArtifact, giveScrap, jumpTo, lockAll,
   parseSave, presetRoll, refillCharges, refillTurn, regenerateOffers, removeAbility,
   removeArtifact, removeDie, sandboxQuery, setDieValue, setFirewall, setScrap,
@@ -205,13 +205,22 @@ export class DevMenu {
     this.syncJumpDefaults();
   }
 
-  private runForceBoss(bossId: string): void {
-    const run = this.host.run;
-    if (!run) {
-      this.host.startRun({ node: 5 });
+  private runForceBoss(bossId: string): string {
+    if (!BOSS_LIST.includes(bossId)) {
+      const msg = `NO SUCH BOSS ${bossId}`;
+      sfx.deny();
+      this.log(`ERR: ${msg}`, PAL.red);
+      return `ERR: ${msg}`;
+    }
+    if (!this.host.run) {
+      this.host.startRun();
     }
     const active = this.host.run;
-    if (!active) return;
+    if (!active) {
+      sfx.deny();
+      this.log('ERR: NO ACTIVE RUN', PAL.red);
+      return 'ERR: NO ACTIVE RUN';
+    }
     try {
       const { line, notices } = forceBoss(active, bossId);
       this.host.presentNode(false);
@@ -219,24 +228,28 @@ export class DevMenu {
       this.log(line, PAL.red);
       this.host.toast(line);
       this.syncJumpDefaults();
+      return line;
     } catch (e) {
       const msg = e instanceof DevError ? e.message : String((e as Error)?.message ?? e);
       sfx.deny();
       this.log(`ERR: ${msg}`, PAL.red);
+      return `ERR: ${msg}`;
     }
   }
 
-  private rethrowNow(): void {
+  private rethrowNow(): string {
     const run = this.host.run;
-    if (!run) { this.log('ERR: NO ACTIVE RUN', PAL.red); return; }
-    if (this.host.busy) { this.log('ERR: BUSY', PAL.amber); return; }
+    if (!run) { sfx.deny(); this.log('ERR: NO ACTIVE RUN', PAL.red); return 'ERR: NO ACTIVE RUN'; }
+    if (this.host.busy) { sfx.deny(); this.log('ERR: BUSY', PAL.amber); return 'ERR: BUSY'; }
     const s = run.state;
     const values = new Map(s.dice.map(d => [d.id, d.value]));
     this.host.world.throwDice(values, {
       onImpact: i => sfx.clack(i.speed),
       onSettled: () => this.host.refresh(),
     });
-    this.log(`RE-THREW ${s.dice.length} DICE`, PAL.cyan);
+    const msg = `RE-THREW ${s.dice.length} DICE`;
+    this.log(msg, PAL.cyan);
+    return msg;
   }
 
   private playSfx(name: SfxName): void {
@@ -272,14 +285,19 @@ export class DevMenu {
     this.applySaveText(raw, `LOADED SLOT ${i + 1}`);
   }
 
-  private exportSave(): void {
+  private exportSave(): string {
     const run = this.host.run;
-    if (!run) { this.log('ERR: NO RUN TO EXPORT', PAL.red); return; }
+    if (!run) { sfx.deny(); this.log('ERR: NO RUN TO EXPORT', PAL.red); return 'ERR: NO RUN TO EXPORT'; }
     const json = JSON.stringify(run.serialize());
-    navigator.clipboard?.writeText(json).then(
-      () => { this.log(`SAVE COPIED (${json.length}B)`, PAL.cyan); this.host.toast('SAVE JSON COPIED'); },
-      () => { this.log(`SAVE READY (${json.length}B · NO CLIPBOARD)`, PAL.amber); },
-    );
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(json).then(
+        () => { this.log(`SAVE COPIED (${json.length}B)`, PAL.cyan); this.host.toast('SAVE JSON COPIED'); },
+        () => { this.log(`SAVE READY (${json.length}B · NO CLIPBOARD)`, PAL.amber); },
+      );
+    } else {
+      this.log(`SAVE READY (${json.length}B · NO CLIPBOARD)`, PAL.amber);
+    }
+    return `EXPORT (${json.length}B)`;
   }
 
   private importSave(): void {
@@ -295,12 +313,12 @@ export class DevMenu {
         this.host.loadRun(restored);
       } else {
         if (!this.host.run) this.host.startRun();
-        if (this.host.run) {
-          adoptRun(this.host.run, restored);
-          if (this.host.run.state.phase === 'shop') this.host.openMarket();
-          else this.host.presentNode(false);
-        }
+        if (!this.host.run) throw new DevError('NO ACTIVE RUN');
+        adoptRun(this.host.run, restored);
+        if (this.host.run.state.phase === 'shop') this.host.openMarket();
+        else this.host.presentNode(false);
       }
+      this.syncJumpDefaults();
       this.log(okMsg, PAL.lime);
       this.host.toast(okMsg);
     } catch (e) {
@@ -313,22 +331,33 @@ export class DevMenu {
 
   private copySandbox(): void {
     const run = this.host.run;
-    if (!run) { this.log('ERR: NO RUN FOR LINK', PAL.red); return; }
+    if (!run) { sfx.deny(); this.log('ERR: NO RUN FOR LINK', PAL.red); return; }
     const query = sandboxQuery(run.state);
     const url = typeof location !== 'undefined' ? `${location.origin}${location.pathname}${query}` : query;
-    navigator.clipboard?.writeText(url).then(
-      () => { this.log(`COPIED ${query}`, PAL.amber); this.host.toast('SANDBOX URL COPIED'); },
-      () => { this.log(query, PAL.amber); },
-    );
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(
+        () => { this.log(`COPIED ${query}`, PAL.amber); this.host.toast('SANDBOX URL COPIED'); },
+        () => { this.log(query, PAL.amber); },
+      );
+    } else {
+      this.log(query, PAL.amber);
+    }
   }
 
   private clearStorage(key: string | 'all'): void {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        if (key === 'all') {
+          for (const k of STORAGE_KEYS) window.localStorage.removeItem(k);
+        } else {
+          window.localStorage.removeItem(key);
+        }
+      }
+    } catch { /* storage blocked */ }
     if (key === 'all') {
-      for (const k of STORAGE_KEYS) localStorage.removeItem(k);
       this.log('CLEARED ALL LOCAL STORAGE', PAL.red);
       this.host.toast('ALL STORAGE CLEARED');
     } else {
-      localStorage.removeItem(key);
       const short = key.replace('htd.v2.', '').toUpperCase();
       this.log(`CLEARED ${short}`, PAL.amber);
       this.host.toast(`CLEARED ${short}`);
@@ -412,12 +441,10 @@ export class DevMenu {
             return `NEXT ROLL: [${vals.join(' ')}]`;
           });
         case 'boss':
-          this.runForceBoss(cmd.id);
-          return `BOSS ${cmd.id.toUpperCase()}`;
+          return this.runForceBoss(cmd.id);
         case 'goto': {
-          const r = needRun();
-          const server = cmd.server ?? r.state.server;
-          const node = cmd.node ?? r.state.node;
+          const server = cmd.server ?? run?.state.server ?? 1;
+          const node = cmd.node ?? run?.state.node ?? 1;
           this.runJump(server, node);
           return `GOTO S${server} N${node}`;
         }
@@ -480,23 +507,25 @@ export class DevMenu {
           return `CLEARED ${cmd.key}`;
         case 'flow':
           switch (cmd.what) {
-            case 'breach': this.host.breachNow(); this.log('BREACH FORCED', PAL.lime); return 'BREACH';
-            case 'trace': this.host.traceNow(); this.log('TRACE FORCED', PAL.red); return 'TRACE';
-            case 'market': this.host.openMarket(); this.log('MARKET OPENED', PAL.cyan); return 'MARKET';
+            case 'breach': needRun(); this.host.breachNow(); this.log('BREACH FORCED', PAL.lime); return 'BREACH';
+            case 'trace': needRun(); this.host.traceNow(); this.log('TRACE FORCED', PAL.red); return 'TRACE';
+            case 'market': needRun(); this.host.openMarket(); this.log('MARKET OPENED', PAL.cyan); return 'MARKET';
             case 'refill': return this.mutate(() => refillTurn(needRun()));
             case 'charges': return this.mutate(() => refillCharges(needRun().state));
             case 'title': this.host.toTitle(); this.log('RETURNED TO TITLE', PAL.dust); return 'TITLE';
             case 'lock': return this.mutate(() => lockAll(needRun().state, true));
             case 'unlock': return this.mutate(() => lockAll(needRun().state, false));
-            case 'throw': this.rethrowNow(); return 'THROW';
-            case 'export': this.exportSave(); return 'EXPORT';
+            case 'throw': return this.rethrowNow();
+            case 'export': return this.exportSave();
             case 'import': this.importSave(); return 'IMPORT';
             case 'free': return this.mutate(() => `FREE MARKET (${freeMarket(needRun().state)} OFFERS)`);
             case 'regen': return this.mutate(() => regenerateOffers(needRun().state));
             case 'stop': music.stop(0.2); this.log('MUSIC STOPPED', PAL.dust); return 'STOP';
             case 'copy-seed': {
               const seed = needRun().state.seed;
-              navigator.clipboard?.writeText(seed).catch(() => {});
+              if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(seed).catch(() => {});
+              }
               this.log(`SEED ${seed}`, PAL.cyan);
               this.host.toast(`SEED ${seed} COPIED`);
               return `SEED ${seed}`;
@@ -562,6 +591,7 @@ export class DevMenu {
 
   wheel(x: number, y: number, dy: number): boolean {
     if (!this.open || !inRect(this.drawerRect, x, y)) return false;
+    if (!dy) return true;
     this.list.scrollBy(dy > 0 ? -24 : 24);
     return true;
   }

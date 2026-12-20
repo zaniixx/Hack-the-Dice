@@ -10,7 +10,7 @@ import { MOODS, type Mood } from '../audio/music-plan';
 import { BOSS_VOICES } from '../content/boss-voices';
 import type { OfferKind } from '../engine/types';
 import {
-  OFFER_KINDS, ROLL_PRESETS, STORAGE_KEYS, resolveAbility, resolveArtifact, resolveBoss, resolveDie, resolveEdition,
+  DEV_MAX_DICE, OFFER_KINDS, ROLL_PRESETS, STORAGE_KEYS, resolveAbility, resolveArtifact, resolveBoss, resolveDie, resolveEdition,
   resolveThreat, type RollPreset,
 } from './actions';
 
@@ -143,8 +143,8 @@ function dieAdd(args: string[]): Parsed {
   if (!args[0]) return err('DIE ADD <TYPE>');
   const type = resolveDie(args[0]);
   if (!type) return err(`NO DIE "${args[0]}"`);
-  const count = int(args[1]) ?? 1;
-  if (count < 1 || count > 12) return err('COUNT 1-12');
+  const count = args[1] === undefined ? 1 : int(args[1]);
+  if (count === null || count < 1 || count > DEV_MAX_DICE) return err(`COUNT 1-${DEV_MAX_DICE}`);
   return ok({ t: 'die-add', type, count });
 }
 
@@ -208,13 +208,13 @@ export function parseCommand(line: string, o: ParseOptions = {}): Parsed {
       const preset = ROLL_PRESETS.find(p => p === a0) ?? null;
       if (preset) return ok({ t: 'roll', values: null, preset });
       const values = args.flatMap(x => x.split(',')).filter(Boolean).map(x => int(x));
-      if (values.some(v => v === null || v < 1)) return err(`ROLL VALUES ARE NUMBERS ≥ 1, OR ${ROLL_PRESETS.join('|').toUpperCase()}`);
+      if (!values.length || values.some(v => v === null || v < 1)) return err(`ROLL VALUES ARE NUMBERS ≥ 1, OR ${ROLL_PRESETS.join('|').toUpperCase()}`);
       return ok({ t: 'roll', values: values as number[], preset: null });
     }
     case 'boss': case 'fight': {
       if (!args[0]) return err('BOSS <ID>');
-      const id = bossOf(args[0], o);
-      return id ? ok({ t: 'boss', id }) : err(`NO BOSS "${args[0]}"`);
+      const id = bossOf(args[0], o) ?? (args.length > 1 ? bossOf(args.join(' '), o) : null);
+      return id ? ok({ t: 'boss', id }) : err(`NO BOSS "${args.join(' ')}"`);
     }
     case 'goto': case 'jump': case 'go': {
       const server = int(args[0]);
@@ -263,7 +263,7 @@ export function parseCommand(line: string, o: ParseOptions = {}): Parsed {
       return n !== null && n > 0 && n <= 16 ? ok({ t: 'time', scale: n }) : err('TIME <0.1-16>');
     }
     case 'offer': {
-      const kind = OFFER_KINDS.find(k => k === a0 || (a0 === 'art' && k === 'artifact') || (a0 === 'dice' && k === 'die'));
+      const kind = OFFER_KINDS.find(k => k === a0 || (a0 === 'art' && k === 'artifact') || (a0 === 'dice' && k === 'die') || (a0 === 'ab' && k === 'ability'));
       if (!kind) return err('OFFER ARTIFACT|DIE|ABILITY <ID> [EDITION]');
       const id = kind === 'artifact' ? resolveArtifact(args[1] ?? '') : kind === 'die' ? resolveDie(args[1] ?? '') : resolveAbility(args[1] ?? '');
       if (!id) return err(`NO ${kind.toUpperCase()} "${args[1] ?? ''}"`);
@@ -276,8 +276,8 @@ export function parseCommand(line: string, o: ParseOptions = {}): Parsed {
       if (!mood) return err(`MOOD ${MOODS.join('|').toUpperCase()}`);
       let variant = '';
       if (mood === 'boss' && args[1]) {
-        const b = bossOf(args[1], o);
-        if (!b) return err(`NO BOSS "${args[1]}"`);
+        const b = bossOf(args[1], o) ?? (args.length > 2 ? bossOf(args.slice(1).join(' '), o) : null);
+        if (!b) return err(`NO BOSS "${args.slice(1).join(' ')}"`);
         variant = b;
       }
       return ok({ t: 'mood', mood, variant });

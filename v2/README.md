@@ -17,9 +17,12 @@ npm run build      # static bundle in dist/
 
 Controls: **Space** rolls / executes, **R** rerolls, **click a die** or press
 **1–9** (left to right) to lock it, **Q W E** fire abilities, drag artifact
-cartridges to reorder them. In the market: **1–5** buy, **R** refresh, **S** sell
-mode, **Space** jack in. On the title, **← →** picks the threat level, **B**
-starts Boot Camp (the tutorial), **C** continues a saved run.
+cartridges to reorder them, **Tab** opens the full terminal session, **M** opens
+the node map, **Esc** pauses. In the market: **1–5** buy, **R** refresh, **S**
+sell mode, **Space** jack in. On the title: **← →** picks the threat level,
+**B** Boot Camp, **S** Story Mode, **C** continue saved run, **L** Ranks,
+**A** Archive, **D** Seed, **U** Updates, **O** Settings. In dev builds (or with
+`?dev`), **F1** or **`** toggles the in-game Dev Tools drawer.
 
 ## Testing
 

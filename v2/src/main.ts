@@ -24,6 +24,9 @@ function start() {
 
 try {
   start();
+  if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    void navigator.serviceWorker.register('./sw.js').catch(() => { /* offline or blocked */ });
+  }
 } catch (err) {
   // Never a silent black screen: say what broke.
   if (boot) boot.textContent = `BOOT FAILED: ${(err as Error).message}`;

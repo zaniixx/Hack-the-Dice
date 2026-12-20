@@ -24,6 +24,7 @@ import { playVoiceLine, speakBlip, stopVoice } from '../audio/voice';
 import { PAL, mix } from '../render/palette';
 import { drawText, wrap } from '../ui/pixel-font';
 import { panel } from '../ui/kit';
+import type { Dialogue } from '../ui/dialogue/director';
 
 export type BootAction = 'roll' | 'reroll' | 'execute' | 'lock' | 'ability' | 'reorder' | 'buy' | 'leave' | 'sell' | 'refresh';
 
@@ -48,6 +49,64 @@ export interface BootCampHooks {
   finish(): void;
   /** Point at something on screen ('roll', 'reroll', 'execute', 'pips', 'rig', 'market'). */
   point(target: string | null): void;
+  /** Mirror a spoken GHOST line into another surface (e.g. the terminal secure channel). */
+  onGhostLine?: (text: string) => void;
+  /** Optional Dialogue instance to mirror Boot Camp lines into the terminal log. */
+  dialogue?: Dialogue;
+}
+
+export interface BootHudBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  labelY: number;
+  maxLines: number;
+  narrow: boolean;
+}
+
+/**
+ * Compute GHOST's HUD box geometry for Boot Camp, keeping it clear of the
+ * skip button, market cards (y = 40..164), bottom rig (y >= vh - 86), and
+ * bottom market buttons (y >= vh - 44) across desktop, narrow, and portrait
+ * screens.
+ */
+export function bootHudLayout(opts: {
+  vw: number;
+  vh: number;
+  top: number;
+  inMarket: boolean;
+  lineCount: number;
+}): BootHudBox {
+  const { vw, vh, top, inMarket } = opts;
+  const margin = 8;
+  const narrow = vw < vh || vw < 500;
+  // Width: centered full-bleed on narrow/portrait screens so text wraps compactly;
+  // right-aligned on wide screens, staying clear of the centered skip button (100 px wide).
+  const w = narrow
+    ? Math.max(120, Math.min(vw - margin * 2, 340))
+    : inMarket
+      ? Math.max(140, Math.min(250, vw - 140))
+      : Math.max(140, Math.min(250, Math.floor(vw / 2) - 64));
+  const x = narrow ? Math.round((vw - w) / 2) : vw - w - margin;
+
+  // Vertical safe band: never collide with market cards (y <= 164) or the
+  // centered skip button (y = 44..58 in combat) at the top, nor the bottom rig
+  // (RIG label at vh - 83) or market action bar (buttons at vh - 40) below.
+  const minTop = inMarket ? 168 : narrow ? Math.max(top, 60) : Math.max(top, 46);
+  const maxBottom = inMarket ? Math.max(minTop + 40, vh - 44) : Math.max(minTop + 40, vh - 86);
+  const availH = Math.max(30, maxBottom - (minTop + 10));
+  const maxLines = Math.max(1, Math.floor((availH - 22) / 9));
+  const visibleLines = Math.min(Math.max(0, opts.lineCount), maxLines);
+  const h = visibleLines > 0 ? 18 + visibleLines * 9 + 4 : 0;
+
+  let labelY = Math.max(minTop, top);
+  let y = labelY + 10;
+  if (h > 0 && y + h > maxBottom) {
+    y = Math.max(minTop + 10, maxBottom - h);
+    labelY = y - 10;
+  }
+  return { x, y, w, h, labelY, maxLines, narrow };
 }
 
 export const BOOTCAMP_DONE_KEY = 'htd.v2.bootcamp';
@@ -66,8 +125,10 @@ export class BootCamp {
   private clock = 0;
   private blipAt = 0;
   private done = false;
+  private dialogue: Dialogue | null;
 
-  constructor(private run: Run, private hooks: BootCampHooks) {
+  constructor(private run: Run, private hooks: BootCampHooks, dialogue?: Dialogue) {
+    this.dialogue = dialogue ?? hooks.dialogue ?? null;
     // Node 1: five plain dice. The rigged first execute (three sixes and a
     // pair) deals 27 against 45: nearly, not quite, so the clock step matters.
     this.setFirewall(45);
@@ -251,6 +312,8 @@ export class BootCamp {
         try { clip = playVoiceLine('ghost', next); } catch { clip = null; }
         const cps = clip ? Math.max(8, next.length / Math.max(0.5, clip.duration * 0.92)) : CPS;
         this.line = { text: next, t: 0, cps, hold: clip ? Math.max(0.6, clip.duration - next.length / cps) + 1.5 : 1.8 + next.length / 35, clip: !!clip };
+        this.dialogue?.logGhost(next);
+        this.hooks.onGhostLine?.(next);
       }
       return;
     }
@@ -272,22 +335,23 @@ export class BootCamp {
     return true;
   }
 
-  /** GHOST's channel: a green box at the top right, out of the boss's way. */
-  draw(ctx: CanvasRenderingContext2D, vw: number, top: number): void {
+  /** GHOST's channel: adapts width, height, and y to stay clear of the rig and market cards. */
+  draw(ctx: CanvasRenderingContext2D, vw: number, top: number, vh?: number, inMarket?: boolean): void {
     const l = this.line;
-    const w = Math.min(250, vw - 140);
-    const x = vw - w - 8;
-    drawText(ctx, `BOOT CAMP · ${this.step.toUpperCase()}`, vw - 8, top - 1, { color: mix(PAL.lime, PAL.void, 0.3), align: 'right' });
+    const screenH = vh ?? ctx.canvas?.height ?? 360;
+    const market = inMarket ?? this.run.state.phase === 'shop';
+    const probe = bootHudLayout({ vw, vh: screenH, top, inMarket: market, lineCount: 0 });
+    const lines = l ? wrap(l.text, Math.max(60, probe.w - 12)) : [];
+    const box = bootHudLayout({ vw, vh: screenH, top, inMarket: market, lineCount: lines.length });
+    drawText(ctx, `BOOT CAMP · ${this.step.toUpperCase()}`, box.x + box.w, box.labelY - 1, { color: mix(PAL.lime, PAL.void, 0.3), align: 'right' });
     if (!l) return;
-    const lines = wrap(l.text, w - 12);
-    const h = 18 + lines.length * 9 + 4;
-    const y = top + 10;
+    const { x, y, w, h, maxLines } = box;
     panel(ctx, { x, y, w, h }, { fill: mix(PAL.void, PAL.lime, 0.06), edge: PAL.lime });
     drawText(ctx, GHOST.channel.prefix.toUpperCase(), x + 6, y + 5, { color: PAL.lime });
     if (l.clip) drawText(ctx, '◆ VOICE', x + w - 6, y + 5, { color: mix(PAL.lime, PAL.void, 0.4), align: 'right', shadow: null });
     const typed = l.text.slice(0, Math.floor(l.t * l.cps));
     let shown = 0;
-    lines.forEach((ln, i) => {
+    lines.slice(0, maxLines).forEach((ln, i) => {
       drawText(ctx, typed.slice(shown, shown + ln.length), x + 6, y + 17 + i * 9, { color: PAL.bone });
       shown += ln.length + 1;
     });

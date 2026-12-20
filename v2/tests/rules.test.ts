@@ -3,7 +3,7 @@
  * and the run score. Expected numbers are worked by hand from the v1 source
  * cited on each block (repo root src/), so these are parity tests.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Run, type RunOptions } from '../src/engine/run';
 import { computeExecute } from '../src/engine/scoring';
 import { ARTIFACTS, EDITIONS, editionChance } from '../src/engine/artifacts';
@@ -14,7 +14,11 @@ import { BOSS_NODE } from '../src/engine/difficulty';
 import { artifactSlots, generateOffers, priceOf, sellValueOf } from '../src/engine/market';
 import { runScore } from '../src/engine/score';
 import { BOSS_IDS, bossFor, CORPS, corpName } from '../src/engine/world';
+import { BOSS_VOICES } from '../src/content/boss-voices';
 import { CORP_VOICES, pickCorpLine } from '../src/content/corp-voices';
+import { Dialogue } from '../src/ui/dialogue/director';
+import { HINT_STORAGE_KEY, HintTracker } from '../src/app/hints';
+import { BootCamp, bootHudLayout } from '../src/app/bootcamp';
 import type { ScoreEvent } from '../src/engine/types';
 
 const ids = (run: Run) => run.state.dice.map(d => d.id);
@@ -164,6 +168,65 @@ describe('artifacts (v1 data/artifacts.js)', () => {
     run.state.stacks.energydrink = 3;
     run.beginNode();
     expect(run.state.executes).toBe(1);                   // 3 - 1 - 1, floored at 1
+  });
+
+  it('energy drink gives x3 for 3 nodes, crashes for the rest of the server, then clears on migration without restoring x3', () => {
+    // Pick a seed whose server-1 boss (sandbox) does not alter dice payout or survive breach.
+    const seed = Array.from({ length: 32 }, (_, i) => `ED${i}`).find(s => bossFor(1, s) === 'sandbox')!;
+    const run = new Run({ seed, artifacts: ['energydrink'] });
+    const breachAndNext = () => {
+      run.state.enemy.hp = 1;
+      run.execute(ids(run));
+      const adv = run.advance();
+      run.leaveShop();
+      return adv;
+    };
+
+    // Nodes 1..3: x3 Mult and full executes (4 on pen-tester).
+    for (let i = 0; i < 3; i++) {
+      expect(run.state.executes).toBe(4);
+      expect(ARTIFACTS.energydrink.stackLabel!(run.state)).toBe(`${3 - i} left`);
+      run.scriptRolls([1, 1, 1, 1, 1]);
+      run.roll();
+      expect(total(run)).toBe(15);                        // 5 × 3
+      expect(breachAndNext().migrated).toBe(false);
+    }
+
+    // Node 4: crashed — -1 Execute, no x3 Mult.
+    expect(run.state.node).toBe(4);
+    expect(run.state.executes).toBe(3);
+    expect(ARTIFACTS.energydrink.stackLabel!(run.state)).toBe('crashed');
+    run.scriptRolls([1, 1, 1, 1, 1]);
+    run.roll();
+    expect(total(run)).toBe(5);                           // no ×3
+    expect(breachAndNext().migrated).toBe(false);
+
+    // Node 5: still crashed on same server.
+    expect(run.state.node).toBe(5);
+    expect(run.state.executes).toBe(3);
+    run.scriptRolls([1, 1, 1, 1, 1]);
+    run.roll();
+    expect(total(run)).toBe(5);
+
+    // Migrating to Server 2 marks the drink spent (-1): clears -1 execute without restoring x3.
+    expect(breachAndNext().migrated).toBe(true);
+    expect(run.state.server).toBe(2);
+    expect(run.state.node).toBe(1);
+    expect(run.state.stacks.energydrink).toBe(-1);
+    expect(ARTIFACTS.energydrink.stackLabel!(run.state)).toBe('empty');
+    expect(run.state.executes).toBe(4);
+    run.scriptRolls([1, 1, 1, 1, 1]);
+    run.roll();
+    expect(total(run)).toBe(5);
+
+    // Subsequent breaches on Server 2 keep it spent (-1), never wrapping back to 0.
+    expect(breachAndNext().migrated).toBe(false);
+    expect(run.state.stacks.energydrink).toBe(-1);
+    expect(ARTIFACTS.energydrink.stackLabel!(run.state)).toBe('empty');
+    expect(run.state.executes).toBe(4);
+    run.scriptRolls([1, 1, 1, 1, 1]);
+    run.roll();
+    expect(total(run)).toBe(5);
   });
 
   it('sticky note halves node 1 of every server only', () => {
@@ -725,5 +788,147 @@ describe('corp voices (v1 data/corps.js)', () => {
     expect(pickCorpLine('helix', 'weak', () => 0.99)).toBeNull();
     expect(pickCorpLine('helix', 'greet', () => 0.99)).not.toBeNull();
     expect(corpName(7)).toBe('OMNIDYNE MK2');
+  });
+});
+
+describe('narrative, dialogue, hints & bootcamp', () => {
+  it('BIG LENNY has distinct paid vs unpaid ransom lines and Dialogue routes ransom-unpaid to ruleUnpaid', () => {
+    const paid = BOSS_VOICES.ransomware.lines.rule ?? [];
+    const unpaid = BOSS_VOICES.ransomware.lines.ruleUnpaid ?? [];
+    expect(unpaid.length).toBeGreaterThanOrEqual(4);
+    expect(unpaid.length).toBeLessThanOrEqual(5);
+    for (const line of unpaid) expect(paid).not.toContain(line);
+
+    const dlg = new Dialogue();
+    dlg.terminal.quiet = true;
+    dlg.setBoss('ransomware');
+    dlg.observe({ kind: 'notice', notice: { rule: 'ransom-unpaid', fired: true } });
+    dlg.terminal.flush();
+    const unpaidCaption = dlg.terminal.caption(10);
+    expect(unpaidCaption).not.toBeNull();
+    expect(unpaid).toContain(unpaidCaption!.text);
+
+    // Paid ransom still routes to rule lines.
+    const dlg2 = new Dialogue();
+    dlg2.terminal.quiet = true;
+    dlg2.setBoss('ransomware');
+    dlg2.observe({ kind: 'notice', notice: { rule: 'ransom', fired: true, amount: 3 } });
+    dlg2.terminal.flush();
+    const paidCaption = dlg2.terminal.caption(10);
+    expect(paidCaption).not.toBeNull();
+    expect(paid).toContain(paidCaption!.text);
+  });
+
+  it('Dialogue.corpSay prints with each corp handle and respects unknown ids', () => {
+    const dlg = new Dialogue();
+    dlg.terminal.quiet = true;
+    expect(dlg.corpSay('not-a-corp', 'greet')).toBe(false);
+    for (const corp of CORPS) {
+      expect(dlg.corpSay(corp.id, 'greet')).toBe(true);
+      dlg.terminal.flush();
+      const cap = dlg.terminal.caption(10);
+      expect(cap?.tag).toBe(`[${corp.id}]`);
+      expect(CORP_VOICES[corp.id].lines.greet).toContain(cap!.text);
+    }
+  });
+
+  it('HintTracker checkNode, checkShop and checkRoll fire once each, persist, and skip during Boot Camp', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      get length() { return store.size; },
+      clear() { store.clear(); },
+      getItem(k: string) { return store.has(k) ? store.get(k)! : null; },
+      key(i: number) { return [...store.keys()][i] ?? null; },
+      removeItem(k: string) { store.delete(k); },
+      setItem(k: string, v: string) { store.set(k, String(v)); },
+    });
+    try {
+      const seen: string[] = [];
+      const sink = { ghost: (k: string) => { seen.push(k); return true; } };
+      let bootActive = true;
+      const hints = new HintTracker({ enabled: () => true, isBootCamp: () => bootActive });
+
+      const bossRun = onBoss('watchdog', { dice: ['d6', 'd6', 'coin', 'mirror', 'd6'], artifacts: ['quantum'] });
+      bossRun.state.editions.quantum = 'prismatic';
+
+      // Skipped while Boot Camp is active (either via callback or arg).
+      expect(hints.checkNode(bossRun, sink)).toEqual([]);
+      expect(hints.checkRoll(bossRun, sink)).toEqual([]);
+      bootActive = false;
+      expect(hints.checkNode(bossRun, sink, true)).toEqual([]);
+      expect(seen).toEqual([]);
+
+      // Boss node fires firstBoss + boss.watchdog once each.
+      expect(hints.checkNode(bossRun, sink)).toEqual(['firstBoss', 'boss.watchdog']);
+      expect(hints.checkNode(bossRun, sink)).toEqual(['firstEdition']);
+      expect(hints.hasSeen('firstBoss')).toBe(true);
+      expect(hints.hasSeen('boss.watchdog')).toBe(true);
+      expect(JSON.parse(store.get(HINT_STORAGE_KEY) ?? '[]')).toEqual(['firstBoss', 'boss.watchdog', 'firstEdition']);
+
+      // Shop checks offers (firstEdition already seen, so firstJunk fires, then firstSpecial).
+      const shopRun = toShop();
+      shopRun.state.shop = [
+        { kind: 'artifact', id: 'quantum', edition: 'encrypted', price: 20, sold: false },
+        { kind: 'die', id: 'coin', edition: null, price: 6, sold: false },
+        { kind: 'die', id: 'mirror', edition: null, price: 12, sold: false },
+      ];
+      expect(hints.checkShop(shopRun, sink)).toEqual(['firstJunk']);
+      expect(hints.checkShop(shopRun, sink)).toEqual(['firstSpecial']);
+      expect(hints.checkShop(shopRun, sink)).toEqual([]);
+
+      // Roll checks settle state: everything already seen so nothing repeats.
+      expect(hints.checkRoll(bossRun, sink)).toEqual([]);
+
+      // Fresh instance reloads persisted flags; checkRoll fires firstSpecial on a fresh store.
+      const reloaded = new HintTracker({ enabled: () => true });
+      expect(reloaded.checkNode(bossRun, sink)).toEqual([]);
+      reloaded.clearAll();
+      expect(reloaded.checkRoll(bossRun, sink)).toEqual(['firstSpecial']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('BootCamp mirrors GHOST lines into Dialogue and adapts HUD box across narrow & portrait screens', () => {
+    const dlg = new Dialogue();
+    dlg.terminal.quiet = true;
+    const run = new Run({ difficulty: 'pen-tester', seed: 'BOOTCAMP' });
+    const boot = new BootCamp(run, {
+      firewallChanged: () => {},
+      poolChanged: () => {},
+      skipMarket: () => {},
+      finish: () => {},
+      point: () => {},
+    }, dlg);
+
+    boot.update(0.016);
+    // Log is queued in terminal (without stealing the bottom caption).
+    expect(dlg.terminal.busy).toBe(true);
+    dlg.terminal.flush();
+    expect(dlg.terminal.caption(10)).toBeNull();
+
+    // Responsive HUD box checks across desktop, narrow, short, and portrait viewports.
+    const cases: { vw: number; vh: number; top: number; inMarket: boolean; lines: number }[] = [
+      { vw: 640, vh: 360, top: 46, inMarket: false, lines: 3 },
+      { vw: 640, vh: 360, top: 256, inMarket: true, lines: 4 },
+      { vw: 640, vh: 300, top: 196, inMarket: true, lines: 4 },
+      { vw: 440, vh: 360, top: 46, inMarket: false, lines: 3 },
+      { vw: 440, vh: 360, top: 256, inMarket: true, lines: 3 },
+      { vw: 300, vh: 533, top: 46, inMarket: false, lines: 4 },
+      { vw: 300, vh: 533, top: 429, inMarket: true, lines: 4 },
+      { vw: 240, vh: 420, top: 316, inMarket: true, lines: 5 },
+    ];
+    for (const c of cases) {
+      const box = bootHudLayout({ vw: c.vw, vh: c.vh, top: c.top, inMarket: c.inMarket, lineCount: c.lines });
+      expect(box.x).toBeGreaterThanOrEqual(8);
+      expect(box.x + box.w).toBeLessThanOrEqual(c.vw - 8);
+      if (c.inMarket) {
+        expect(box.labelY).toBeGreaterThanOrEqual(168);      // below market cards (y <= 164)
+        expect(box.y + box.h).toBeLessThanOrEqual(c.vh - 44); // above bottom market buttons (vh - 40)
+      } else {
+        if (box.narrow) expect(box.labelY).toBeGreaterThanOrEqual(60); // below skip button (y <= 58)
+        expect(box.y + box.h).toBeLessThanOrEqual(c.vh - 86); // above bottom rig (RIG label at vh - 83)
+      }
+    }
   });
 });

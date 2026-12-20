@@ -75,25 +75,51 @@ export class MarketView {
   }
 
   private layout(w: number, h: number, offers: Offer[]): void {
-    const gap = 8;
-    const total = offers.length * CARD_W + (offers.length - 1) * gap;
-    const x0 = Math.round((w - total) / 2);
-    this.cards = offers.map((_, i) => ({ x: x0 + i * (CARD_W + gap), y: 40, w: CARD_W, h: CARD_H }));
-    const rigY = 40 + CARD_H + 30;
+    const portrait = w < 540;
+    const gap = portrait ? 6 : 8;
+    if (portrait && offers.length > 3) {
+      // Two compact rows on narrow portrait screens so cards never clip off-edge.
+      const cols = Math.ceil(offers.length / 2);
+      const cw = Math.min(CARD_W, Math.floor((w - 20 - gap * (cols - 1)) / cols));
+      const ch = Math.min(CARD_H, 108);
+      this.cards = offers.map((_, i) => {
+        const row = i < cols ? 0 : 1;
+        const col = row === 0 ? i : i - cols;
+        const inRow = row === 0 ? cols : offers.length - cols;
+        const rowW = inRow * cw + (inRow - 1) * gap;
+        const rx0 = Math.round((w - rowW) / 2);
+        return { x: rx0 + col * (cw + gap), y: 40 + row * (ch + gap), w: cw, h: ch };
+      });
+    } else {
+      const cw = offers.length ? Math.min(CARD_W, Math.floor((w - 20 - gap * (offers.length - 1)) / offers.length)) : CARD_W;
+      const total = offers.length * cw + Math.max(0, offers.length - 1) * gap;
+      const x0 = Math.round((w - total) / 2);
+      this.cards = offers.map((_, i) => ({ x: x0 + i * (cw + gap), y: 40, w: cw, h: CARD_H }));
+    }
+    const lastCardBottom = this.cards.reduce((m, r) => Math.max(m, r.y + r.h), 40 + CARD_H);
+    const rigY = Math.min(h - 118, lastCardBottom + (portrait ? 26 : 30));
     this.rig.rail = { x: Math.round((w - Math.max(this.rig.railWidth, 1)) / 2), y: rigY };
     const run = this.run();
     const dice = run?.state.dice ?? [];
     const dieY = rigY + 40;
     const diceW = dice.length * 16 - 2;
     const abilitiesW = (run?.state.abilities.length ?? 0) * 34;
-    const rowW = diceW + (abilitiesW ? abilitiesW + 20 : 0);
-    const rowX = Math.round((w - rowW) / 2);
-    this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: rowX + i * 16, y: dieY + 4, w: 14, h: 14 } }));
-    this.rig.chips = { x: rowX + diceW + 20, y: dieY };
+    if (portrait && abilitiesW && diceW + abilitiesW + 20 > w - 24) {
+      this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: Math.round((w - diceW) / 2) + i * 16, y: dieY + 4, w: 14, h: 14 } }));
+      this.rig.chips = { x: Math.round((w - abilitiesW) / 2), y: dieY + 28 };
+    } else {
+      const rowW = diceW + (abilitiesW ? abilitiesW + 20 : 0);
+      const rowX = Math.round((w - rowW) / 2);
+      this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: rowX + i * 16, y: dieY + 4, w: 14, h: 14 } }));
+      this.rig.chips = { x: rowX + diceW + 20, y: dieY };
+    }
     const by = h - 40;
-    this.bLeave.layout(w - 12 - 120, by, 120, 30);
-    this.bRefresh.layout(12, by, 96, 30);
-    this.bSell.layout(12 + 96 + 8, by, 72, 30);
+    const leaveW = portrait ? 96 : 120;
+    const refW = portrait ? 84 : 96;
+    const sellW = portrait ? 58 : 72;
+    this.bLeave.layout(w - 12 - leaveW, by, leaveW, 30);
+    this.bRefresh.layout(12, by, refW, 30);
+    this.bSell.layout(12 + refW + 6, by, sellW, 30);
   }
 
   draw(ctx: CanvasRenderingContext2D, w: number, h: number, time: number): void {

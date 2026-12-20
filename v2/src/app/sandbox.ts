@@ -3,6 +3,7 @@
  * cannot reach yet (or takes ten minutes to reach) can be looked at directly.
  *
  *   ?play                       skip the title, start a run immediately
+ *   &dev                        enable the in-game dev menu (even in production builds; does not sandbox)
  *   &seed=ABC123                fixed seed
  *   &threat=black-hat           script-kiddie | pen-tester | black-hat | nation-state
  *   &dice=virus,amp,d20,mirror  starting pool (die ids from engine/dice.ts)

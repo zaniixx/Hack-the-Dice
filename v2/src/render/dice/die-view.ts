@@ -49,7 +49,6 @@ export class DieView {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private tex: THREE.CanvasTexture;
-  private batteryFlip = false;
   /** MIRROR: what to show if nothing has been copied by the time it lands. */
   private settleValue: number | null = null;
   private ghost: THREE.LineSegments | null = null;
@@ -151,7 +150,7 @@ export class DieView {
         paintCellPips(ctx, c, s, this.values[role.face]);
         break;
       case 'battery':
-        paintBatteryWrapper(ctx, c, s, this.model.band!, BATTERY.n / 2, this.values[this.model.window!], this.batteryFlip);
+        paintBatteryWrapper(ctx, c, s, this.model.band!, BATTERY.n / 2, this.values[this.model.window!], this.rots[this.model.window!]);
         break;
       case 'fill':
         switch (role.paint) {
@@ -240,13 +239,13 @@ export class DieView {
     if (!best) {
       // No symmetry reaches (a value this body cannot show): paint it on rather than lie.
       this.mesh.quaternion.identity();
-      this.setFace(landed, value, this.bestRot(landed, finalQ, this.mesh.quaternion));
+      const targetFace = m.window ?? landed;
+      this.setFace(targetFace, value, this.bestRot(targetFace, finalQ, this.mesh.quaternion));
       return;
     }
     this.mesh.quaternion.copy(best.q);
     if (m.window !== undefined) {
-      this.batteryFlip = best.score < 0;
-      this.setFace(m.window, value, 0);
+      this.setFace(m.window, value, this.bestRot(m.window, finalQ, this.mesh.quaternion));
     }
   }
 
@@ -266,7 +265,7 @@ export class DieView {
 
   /** Repaint whichever face is up (a MIRROR changes as the board changes). Others go blank. */
   repaintUp(value: number): void {
-    const up = this.upFace();
+    const up = this.model.window ?? this.upFace();
     if (DICE[this.die.type]?.mirrors) this.values.forEach((v, i) => { if (v && i !== up) this.setFace(i, 0, 0); });
     this.setFace(up, value, this.bestRot(up, this.group.quaternion, this.mesh.quaternion));
   }
@@ -334,13 +333,7 @@ export class DieView {
   }
 
   private paintValue(face: number, value: number): void {
-    const q = this.group.quaternion;
-    this.setFace(face, value, this.model.window !== undefined ? 0 : this.bestRot(face, q, this.mesh.quaternion));
-    if (this.model.window !== undefined) {
-      const v = this.model.faces[face].v.clone().applyQuaternion(this.mesh.quaternion).applyQuaternion(q);
-      this.batteryFlip = v.dot(AWAY) < 0;
-      this.setFace(face, value, 0);
-    }
+    this.setFace(face, value, this.bestRot(face, this.group.quaternion, this.mesh.quaternion));
   }
 
   /** True while an in-place value change is still animating. */

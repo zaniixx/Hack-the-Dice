@@ -2,8 +2,9 @@
  * Voices: pre-rendered voice acting when there is a clip, RPG text blips when
  * there isn't.
  *
- * Clips come from tools/voices.ts (ElevenLabs, at build time, never live) and
- * are listed in `voice/manifest.json` next to the page:
+ * Clips come from tools/voices-gemini.ts (Gemini 3.8 Flash TTS) or
+ * tools/voices.ts (ElevenLabs), rendered at build time, never live, and are
+ * listed in `voice/manifest.json` next to the page:
  *
  *   { "<speaker>": { "<key>": { "file": "<speaker>/<key>.mp3", "duration": 2.41 } } }
  *
@@ -170,6 +171,18 @@ export const VOICE_FX: Record<string, VoiceFx> = {
   revenant: { lowpass: 6500, drive: 0.25, wow: { rate: 0.6, depth: 16, flutter: 4 }, crackle: 0.12, reverb: 0.22 },
   /** GHOST: the headset comm line. Clear, a little boxed in. */
   ghost: { highpass: 260, lowpass: 5200, peak: { freq: 2500, gain: 2, q: 1 }, drive: 0.08 },
+  /** OMNIDYNE: corporate lobby PA & IVR ceiling speaker. Bright, polite, faintly cavernous. */
+  omnidyne: { highpass: 340, lowpass: 4800, peak: { freq: 2200, gain: 3, q: 1.1 }, reverb: 0.16, gain: 0.92 },
+  /** KAIROS BIOTECH: glass clean-room intercom. Airy, sterile, clinical sheen. */
+  kairos: { highpass: 240, lowpass: 6400, peak: { freq: 3800, gain: 2.5, q: 0.9 }, reverb: 0.2, gain: 0.92 },
+  /** HELIX CAPITAL: expensive boardroom speakerphone. Warm low-mid weight, crisp polish. */
+  helix: { highpass: 140, lowpass: 6800, peak: { freq: 280, gain: 1.8, q: 0.8 }, drive: 0.06, reverb: 0.08, gain: 0.94 },
+  /** ZENTRA DEFENSE: encrypted tactical UHF radio. Narrow, punchy, light static. */
+  zentra: { highpass: 520, lowpass: 3400, peak: { freq: 1900, gain: 4, q: 1.3 }, drive: 0.28, crackle: 0.22, gain: 0.9 },
+  /** NULLSEC ORBITAL: cheap low-orbit satellite downlink. Thin, distant, faint relay echo. */
+  nullsec: { highpass: 380, lowpass: 3900, drive: 0.15, crackle: 0.18, delay: { time: 0.19, feedback: 0.18, mix: 0.14 }, gain: 0.9 },
+  /** ARCHON AI: vast cold mainframe chamber. Pristine top end, subtle metallic reflection. */
+  archon: { highpass: 120, peak: { freq: 6200, gain: 2.5, q: 0.8 }, delay: { time: 0.11, feedback: 0.22, mix: 0.16 }, reverb: 0.26, gain: 0.94 },
 };
 
 /** Replace (or clear, with null) a speaker's playback FX. */

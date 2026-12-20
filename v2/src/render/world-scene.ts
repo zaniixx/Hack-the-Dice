@@ -14,7 +14,8 @@ import { restFacesFor, solidForType } from '../physics/solids';
 import { PAL } from './palette';
 import { canvasTexture, paintRim, paintTrayFloor } from './painters';
 import { GLOW_LAYER, toon } from './bench/materials';
-import { Bench, DESK_Y } from './bench/bench';
+import { BenchArtifacts } from './bench/artifacts';
+import { Bench, DESK_Y, corpVisualFor } from './bench/bench';
 import { Cable, type CableEnd } from './bench/cables';
 import { box, decal, label, Leds } from './bench/props';
 import { Machine } from './machines/machine';
@@ -38,13 +39,14 @@ function bracketTexture(color: string): THREE.CanvasTexture {
 
 export class WorldScene {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(33, 16 / 9, 1, 80);
+  readonly camera = new THREE.PerspectiveCamera(33, 16 / 9, 1, 100);
   readonly bounds = BOUNDS;
   readonly views = new Map<number, DieView>();
   private markerTex = { lock: bracketTexture(PAL.lime), hover: bracketTexture(PAL.cyan), refused: bracketTexture(PAL.red), limited: bracketTexture(PAL.amber) };
   /** Where the machine stands, across the bench (its root sits on the desk). */
   static readonly MACHINE_POS = new THREE.Vector3(0, DESK_Y + Machine.CART_H, -7.3);
   readonly bench = new Bench();
+  private artifacts = new BenchArtifacts();
   machine: Machine | null = null;
   private machineScreen: HTMLCanvasElement | null = null;
   private nodeCount = 0;
@@ -52,6 +54,10 @@ export class WorldScene {
   private deck: Record<'lan' | 'console' | 'usb', CableEnd>;
   private injector = new THREE.Group();
   private deckLeds = new Leds();
+  private hemiLight: THREE.HemisphereLight;
+  private keyLight: THREE.DirectionalLight;
+  private fillLight: THREE.DirectionalLight;
+  private corpLight: THREE.PointLight;
   private glowLight: THREE.PointLight;
   private integrity = 1;
   private recording: ThrowRecording | null = null;
@@ -72,6 +78,7 @@ export class WorldScene {
     const s = this.scene;
     s.background = new THREE.Color('#2a2c38');
     s.add(this.bench.group);
+    s.add(this.artifacts.group);
 
     // Tray: a base slab, the floor, and four bevelled lips.
     const { hx, hz, wallHeight } = BOUNDS;
@@ -141,20 +148,24 @@ export class WorldScene {
     s.add(this.injector);
 
     // Light: a warm task lamp from the back right, a soft sky fill, a cool rim
-    // from the front, and the firewall's glow on the machine.
-    s.add(new THREE.HemisphereLight('#c8d2ff', '#6a4a34', 1.5));
+    // from the front, corp bench accent glow, and the firewall's glow on the machine.
+    this.hemiLight = new THREE.HemisphereLight('#c8d2ff', '#6a4a34', 1.5);
+    s.add(this.hemiLight);
     s.add(new THREE.AmbientLight('#6a6880', 0.7));
-    const key = new THREE.DirectionalLight('#ffe2b8', 2.8);
-    key.position.set(7, 16, -1);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    const sc = key.shadow.camera;
+    this.keyLight = new THREE.DirectionalLight('#ffe2b8', 2.8);
+    this.keyLight.position.set(7, 16, -1);
+    this.keyLight.castShadow = true;
+    this.keyLight.shadow.mapSize.set(1024, 1024);
+    const sc = this.keyLight.shadow.camera;
     sc.left = -14; sc.right = 14; sc.top = 13; sc.bottom = -12; sc.near = 1; sc.far = 50;
-    key.shadow.bias = -0.0015;
-    s.add(key);
-    const fill = new THREE.DirectionalLight('#9fd8ff', 0.7);
-    fill.position.set(-8, 6, 12);
-    s.add(fill);
+    this.keyLight.shadow.bias = -0.0015;
+    s.add(this.keyLight);
+    this.fillLight = new THREE.DirectionalLight('#9fd8ff', 0.7);
+    this.fillLight.position.set(-8, 6, 12);
+    s.add(this.fillLight);
+    this.corpLight = new THREE.PointLight('#66b2ff', 2.6, 15, 1.6);
+    this.corpLight.position.set(4.8, 2.4, -7.8);
+    s.add(this.corpLight);
     this.glowLight = new THREE.PointLight(PAL.red, 6, 9, 1.6);
     this.glowLight.position.set(0, 1.6, -5.2);
     s.add(this.glowLight);
@@ -166,20 +177,70 @@ export class WorldScene {
       else camera.layers.enable(GLOW_LAYER);
     };
 
+    this.setCorpTheme('omnidyne');
     this.camera.position.copy(this.camBase);
     this.camera.lookAt(this.camLook);
     this.resetNode(false);
   }
 
   setAspect(w: number, h: number): void {
-    this.camera.aspect = w / h;
-    // Keep the whole tray in frame on narrow screens by pulling back along
-    // the view direction (the tray's width is what stops fitting).
-    const k = Math.max(1, 1.62 / (w / h));
-    this.camBase.set(0, 11, 13.5).sub(this.camLook).multiplyScalar(k).add(this.camLook);
+    const aspect = w / Math.max(1, h);
+    this.camera.aspect = aspect;
+    if (aspect >= 1) {
+      // Landscape / square: keep the whole tray in frame on narrower screens by
+      // pulling back along the view direction (the tray's width stops fitting first).
+      this.camera.fov = 33;
+      this.camLook.set(0, 1.4, -2.2);
+      const k = Math.max(1, 1.62 / aspect);
+      this.camBase.set(0, 11, 13.5).sub(this.camLook).multiplyScalar(k).add(this.camLook);
+    } else {
+      // Portrait (w < h): smoothly widen FOV, steepen pitch, and nudge target so
+      // both the machine across the bench and the full dice tray sit cleanly in
+      // the middle band between the top HUD and bottom HUD controls.
+      const p = THREE.MathUtils.clamp((1 - aspect) / 0.55, 0, 1);
+      const s = p * p * (3 - 2 * p);
+      const fov = THREE.MathUtils.lerp(33, 43, s);
+      this.camera.fov = fov;
+      this.camLook.set(
+        0,
+        THREE.MathUtils.lerp(1.4, 0.45, s),
+        THREE.MathUtils.lerp(-2.2, -0.35, s),
+      );
+      const dir = new THREE.Vector3(
+        0,
+        THREE.MathUtils.lerp(9.6, 13.0, s),
+        THREE.MathUtils.lerp(15.7, 13.8, s),
+      ).normalize();
+      const tanHalfH = Math.tan(THREE.MathUtils.degToRad(fov * 0.5)) * aspect;
+      const zNearOffset = (3.8 - this.camLook.z) * dir.z + (0.7 - this.camLook.y) * dir.y;
+      // Exact horizontal fit for the full tray (7.05 matches the aspect=1.0 distance smoothly).
+      const wantHalfX = THREE.MathUtils.lerp(7.05, 7.25, s);
+      const dist = Math.max(22, wantHalfX / (0.95 * tanHalfH) + zNearOffset);
+      this.camBase.copy(this.camLook).addScaledVector(dir, dist);
+    }
     this.camera.position.copy(this.camBase);
     this.camera.lookAt(this.camLook);
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Sync physical 3D bench artifacts beside the dice tray to the installed rig. */
+  setArtifacts(ids: readonly string[], editions?: Record<string, string>): void {
+    this.artifacts.sync(ids, editions);
+  }
+
+  /** Shift bench accent lighting, wall sign, and switch glow to match the active corporation. */
+  setCorpTheme(corpId: string): void {
+    const theme = corpVisualFor(corpId);
+    this.bench.setCorpTheme(theme);
+    this.artifacts.setAccent(theme.glow);
+    this.hemiLight.color.set(theme.hemiSky);
+    this.hemiLight.groundColor.set(theme.hemiGround);
+    this.keyLight.color.set(theme.key);
+    this.keyLight.intensity = theme.keyIntensity;
+    this.fillLight.color.set(theme.fill);
+    this.fillLight.intensity = theme.fillIntensity;
+    this.corpLight.color.set(theme.glow);
+    this.corpLight.intensity = theme.accentIntensity;
   }
 
   /** Create or drop die views to match the pool. New dice are set down in rows. */
@@ -406,6 +467,7 @@ export class WorldScene {
     }
     this.machine?.update(dt, focus);
     this.bench.update(dt);
+    this.artifacts.update(dt);
     this.deckLeds.update(this.time, dt);
     for (const c of Object.values(this.cables)) c.update(dt);
 

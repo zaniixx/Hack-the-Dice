@@ -370,6 +370,31 @@ try {
     await page.close();
   }
 
+  // 6f. Meta views: Archive, Leaderboard, Story board
+  {
+    const { page, errors } = await open('');
+    await page.keyboard.press('a');
+    let s = await until(page, x => x.modal === 'archive', 3000);
+    check('archive opens from the title', s.modal === 'archive');
+    await page.keyboard.press('Escape');
+    await until(page, x => !x.modal, 3000);
+
+    await page.keyboard.press('l');
+    s = await until(page, x => x.modal === 'leaderboard', 3000);
+    check('leaderboard opens from the title', s.modal === 'leaderboard');
+    await page.keyboard.press('Escape');
+    await until(page, x => !x.modal, 3000);
+
+    await page.keyboard.press('s');
+    s = await until(page, x => x.modal === 'story', 3000);
+    check('story board opens from the title', s.modal === 'story');
+    await page.screenshot({ path: join(out, '14-story.png') });
+    await page.keyboard.press('Escape');
+    await until(page, x => !x.modal, 3000);
+    check('meta views have no errors', errors.length === 0, errors.join(' | '));
+    await page.close();
+  }
+
   // 7. Phone landscape layout
   {
     const { page, errors } = await open('?play', { width: 844, height: 390 }, 3);
@@ -377,6 +402,17 @@ try {
     await until(page, x => x.phase === 'manip' && !x.busy);
     await page.screenshot({ path: join(out, '07-phone-landscape.png') });
     check('phone landscape has no errors', errors.length === 0, errors.join(' | '));
+    await page.close();
+  }
+
+  // 8. Phone portrait layout (390x844, fully playable upright)
+  {
+    const { page, errors } = await open('?play', { width: 390, height: 844 }, 2);
+    await page.keyboard.press('Space');
+    const s = await until(page, x => x.phase === 'manip' && !x.busy);
+    await page.screenshot({ path: join(out, '15-phone-portrait.png') });
+    check('phone portrait rolls and settles', s.phase === 'manip' && !s.busy);
+    check('phone portrait has no errors', errors.length === 0, errors.join(' | '));
     await page.close();
   }
 } catch (err) {

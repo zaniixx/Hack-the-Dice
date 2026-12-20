@@ -245,8 +245,10 @@ export class Run {
     const shortcut = this.has('stickynote') && s.node === 1 ? STICKY_NOTE_SCALE : 1;
     const max = Math.max(1, Math.round(nodeHP(s.server, s.node, s.difficulty) * shortcut));
     s.enemy = { name: boss ? BOSS_NAMES[boss] : this.names.pick(this.corp.nodes), hp: max, max, boss, restored: false };
-    // GHOST PROTOCOL adds one, a MECHANICAL KEYBOARD takes one, a crashed ENERGY DRINK takes one. Never below one.
-    const crashed = this.has('energydrink') && (s.stacks.energydrink ?? 0) >= ENERGY_DRINK_NODES;
+    // GHOST PROTOCOL adds one, a MECHANICAL KEYBOARD takes one, a crashed ENERGY DRINK takes one
+    // (-1 means spent on an earlier server, so neither boost nor crash applies). Never below one.
+    const drink = s.stacks.energydrink ?? 0;
+    const crashed = this.has('energydrink') && drink >= ENERGY_DRINK_NODES;
     s.executes = s.maxExecutes = Math.max(1, this.difficulty.executes
       + (this.has('ghost') ? 1 : 0) - (this.has('keyboard') ? 1 : 0) - (crashed ? 1 : 0));
     s.rerolls = 0;
@@ -559,7 +561,10 @@ export class Run {
 
   private advanceStacks(event: 'breach' | 'migration'): void {
     for (const id of artifactsStackingOn(event)) {
-      if (this.has(id)) this.state.stacks[id] = (this.state.stacks[id] ?? 0) + 1;
+      if (!this.has(id)) continue;
+      const cur = this.state.stacks[id] ?? 0;
+      if (cur < 0) continue; // spent (e.g. ENERGY DRINK on subsequent servers)
+      this.state.stacks[id] = cur + 1;
     }
   }
 
@@ -600,6 +605,10 @@ export class Run {
       s.node = 1;
       migrated = true;
       this.advanceStacks('migration');
+      // ENERGY DRINK's crash only lasts the rest of its server; mark spent (-1) on migration.
+      if (this.has('energydrink') && (s.stacks.energydrink ?? 0) >= ENERGY_DRINK_NODES) {
+        s.stacks.energydrink = -1;
+      }
     } else {
       s.node++;
     }

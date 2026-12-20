@@ -10,6 +10,7 @@ import { ARTIFACTS, EDITIONS } from '../engine/artifacts';
 import { DICE } from '../engine/dice';
 import { DIFFICULTIES, NODES_PER_SERVER } from '../engine/difficulty';
 import { catalogOf } from '../engine/market';
+import { MAX_ABILITIES } from '../engine/rules';
 import { BOSS_NAMES } from '../engine/world';
 import { BOSS_VOICES, type Beat } from '../content/boss-voices';
 import { GHOST } from '../content/ghost';
@@ -24,7 +25,7 @@ import { bossMemory } from '../ui/dialogue';
 import type { OfferKind } from '../engine/types';
 import {
   ABILITY_IDS, ARTIFACT_IDS, BOSS_LIST, DIE_IDS, EDITION_IDS, OFFER_KINDS, ROLL_PRESETS,
-  STORAGE_KEYS, THREAT_IDS, addDie, clearScripted, freeMarket, giveAbility, giveArtifact,
+  STORAGE_KEYS, THREAT_IDS, addDie, addOffer, clearScripted, freeMarket, giveAbility, giveArtifact,
   giveScrap, lockAll, nudgeArtifact, presetRoll, refillCharges, refillTurn, regenerateOffers,
   removeAbility, removeArtifact, removeDie, scriptedCount, setDieValue, setFirewall,
   type RollPreset,
@@ -50,7 +51,7 @@ export const TAB_LABELS: Record<TabId, string> = {
 export const TIME_SCALES = [0.25, 0.5, 1, 1.5, 2, 4] as const;
 export const INTENSITIES = [null, 0, 0.25, 0.5, 0.75, 1] as const;
 export const BEATS: readonly Beat[] = [
-  'firstRoll', 'rule', 'weak', 'big', 'half', 'critical', 'lastExecute', 'rerollSpam',
+  'firstRoll', 'rule', 'ruleUnpaid', 'weak', 'big', 'half', 'critical', 'lastExecute', 'rerollSpam',
   'idle', 'restored', 'lockHigh', 'lockLow', 'executeNoReroll', 'rerollMany',
   'abilityUsed', 'badArtifactOrder', 'bigPreview', 'tinyPreview', 'specialDie', 'resume',
 ];
@@ -165,8 +166,12 @@ function runRows(api: TabApi): Row[] {
         k: 'step', label: 'TIME SCALE',
         value: `${host.timeScale}X`,
         step: d => {
-          const i = Math.max(0, TIME_SCALES.indexOf(host.timeScale as typeof TIME_SCALES[number]));
-          const next = TIME_SCALES[Math.max(0, Math.min(TIME_SCALES.length - 1, i + d))];
+          const exact = TIME_SCALES.indexOf(host.timeScale as typeof TIME_SCALES[number]);
+          const next = exact >= 0
+            ? TIME_SCALES[Math.max(0, Math.min(TIME_SCALES.length - 1, exact + d))]
+            : d > 0
+              ? (TIME_SCALES.find(v => v > host.timeScale) ?? TIME_SCALES[TIME_SCALES.length - 1])
+              : ([...TIME_SCALES].reverse().find(v => v < host.timeScale) ?? TIME_SCALES[0]);
           host.setTimeScale(next);
           api.log(`TIME SCALE ${next}X`, PAL.cyan);
         },
@@ -217,9 +222,8 @@ function diceRows(api: TabApi): Row[] {
   const preset: RollPreset = ROLL_PRESETS[st.presetIdx];
   const queued = scriptedCount(run);
   const order = host.world.payoutOrder();
-  const ordered = order.length === s.dice.length
-    ? order.map(id => s.dice.find(d => d.id === id)!).filter(Boolean)
-    : s.dice;
+  const byOrder = order.map(id => s.dice.find(d => d.id === id)).filter((d): d is typeof s.dice[number] => !!d);
+  const ordered = byOrder.length === s.dice.length ? byOrder : s.dice;
 
   const rows: Row[] = [
     { k: 'header', label: `POOL (${s.dice.length} DICE)` },
@@ -329,7 +333,7 @@ function rigRows(api: TabApi): Row[] {
   }
 
   rows.push(
-    { k: 'header', label: `ABILITIES (${s.abilities.length}/3)` },
+    { k: 'header', label: `ABILITIES (${s.abilities.length}/${MAX_ABILITIES})` },
     { k: 'action', label: 'REFILL ALL CHARGES', color: PAL.lime, run: () => api.mutate(() => refillCharges(s)) },
   );
   for (const id of s.abilities) {
@@ -376,7 +380,7 @@ function rigRows(api: TabApi): Row[] {
 function bossRows(api: TabApi): Row[] {
   const { host, st } = api;
   const run = host.run;
-  const curBoss = run?.state.enemy.boss ?? null;
+  const curBoss = run && run.state.phase !== 'shop' ? run.state.enemy.boss : null;
   const beat = BEATS[st.beatIdx];
   const ghostKey = GHOST_KEYS[st.ghostIdx];
   const faceExpr: Expression = EXPRESSIONS[st.faceIdx];
@@ -493,11 +497,8 @@ function shopRows(api: TabApi): Row[] {
   rows.push({
     k: 'action', label: `ADD OFFER: ${itemId?.toUpperCase() ?? '-'}`, color: PAL.lime,
     run: () => api.mutate(() => {
-      const offer = { kind, id: itemId, edition: kind === 'artifact' ? ed : null };
-      const catalog = catalogOf(kind);
-      if (!catalog[itemId]) return `MISSING ${itemId}`;
-      s.shop.push({ kind: offer.kind, id: offer.id, edition: offer.edition, price: 0, sold: false });
-      return `+ OFFER ${offer.kind.toUpperCase()} ${offer.id.toUpperCase()} ($0)`;
+      const o = addOffer(s, kind, itemId ?? '', kind === 'artifact' ? ed : null);
+      return `+ OFFER ${o.kind.toUpperCase()} ${o.id.toUpperCase()}${o.edition ? ` [${EDITIONS[o.edition].tag}]` : ''} ◆${o.price}`;
     }),
   });
 
@@ -656,7 +657,8 @@ function saveRows(api: TabApi): Row[] {
   );
   for (const key of STORAGE_KEYS) {
     const short = key.replace('htd.v2.', '').toUpperCase();
-    const exists = !!localStorage.getItem(key);
+    let exists = false;
+    try { exists = typeof window !== 'undefined' && !!window.localStorage.getItem(key); } catch { /* private mode */ }
     rows.push({
       k: 'action',
       label: `CLEAR ${short}`,

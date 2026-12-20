@@ -21,6 +21,7 @@
  * else never blocks.
  */
 import { BOSS_VOICES, type Beat, type BossVoice, type Reply, type ReplyMoment } from '../../content/boss-voices';
+import { CORP_VOICES, pickCorpLine, type CorpEvent } from '../../content/corp-voices';
 import { GHOST, type GhostKey } from '../../content/ghost';
 import { playVoiceLine, speakBlip, stopVoice, type BlipVoice } from '../../audio/voice';
 import { ARTIFACTS } from '../../engine/artifacts';
@@ -80,14 +81,14 @@ const PRIORITY: Record<Said, number> = {
   idle: 0, story: 0, resume: 0,
   firstRoll: 1, rerollSpam: 1, tinyPreview: 1, lockHigh: 1, lockLow: 1, specialDie: 1, executeNoReroll: 1, rerollMany: 1,
   weak: 2, abilityUsed: 2, badArtifactOrder: 2, bigPreview: 2, lastExecute: 2,
-  big: 3, half: 3, rule: 3,
+  big: 3, half: 3, rule: 3, ruleUnpaid: 3,
   critical: 4, restored: 5,
   intro: 6, rematch: 6, grudge: 6, defeat: 6, victory: 6,
 };
 
 /** The face a beat pulls. */
 const EXPR: Record<Said, Expression> = {
-  intro: 'smug', rematch: 'smug', grudge: 'angry', firstRoll: 'smug', rule: 'smug', weak: 'smug', big: 'hurt',
+  intro: 'smug', rematch: 'smug', grudge: 'angry', firstRoll: 'smug', rule: 'smug', ruleUnpaid: 'smug', weak: 'smug', big: 'hurt',
   half: 'angry', critical: 'hurt', lastExecute: 'smug', rerollSpam: 'smug', idle: 'neutral', restored: 'angry',
   defeat: 'dying', victory: 'smug', lockHigh: 'neutral', lockLow: 'smug', executeNoReroll: 'smug', rerollMany: 'smug',
   abilityUsed: 'angry', badArtifactOrder: 'smug', bigPreview: 'hurt', tinyPreview: 'smug', specialDie: 'neutral',
@@ -95,10 +96,22 @@ const EXPR: Record<Said, Expression> = {
 };
 
 /** Beats that break into a story (it will be resumed). */
-const INTERRUPTS = new Set<Said>(['big', 'half', 'critical', 'rule', 'restored', 'weak']);
+const INTERRUPTS = new Set<Said>(['big', 'half', 'critical', 'rule', 'ruleUnpaid', 'restored', 'weak']);
 /** Board-reading beats said at most once per fight. */
 const ONCE = new Set<Said>(['specialDie', 'badArtifactOrder', 'executeNoReroll']);
 const SPECIAL_DICE = new Set(['mirror', 'chrono', 'coin', 'lego']);
+
+/** Terminal handle, colour, and synth-blip voice fallback for each corporation. */
+interface CorpChannel { handle: string; color: string; voice: BlipVoice }
+
+const CORP_CHANNELS: Record<string, CorpChannel> = {
+  omnidyne: { handle: '[omnidyne]', color: '#47a8ff', voice: { wave: 'sine', pitch: 380, jitter: 0.03, rate: 16 } },
+  kairos:   { handle: '[kairos]',   color: '#3be88c', voice: { wave: 'triangle', pitch: 440, jitter: 0.04, rate: 19 } },
+  helix:    { handle: '[helix]',    color: '#ffb63d', voice: { wave: 'sawtooth', pitch: 240, jitter: 0.04, rate: 17 } },
+  zentra:   { handle: '[zentra]',   color: '#ff4d5e', voice: { wave: 'square', pitch: 210, jitter: 0.06, rate: 22 } },
+  nullsec:  { handle: '[nullsec]',  color: '#2ee6d6', voice: { wave: 'triangle', pitch: 185, jitter: 0.08, rate: 13 } },
+  archon:   { handle: '[archon]',   color: '#a46eff', voice: { wave: 'sine', pitch: 510, jitter: 0.02, rate: 24 } },
+};
 
 type Vars = Partial<Record<'high' | 'low' | 'die' | 'total' | 'n', string | number>>;
 
@@ -180,12 +193,14 @@ export class Dialogue {
   private once = new Set<Said>();
   private lastRule = '';
   private ruleFires = 0;
+  private unpaidSaid = false;
   private restoredSaid = false;
   private pending: { beat: Said; vars: Vars; until: number }[] = [];
   private connected = false;
   private ghostConnected = false;
   private ghostUsed = new Set<string>();
-  private speaker: 'boss' | 'ghost' | null = null;
+  private corpLast = new Map<string, string>();
+  private speaker: 'boss' | 'ghost' | 'corp' | null = null;
   private dice: DieView[] = [];
   private previewSaid = false;
   private replyExpires = 0;
@@ -214,6 +229,7 @@ export class Dialogue {
     this.connected = false;
     this.lastRule = '';
     this.ruleFires = 0;
+    this.unpaidSaid = false;
     this.restoredSaid = false;
     this.previewSaid = false;
     this.story = { arc: -1, pos: 0, interrupted: false, rest: 0, told: new Set() };
@@ -288,16 +304,17 @@ export class Dialogue {
     const v = this.boss;
     if (!v || beat === 'story') return null;
     let pool = v.lines[beat] ?? [];
+    if (!pool.length && beat === 'ruleUnpaid') pool = v.lines.rule ?? [];
     if (!pool.length && beat === 'rule') pool = v.lines.restored ?? [];
     if (!pool.length && beat === 'restored') pool = v.lines.rule ?? [];
     const filled = pool.map(l => fill(l, vars)).filter((l): l is string => !!l);
     let fresh = filled.filter(l => !this.used.has(l));
     // Rules fire often: let their lines come round again, just not back to back.
-    if (!fresh.length && (beat === 'rule' || beat === 'restored')) fresh = filled.filter(l => l !== this.lastRule);
+    if (!fresh.length && (beat === 'rule' || beat === 'ruleUnpaid' || beat === 'restored')) fresh = filled.filter(l => l !== this.lastRule);
     if (!fresh.length) return null;
     const text = fresh[Math.floor(Math.random() * fresh.length)];
     this.used.add(text);
-    if (beat === 'rule' || beat === 'restored') this.lastRule = text;
+    if (beat === 'rule' || beat === 'ruleUnpaid' || beat === 'restored') this.lastRule = text;
     return text;
   }
 
@@ -419,6 +436,48 @@ export class Dialogue {
     return true;
   }
 
+  /**
+   * Mirror a GHOST line directly into the terminal scrollback without playing
+   * audio or raising a duplicate caption (used to mirror Boot Camp's HUD).
+   */
+  logGhost(text: string): void {
+    if (!this.ghostConnected) {
+      this.ghostConnected = true;
+      this.terminal.note(GHOST.channel.header, mix(TERM_COLORS.ghost, PAL.gun4, 0.3));
+    }
+    this.terminal.note(`${GHOST.channel.prefix} ${text}`, mix(TERM_COLORS.ghost, PAL.bone, 0.55));
+  }
+
+  /**
+   * Corporation chatter on the terminal (`greet`, `weak`, `hurt`, `breach`,
+   * `owned`, `traced`). Rationed by `pickCorpLine`, avoids back-to-back repeats,
+   * plays a pre-rendered clip when available, and falls back to distinct per-corp
+   * synth blips.
+   */
+  corpSay(corpId: string, event: CorpEvent): boolean {
+    const id = corpId.toLowerCase();
+    const ch = CORP_CHANNELS[id];
+    if (!ch || !CORP_VOICES[id]) return false;
+    const key = `${id}:${event}`;
+    const last = this.corpLast.get(key) ?? null;
+    const rng = this.debugAlways ? () => Math.random() * 0.5 : Math.random;
+    const text = pickCorpLine(id, event, rng, last);
+    if (!text) return false;
+    this.corpLast.set(key, text);
+    let clip = false;
+    this.terminal.say(ch.handle, ch.color, text, mix(ch.color, PAL.bone, 0.55), {
+      hold: 0.45,
+      onStart: () => {
+        this.speaker = 'corp';
+        const d = this.voice(id, text);
+        clip = d !== null;
+        return d;
+      },
+      onChar: c => this.blip(ch.voice, c, clip),
+    });
+    return true;
+  }
+
   // ---- Board events -----------------------------------------------------------
 
   private indexOf(id: number): number {
@@ -432,9 +491,11 @@ export class Dialogue {
     if (!n.fired || !this.boss) return;
     this.ruleFires++;
     if (n.rule === 'restore') { this.face.show('angry', 4); this.face.glitch = 1; this.restoredSaid = this.tryBeat('restored', {}, true); return; }
-    // First time the rule fires the boss always explains it; after that, now and then.
-    if (this.ruleFires === 1) this.tryBeat('rule', {}, true);
-    else if (this.debugAlways || Math.random() < 0.45) this.react('rule');
+    const beat: Beat = n.rule === 'ransom-unpaid' && this.boss.lines.ruleUnpaid?.length ? 'ruleUnpaid' : 'rule';
+    // First time the rule fires (or first unpaid ransom) the boss always calls it out; after that, now and then.
+    if (beat === 'ruleUnpaid' && !this.unpaidSaid) { this.unpaidSaid = this.tryBeat('ruleUnpaid', {}, true); return; }
+    if (this.ruleFires === 1) this.tryBeat(beat, {}, true);
+    else if (this.debugAlways || Math.random() < 0.45) this.react(beat);
   }
 
   /** Report something that happened on the board. */
@@ -596,7 +657,7 @@ export class Dialogue {
    * the intro lines (a `rematch` or `grudge` opener if they have met), then a
    * chance to reply. Resolves when it is over or skipped.
    */
-  async intro(opts: { showFace?: boolean } = {}): Promise<void> {
+  async intro(opts: { showFace?: boolean; ghostTip?: boolean } = {}): Promise<void> {
     const v = this.boss;
     if (!v) return;
     const rec = bossMemory.get(v.id);
@@ -613,7 +674,7 @@ export class Dialogue {
     await this.sceneReplies(sc, 'intro', 'smug');
     await this.closeScene(sc);
     this.lastSpoke = this.clock;
-    this.ghost(`boss.${v.id}`);
+    if (opts.ghostTip) this.ghost(`boss.${v.id}`);
   }
 
   /**

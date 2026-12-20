@@ -131,7 +131,7 @@ export function forceBoss(run: Run, bossId: string): { line: string; notices: No
   s.enemy.name = BOSS_NAMES[bossId];
   s.enemy.restored = false;
   s.enemy.max = s.enemy.hp = Math.max(1, nodeHP(s.server, s.node, s.difficulty));
-  s.charges = Object.fromEntries(s.abilities.map(id => [id, ABILITIES[id].charges]));
+  s.charges = Object.fromEntries(s.abilities.filter(id => ABILITIES[id]).map(id => [id, ABILITIES[id].charges]));
   const notices = onNodeStart(s);
   return { line: `BOSS ${BOSS_NAMES[bossId]} ON S${s.server}`, notices };
 }
@@ -256,7 +256,7 @@ export function removeAbility(s: RunState, id: string): string {
 
 /** Every owned ability back to its full charges (SANDBOX notwithstanding). */
 export function refillCharges(s: RunState): string {
-  s.charges = Object.fromEntries(s.abilities.map(id => [id, ABILITIES[id].charges]));
+  s.charges = Object.fromEntries(s.abilities.filter(id => ABILITIES[id]).map(id => [id, ABILITIES[id].charges]));
   return 'CHARGES REFILLED';
 }
 
@@ -271,7 +271,8 @@ export function regenerateOffers(s: RunState): string {
 
 export function addOffer(s: RunState, kind: OfferKind, id: string, edition: string | null = null): Offer {
   if (!catalogOf(kind)[id]) fail(`NO SUCH ${kind.toUpperCase()} ${id}`);
-  const ed = kind === 'artifact' && edition && EDITIONS[edition] ? edition : null;
+  if (kind === 'artifact' && edition && !EDITIONS[edition]) fail(`NO SUCH EDITION ${edition}`);
+  const ed = kind === 'artifact' && edition ? edition : null;
   const offer: Offer = { kind, id, edition: ed, price: priceOf(s, kind, id, ed), sold: false };
   s.shop.push(offer);
   return offer;
