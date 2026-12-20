@@ -931,6 +931,7 @@ interface LedSpec {
   x: number;
   y: number;
   color: string;
+  dimColor: string;
   halo: string;
   rate: number;
   phase: number;
@@ -1147,13 +1148,14 @@ function buildCrest(L: VariantLayout): CrestVariant {
   const bayR = inX + inW - 6;
   const midY = L.wordmarkY + (L.wordmarkSpec.faceH >> 1);
   const upY = inY + 5;
-  const lowY = inY + inH - 6;
+  const lowY = inY + inH - 4;
+  const upStartOff = L.dieHalfW - 3;
 
   const traces: TracePath[] = [
     addTracePolyline(
       buf,
       [
-        [cx - 6, upY],
+        [cx - upStartOff, upY],
         [bayL + 22, upY],
         [bayL + 13, upY + 9],
         [bayL + 3, upY + 9],
@@ -1166,7 +1168,7 @@ function buildCrest(L: VariantLayout): CrestVariant {
     addTracePolyline(
       buf,
       [
-        [cx + 6, upY],
+        [cx + upStartOff, upY],
         [bayR - 22, upY],
         [bayR - 13, upY + 9],
         [bayR - 3, upY + 9],
@@ -1179,7 +1181,7 @@ function buildCrest(L: VariantLayout): CrestVariant {
     addTracePolyline(
       buf,
       [
-        [cx - 32, lowY],
+        [cx - 34, lowY],
         [bayL + 20, lowY],
         [bayL + 11, lowY - 9],
         [bayL + 3, lowY - 9],
@@ -1192,7 +1194,7 @@ function buildCrest(L: VariantLayout): CrestVariant {
     addTracePolyline(
       buf,
       [
-        [cx + 32, lowY],
+        [cx + 34, lowY],
         [bayR - 20, lowY],
         [bayR - 11, lowY - 9],
         [bayR - 3, lowY - 9],
@@ -1306,8 +1308,24 @@ function buildCrest(L: VariantLayout): CrestVariant {
   }
 
   const leds: LedSpec[] = [
-    { x: ledLeftX, y: ledY, color: PAL.lime, halo: 'rgba(166,255,77,0.32)', rate: 2.4, phase: 0 },
-    { x: ledRightX, y: ledY, color: PAL.cyan, halo: 'rgba(71,229,255,0.32)', rate: 3.7, phase: 1.4 },
+    {
+      x: ledLeftX,
+      y: ledY,
+      color: PAL.lime,
+      dimColor: mix(PAL.lime, PAL.gun1, 0.72),
+      halo: 'rgba(166,255,77,0.32)',
+      rate: 2.4,
+      phase: 0,
+    },
+    {
+      x: ledRightX,
+      y: ledY,
+      color: PAL.cyan,
+      dimColor: mix(PAL.cyan, PAL.gun1, 0.72),
+      halo: 'rgba(71,229,255,0.32)',
+      rate: 3.7,
+      phase: 1.4,
+    },
   ];
 
   return {
@@ -1454,7 +1472,7 @@ function drawDieAndLeds(ctx: CanvasRenderingContext2D, ox: number, oy: number, v
     const pulse = 0.5 + 0.5 * Math.sin(time * led.rate + led.phase);
     const blinkOff = Math.sin(time * (led.rate * 2.9) + led.phase) > 0.94;
     if (blinkOff) {
-      ctx.fillStyle = PAL.gun2;
+      ctx.fillStyle = led.dimColor;
       ctx.fillRect(lx, ly, 2, 2);
       continue;
     }
