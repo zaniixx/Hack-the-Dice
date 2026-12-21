@@ -24,12 +24,29 @@ export const BOSS_NAMES: Record<string, string> = {
   wraith: 'PROXY WRAITH', ransomware: 'RANSOMWARE VAULT', sandbox: 'SANDBOX', revenant: 'REVENANT',
 };
 
-export const corpFor = (server: number): Corp => CORPS[(server - 1) % CORPS.length];
+/** The corporations in catalog order (story contracts and pre-shuffle saves use it). */
+export const CANONICAL_CORPS: readonly string[] = CORPS.map(c => c.id);
 
-/** Past the last corp the list repeats with an MK2, MK3... suffix (v1 corpName). */
-export function corpName(server: number): string {
-  const cycle = Math.floor((server - 1) / CORPS.length);
-  const base = corpFor(server).name;
+/**
+ * The order a run meets the corporations in: a shuffle drawn from the seed,
+ * so runs do not all open on the same corp, and a shared seed still plays the
+ * same servers in the same order. Its own stream, so it moves nothing else.
+ */
+export function corpOrder(seed: string): string[] {
+  return Rng.stream(seed, 'corps').shuffle([...CANONICAL_CORPS]);
+}
+
+/** Who owns a server, given the run's corp order (catalog order if none). */
+export function corpFor(server: number, order: readonly string[] = CANONICAL_CORPS): Corp {
+  const list = order.length ? order : CANONICAL_CORPS;
+  const id = list[(server - 1) % list.length];
+  return CORPS.find(c => c.id === id) ?? CORPS[(server - 1) % CORPS.length];
+}
+
+/** Past the last corp the order repeats with an MK2, MK3... suffix (v1 corpName). */
+export function corpName(server: number, order: readonly string[] = CANONICAL_CORPS): string {
+  const cycle = Math.floor((server - 1) / Math.max(1, order.length || CORPS.length));
+  const base = corpFor(server, order).name;
   return cycle ? `${base} MK${cycle + 1}` : base;
 }
 

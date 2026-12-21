@@ -11,8 +11,10 @@ function start() {
   if (import.meta.env.DEV) (window as unknown as { __htd: Game }).__htd = game;
   let last = performance.now();
   const loop = (now: number) => {
-    // Clamp long frames (tab switches) so physics playback never leaps.
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // Clamp long frames (tab switches) so physics playback never leaps, and
+    // never go backwards: a rAF timestamp can predate the performance.now()
+    // taken before the first frame.
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     game.frame(dt);
     requestAnimationFrame(loop);

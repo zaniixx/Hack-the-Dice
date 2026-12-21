@@ -18,6 +18,9 @@
  *   --force               re-render existing clips (or re-design voices)
  *   --no-prune            keep clips whose lines no longer exist in src/content
  *   --model MODEL         gemini-3.8-flash-tts (default) or gemini-3.8-flash-lite-tts
+ *   --replace-local[=flagged]
+ *                         re-render clips made on this computer by tools/voices-local.ts
+ *                         (listed in tools/local-tts/rendered.json), or only the flagged ones
  *
  * Safety: reads GEMINI_API_KEY from the environment and never prints it.
  * Clean original text is ALWAYS hashed with clipKey(speaker, text) so in-game
@@ -179,6 +182,8 @@ export interface Options {
   force: boolean;
   prune: boolean;
   model: GeminiTtsModel;
+  /** Treat clips from tools/voices-local.ts as missing, so Gemini replaces them. */
+  replaceLocal?: 'all' | 'flagged';
 }
 
 export interface Env {
@@ -190,7 +195,11 @@ export interface Env {
   transcode: Transcode;
   log: (s: string) => void;
   sleep?: (ms: number) => Promise<void>;
+  /** tools/local-tts/rendered.json: which clips the local pipeline made. */
+  localLedgerPath?: string;
 }
+
+type LocalLedger = Record<string, Record<string, { flagged?: boolean }>>;
 
 export interface RunResult {
   designed: number;
@@ -234,6 +243,8 @@ export function parseArgs(argv: string[]): Options {
     else if (a.startsWith('--concurrency=')) o.concurrency = Number(a.slice(14));
     else if (a === '--model') o.model = parseModel(argv[++i]);
     else if (a.startsWith('--model=')) o.model = parseModel(a.slice(8));
+    else if (a === '--replace-local') o.replaceLocal = 'all';
+    else if (a === '--replace-local=flagged') o.replaceLocal = 'flagged';
     else throw new Error(`Unknown option ${a}. See the header comment in tools/voices-gemini.ts.`);
   }
 
@@ -862,14 +873,14 @@ export function stageLine(speaker: string, beat: string, text: string): string {
 
 let tmpSeq = 0;
 
-function writeAtomic(targetPath: string, content: string | Uint8Array): void {
+export function writeAtomic(targetPath: string, content: string | Uint8Array): void {
   fs.mkdirSync(pathMod.dirname(targetPath), { recursive: true });
   const tmp = `${targetPath}.${proc.pid}.${++tmpSeq}.tmp`;
   fs.writeFileSync(tmp, content);
   fs.renameSync(tmp, targetPath);
 }
 
-function readManifest(outDir: string): Manifest {
+export function readManifest(outDir: string): Manifest {
   try {
     const m = JSON.parse(fs.readFileSync(pathMod.join(outDir, 'manifest.json'), 'utf8'));
     return m && typeof m === 'object' && !Array.isArray(m) ? (m as Manifest) : {};
@@ -879,7 +890,7 @@ function readManifest(outDir: string): Manifest {
 }
 
 /** Sorted speaker & clip keys so manifest diffs stay clean in version control. */
-function writeManifest(outDir: string, m: Manifest): void {
+export function writeManifest(outDir: string, m: Manifest): void {
   const sorted: Manifest = {};
   for (const s of Object.keys(m).sort()) {
     const keys = Object.keys(m[s]).sort();
@@ -1168,6 +1179,10 @@ export async function run(opts: Options, env: Env): Promise<RunResult> {
 
   // ---- Phase 2: Plan rendering & preserve existing clips --------------------
   const manifest = readManifest(env.outDir);
+  let ledger: LocalLedger = {};
+  if (env.localLedgerPath && fs.existsSync(env.localLedgerPath)) {
+    try { ledger = JSON.parse(fs.readFileSync(env.localLedgerPath, 'utf8')) as LocalLedger; } catch { ledger = {}; }
+  }
   const allPending: Job[] = [];
   const prunes: string[] = [];
   let preserved = 0;
@@ -1180,6 +1195,10 @@ export async function run(opts: Options, env: Env): Promise<RunResult> {
         ? fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4))
         : [],
     );
+    // Locally rendered clips count as missing when Gemini is asked to replace them.
+    for (const [key, info] of Object.entries(ledger[sp.id] ?? {})) {
+      if (opts.replaceLocal === 'all' || (opts.replaceLocal && info.flagged)) onDisk.delete(key);
+    }
 
     const wantedJobs = opts.sample ? (sp.sample ? [sp.sample] : []) : sp.jobs;
     const entries = (manifest[sp.id] ??= {});
@@ -1278,6 +1297,10 @@ export async function run(opts: Options, env: Env): Promise<RunResult> {
         writeAtomic(fullPath, mp3);
         (manifest[job.speaker] ??= {})[job.key] = { file: job.file, duration: round(duration) };
         writeManifest(env.outDir, manifest); // atomic write after every clip
+        if (ledger[job.speaker]?.[job.key] && env.localLedgerPath) {
+          delete ledger[job.speaker][job.key];
+          writeAtomic(env.localLedgerPath, JSON.stringify(ledger, null, 2) + '\n');
+        }
         rendered++;
         log(`  + ${job.file}  ${duration.toFixed(2)}s  [${job.beat}]`);
       } catch (err) {
@@ -1331,6 +1354,7 @@ if (isMain) {
       contentDir: pathMod.join(ROOT, 'src', 'content'),
       outDir: pathMod.join(ROOT, 'public', 'voice'),
       castPath: pathMod.join(HERE, 'gemini-cast.json'),
+      localLedgerPath: pathMod.join(HERE, 'local-tts', 'rendered.json'),
       fetch: globalThis.fetch,
       transcode: transcodeWavToMp3,
       log: s => console.log(s),

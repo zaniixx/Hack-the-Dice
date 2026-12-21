@@ -2,8 +2,12 @@
  * The workbench: where the player sits. A lit, lived-in hardware bench, not a
  * void: warm wood under a task lamp, a pegboard wall with tools and a patch
  * panel, posters only someone in the trade would hang, and the clutter of the
- * job (multimeter, soldering stand, card reader, a bare SBC, an energy drink,
- * sticky notes with passwords on them, as is tradition).
+ * job (a soldering stand, a card reader, a cable spool, sticky notes with
+ * passwords on them up on the pegboard, as is tradition).
+ *
+ * Nothing loose on the bench top may look like a cyberartifact: those stand
+ * only in the rig dock's bays (rig-dock.ts), so the desk stays clear of cans,
+ * notes, disks and gadgets a player could mistake for one they own.
  *
  * It also owns the player's own kit beside the tray: the managed switch the
  * patch cables run through, and the rugged laptop terminal whose screen the UI
@@ -288,17 +292,6 @@ export class Bench {
 
     // ---- Desk clutter ----------------------------------------------------------------
     const y0 = DESK_Y;
-    // Multimeter: yellow body, grey face, LCD, dial, probes trailing.
-    const mm = new THREE.Group();
-    mm.add(box(0.9, 0.22, 1.5, '#ffb63d', [0, 0.11, 0]));
-    mm.add(box(0.7, 0.04, 1.2, '#3a3747', [0, 0.24, 0]));
-    mm.add(box(0.5, 0.02, 0.3, '#a8b89a', [0, 0.27, -0.35]));
-    mm.add(cyl(0.18, 0.06, '#16151f', [0, 0.28, 0.15], undefined, 8));
-    mm.add(box(0.04, 0.02, 0.9, '#ff4d5e', [0.25, 0.04, 1.1], [0, 0.3, 0]));
-    mm.add(box(0.04, 0.02, 0.9, '#16151f', [-0.2, 0.04, 1.1], [0, -0.2, 0]));
-    mm.position.set(9.0, y0, -2.6);
-    mm.rotation.y = -0.4;
-    g.add(mm);
     // Soldering station: base, coiled holder, iron, brass sponge.
     const sol = new THREE.Group();
     sol.add(box(1.0, 0.3, 0.8, '#3a3747', [0, 0.15, 0]));
@@ -312,29 +305,6 @@ export class Bench {
     g.add(box(0.8, 0.12, 0.8, '#24222f', [-3.3, y0 + 0.06, -9.2]));
     this.leds.add(g, [-3.0, y0 + 0.14, -8.85], '#47e5ff', { rate: 0.8, duty: 0.2 });
     g.add(box(0.55, 0.02, 0.85, '#e8e2d0', [-3.35, y0 + 0.14, -9.15], [0, 0.3, 0]));
-    // Bare single-board computer: green PCB, chips, header pins.
-    const sbc = new THREE.Group();
-    sbc.add(box(1.0, 0.04, 0.66, '#2f7a4a', [0, 0.06, 0]));
-    sbc.add(box(0.26, 0.06, 0.26, '#16151f', [-0.1, 0.11, 0]));
-    sbc.add(box(0.3, 0.14, 0.2, '#cfd6ea', [0.38, 0.13, 0.15]));
-    sbc.add(box(0.7, 0.06, 0.06, '#ffd27a', [0, 0.11, -0.27]));
-    this.leds.add(sbc, [-0.4, 0.1, 0.25], '#ff4d5e', { steady: true, size: [0.04, 0.03, 0.04] });
-    for (const [x, z] of [[-0.45, -0.28], [0.45, -0.28], [-0.45, 0.28], [0.45, 0.28]]) sbc.add(box(0.06, 0.06, 0.06, '#8f8aa0', [x, 0.02, z]));
-    sbc.position.set(4.6, y0, -8.6);
-    sbc.rotation.y = 0.3;
-    g.add(sbc);
-    // Energy drink: a can with a loud band.
-    const can = new THREE.Group();
-    can.add(cyl(0.22, 0.75, '#a6ff4d', [0, 0.375, 0], undefined, 10));
-    can.add(cyl(0.225, 0.2, '#16151f', [0, 0.45, 0], undefined, 10));
-    can.add(cyl(0.2, 0.03, '#cfd6ea', [0, 0.76, 0], undefined, 10));
-    can.position.set(-8.6, y0, -1.6);
-    g.add(can);
-    // A second, crushed one.
-    g.add(cyl(0.22, 0.3, '#a6ff4d', [-9.2, y0 + 0.15, -0.6], [0.2, 0, 1.4], 8));
-    // Sticky notes on the bench.
-    g.add(decal(0.6, 0.6, sticky(['admin', 'admin']), [8.4, y0 + 0.025, 0.8], [-Math.PI / 2, 0, 0.3]));
-    g.add(decal(0.6, 0.6, sticky(['vlan', '42'], '#7fd3ff'), [-8.2, y0 + 0.025, 1.5], [-Math.PI / 2, 0, -0.2]));
     // Cable spool against the wall.
     const spool = new THREE.Group();
     spool.add(cyl(1.0, 0.12, '#8a6446', [0, 1.0, -0.4], [Math.PI / 2, 0, 0], 12));
@@ -374,8 +344,9 @@ export class Bench {
     sw.add(box(0.2, 0.12, 0.03, '#47e5ff', [1.0, 0.17, 0.56]));
     sw.add(decal(0.4, 0.1, label('MGMT', '#e8e2d0', null), [1.0, 0.3, 0.585]));
     sw.add(decal(1.4, 0.1, label('1 2 3 4 5 6 7 8', '#8f8aa0', null), [-0.23, 0.05, 0.585]));
-    sw.position.set(7.4, y0, -6.2);
-    sw.rotation.y = -0.35;
+    // Out past the rig dock's right end (x <= 6.95), clear of the lamp.
+    sw.position.set(8.9, y0, -6.6);
+    sw.rotation.y = -0.5;
     g.add(sw);
     sw.updateMatrixWorld(true);
     for (const port of this.switchPorts) {
@@ -407,12 +378,12 @@ export class Bench {
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.16), this.termMat);
     screen.position.set(0, 0.8, 0.095);
     lid.add(screen);
-    lid.add(decal(0.4, 0.4, sticky(['pw', '1234']), [0.9, 1.3, 0.105], [0, 0, 0.15]));
     lid.position.set(0, 0.2, -0.75);
     lid.rotation.x = -0.28;
     lap.add(lid);
-    lap.position.set(-5.4, y0, -6.0);
-    lap.rotation.y = 0.42;
+    // Out past the rig dock's left end, so no artifact stands in front of it.
+    lap.position.set(-9.0, y0, -7.2);
+    lap.rotation.y = 0.55;
     g.add(lap);
     lap.updateMatrixWorld(true);
     this.laptopPort = { p: new THREE.Vector3(1.16, 0.1, 0.2).applyMatrix4(lap.matrixWorld), n: new THREE.Vector3(1, 0, 0).transformDirection(lap.matrixWorld) };

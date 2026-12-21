@@ -754,6 +754,53 @@ describe('pipeline run (mocked fetch & transcode)', () => {
     expect(fs.existsSync(stalePath)).toBe(false);
   });
 
+  it('--replace-local re-renders clips made by voices-local and clears them from its ledger', async () => {
+    const tmp = makeTempDir();
+    const contentDir = path.join(tmp, 'content');
+    const outDir = path.join(tmp, 'out');
+    const castPath = path.join(tmp, 'gemini-cast.json');
+    const ledgerPath = path.join(tmp, 'rendered.json');
+    writeMiniContent(contentDir);
+    writeMiniCast(castPath);
+
+    // Every omnidyne line already on disk: two from Gemini, one from the local GPU (flagged).
+    const { jobs } = await loadAllJobs(contentDir);
+    const omni = jobs.filter(j => j.speaker === 'omnidyne');
+    expect(omni.length).toBeGreaterThanOrEqual(2);
+    fs.mkdirSync(path.join(outDir, 'omnidyne'), { recursive: true });
+    for (const j of omni) fs.writeFileSync(path.join(outDir, j.file), fakeMp3(1));
+    const local = omni[0];
+    fs.writeFileSync(ledgerPath, JSON.stringify({ omnidyne: { [local.key]: { engine: 'chatterbox', flagged: true } } }));
+
+    let calls = 0;
+    const env: Env = {
+      apiKey: 'KEY_LOCAL',
+      contentDir,
+      outDir,
+      castPath,
+      localLedgerPath: ledgerPath,
+      fetch: (async () => { calls++; return fakeInteractionsResponse(new Uint8Array([82, 73, 70, 70])); }) as typeof fetch,
+      transcode: async () => fakeMp3(1.2),
+      log: () => {},
+      sleep: async () => {},
+    };
+
+    // Without the flag, local clips are preserved like any other clip.
+    const r0 = await run(parseArgs(['--speaker', 'omnidyne', '--use-prebuilt', '--no-prune']), env);
+    expect(r0.rendered).toBe(0);
+
+    // --replace-local=flagged renders exactly the flagged local clip and drops it from the ledger.
+    const r1 = await run(parseArgs(['--speaker', 'omnidyne', '--use-prebuilt', '--no-prune', '--replace-local=flagged']), env);
+    expect(r1.rendered).toBe(1);
+    expect(calls).toBe(1);
+    const ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')) as Record<string, Record<string, unknown>>;
+    expect(ledger.omnidyne[local.key]).toBeUndefined();
+
+    // Nothing left to replace.
+    const r2 = await run(parseArgs(['--speaker', 'omnidyne', '--use-prebuilt', '--no-prune', '--replace-local']), env);
+    expect(r2.rendered).toBe(0);
+  });
+
   it('stops fatally on 401 during --design-voices while keeping voices already persisted', async () => {
     const tmp = makeTempDir();
     const contentDir = path.join(tmp, 'content');

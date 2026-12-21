@@ -75,6 +75,8 @@ export interface RunState {
   seed: string;
   difficulty: string;
   server: number;
+  /** Corporation ids in the order this run meets them (server 1 first), from the seed. */
+  corps: string[];
   node: number;
   scrap: number;
   dice: Die[];

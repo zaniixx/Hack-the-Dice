@@ -18,6 +18,34 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.0.0-alpha.6',
+    date: '2026-12-21',
+    title: 'Your artifacts, on the desk',
+    changes: [
+      'Every cyberartifact is now a real object standing in the rig dock along the far edge of the tray: a balance scale for PARITY CHECK, a wooden horse for TROJAN HORSE, a big red button for KERNEL PANIC, a calendar stuck on day 0 for ZERO DAY, and 23 more.',
+      'The dock has one bay per artifact slot, so you can see how many you can still install; a bay from a NEGATIVE artifact is trimmed violet.',
+      'Damage is a reveal now: BITS and MULT stay live while you roll, but DAMAGE reads ??? until you EXECUTE. No more LETHAL spoiler.',
+      'BITS and MULT catch fire when they get big for the server you are on: embers, then flames, then an inferno.',
+      'Editions show on the object: cyan scan rings, amber heat fins, cycling prismatic rings, and NEGATIVE inverts every colour.',
+      'Drag an object along the dock to reorder; hover it for details. It hops when it pays out.',
+      'In the black market the camera leans in over your rig: what you buy drops into its bay, and artifact cards show the object instead of initials.',
+      'The bench was cleared of cans, notes and gadgets that could be mistaken for artifacts.',
+      'Every run meets the corporations in an order drawn from its seed, so runs no longer all open on OMNIDYNE. Share a seed and the order is the same.',
+      'Artifact order is a commitment now: rearrange the dock in the market or before a node\'s first roll. Once the dice are out, the artifacts clamp into their bays until the next node.',
+    ],
+  },
+  {
+    version: '2.0.0-alpha.5',
+    date: '2026-12-20',
+    title: 'Fixes from a full review',
+    changes: [
+      'Newly recorded voice lines now reach players who have played before (the offline cache kept an old list forever).',
+      'Going offline on a page that was never cached now says so, instead of failing silently.',
+      'A run changed with the dev tools can no longer reach the leaderboard by saving and pressing CONTINUE.',
+      'The dev tools are no longer downloaded unless you open them.',
+    ],
+  },
+  {
     version: '2.0.0-alpha.4',
     date: '2026-12-20',
     title: 'Desk artifacts, meta, story mode and Gemini voices',

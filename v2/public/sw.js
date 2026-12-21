@@ -36,6 +36,9 @@ self.addEventListener('activate', event => {
 });
 
 function isCacheFirstAsset(pathname) {
+  // The voice manifest is the one file under /voice/ that changes in place:
+  // cached forever, a returning player would never hear newly rendered lines.
+  if (pathname.endsWith('/manifest.json')) return false;
   return pathname.includes('/assets/')
     || pathname.includes('/voice/')
     || pathname.includes('/icons/');
@@ -60,7 +63,10 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then(hit => hit || caches.match('./index.html') || caches.match('./'))),
+        .catch(async () => (await caches.match(request))
+          || (await caches.match('./index.html'))
+          || (await caches.match('./'))
+          || new Response('Offline, and this page is not cached yet.', { status: 503, headers: { 'Content-Type': 'text/plain' } })),
     );
     return;
   }

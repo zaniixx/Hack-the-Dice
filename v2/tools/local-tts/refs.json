@@ -1,0 +1,62 @@
+{
+  "antivirus": {
+    "key": "1uxpd54",
+    "text": "Oh. OH. Do NOT touch anything. You are absolutely crawling with yourself."
+  },
+  "encryption": {
+    "key": "0rfjsym",
+    "text": "Ah. A visitor. How quaint. Did you arrive by brute force? You smell of brute force."
+  },
+  "watchdog": {
+    "key": "0dsz4lf",
+    "text": "hi!! hi!!! are you my friend?? are you my FOOD??"
+  },
+  "ratelimiter": {
+    "key": "1ex5qcr",
+    "text": "Hi! Thank you for contacting the firewall. Your intrusion is important to us."
+  },
+  "wraith": {
+    "key": "0ijynr1",
+    "text": "Ahh... another little light, come to flicker at the dark."
+  },
+  "ransomware": {
+    "key": "0k1ew1m",
+    "text": "Well, well. Look at the nice little rig on you, kid."
+  },
+  "sandbox": {
+    "key": "1vl7fjl",
+    "text": "Oh, sweetheart. Look at you. Out here hacking without a helmet."
+  },
+  "revenant": {
+    "key": "1bgeoo9",
+    "text": "Kneel. Or do not. Statistically you will die on your knees either way."
+  },
+  "ghost": {
+    "key": "0wrz40c",
+    "text": "Comms up. GHOST here. First job? Thought so. I'll walk you through it."
+  },
+  "omnidyne": {
+    "key": "0vqtpaj",
+    "text": "Welcome to OMNIDYNE. This session may be recorded for quality purposes."
+  },
+  "kairos": {
+    "key": "0s41y9s",
+    "text": "KAIROS BIOTECH. Your pulse is 104. We have stored that."
+  },
+  "helix": {
+    "key": "0dyftux",
+    "text": "HELIX CAPITAL. You cannot afford to be here."
+  },
+  "zentra": {
+    "key": "0j4feg4",
+    "text": "ZENTRA DEFENSE. You are trespassing on a hardened asset."
+  },
+  "nullsec": {
+    "key": "11zvdxm",
+    "text": "NULLSEC ORBITAL, thanks for holding. Your call matters to no one."
+  },
+  "archon": {
+    "key": "06pwurj",
+    "text": "ARCHON. I modelled this intrusion. You lose in most branches."
+  }
+}

@@ -1,24 +1,25 @@
 /**
- * The rig: artifact cartridges in their slots, and ability chips.
+ * The rig: the installed artifacts, standing in the rig dock's bays on the
+ * desk (render/bench/rig-dock.ts), and the ability chips.
  *
- * The cartridge row is the game's best decision, so it is physical: drag a
- * cartridge along the rail to reorder it, and the damage preview re-runs the
- * moment it drops. Slots resolve left to right, so a +Mult cartridge is only
- * multiplied by the ×Mult cartridges to its right.
+ * The artifact row is the game's best decision, so it is physical: drag an
+ * artifact along the dock to reorder it, and the damage preview re-runs the
+ * moment it drops. Bays resolve left to right, so a +Mult artifact is only
+ * multiplied by the ×Mult artifacts to its right.
  *
- * Empty slots are quiet sockets, not "EMPTY" labels.
+ * The 3D world draws the artifacts, and the dock itself says how many slots
+ * there are and which way it resolves (no text: Boot Camp teaches both). This
+ * view is their input: hover brackets, drag, sell. It gets their screen
+ * geometry from a RigGeometry, so it never knows a camera.
  */
 import type { Run } from '../engine/run';
-import { EDITIONS } from '../engine/artifacts';
 import { ABILITIES } from '../engine/abilities';
 import { PAL, mix } from '../render/palette';
 import { drawText } from './pixel-font';
 import { inRect, panel, type Rect } from './kit';
-import { detailLines, editionColor, infoFor } from './catalog-info';
+import { detailLines, infoFor } from './catalog-info';
 import type { OfferKind } from '../engine/types';
 
-export const CART_W = 30;
-export const CART_H = 22;
 const GAP = 4;
 const CHIP_W = 30;
 const CHIP_H = 22;
@@ -39,125 +40,69 @@ export interface RigHooks {
   onAbility(id: string): void;
   /** In sell mode, an owned item was clicked. */
   onSell?(kind: OfferKind, id: string): void;
+  /** Tried to drag an artifact while the rig is locked (the dice are out). */
+  onLocked?(): void;
 }
 
-interface Drag { from: number; startX: number; x: number; moved: boolean; }
+/** Where the dock's artifacts are on screen (virtual px), as the world projects them. */
+export interface RigGeometry {
+  /** Each installed artifact, in rig order. */
+  items(): (Rect & { id: string })[];
+  /** Every bay centre's x, left to right. */
+  bays(): number[];
+  /** The dock, with room for its artifacts. */
+  dock(): Rect;
+}
+
+interface Drag { from: number; startX: number; x: number; moved: boolean; locked: boolean; denied: boolean }
 
 export class RigView {
-  /** Where the rail starts (left edge) and the chips start. Set by layout. */
-  rail = { x: 0, y: 0 };
+  /** Where the ability chips start. Set by layout. */
   chips = { x: 0, y: 0 };
   sellMode = false;
-  /** The "RIG → RESOLVES LEFT TO RIGHT" caption (a hint; settings can hide it). */
-  showLabels = true;
   /** Disable interaction (during a payout). */
   locked = false;
   hover: Hover | null = null;
   private drag: Drag | null = null;
-  private pulse = new Map<string, number>();
 
-  constructor(private run: () => Run | null, private hooks: RigHooks) {}
-
-  get railWidth(): number {
-    const run = this.run();
-    const slots = run ? Math.max(run.artifactSlots, run.state.artifacts.length) : 0;
-    return slots * (CART_W + GAP) - GAP;
-  }
-
-  /** Light up a cartridge as it pays out. */
-  flash(id: string): void { this.pulse.set(id, 1); }
-
-  private cartRect(i: number): Rect {
-    return { x: this.rail.x + i * (CART_W + GAP), y: this.rail.y, w: CART_W, h: CART_H };
-  }
+  constructor(private run: () => Run | null, private hooks: RigHooks, private geo: RigGeometry) {}
 
   private chipRect(i: number): Rect {
     return { x: this.chips.x + i * (CHIP_W + GAP), y: this.chips.y, w: CHIP_W, h: CHIP_H };
   }
 
-  /** Screen centre of an artifact's cartridge (payout flights start here). */
-  cartridgeCenter(id: string): { x: number; y: number } | null {
-    const run = this.run();
-    const i = run?.state.artifacts.indexOf(id) ?? -1;
-    if (i < 0) return null;
-    const r = this.cartRect(i);
-    return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+  /** The drag in progress, for the world to preview: which artifact, where, and where it would land. */
+  get dragPreview(): { from: number; screenX: number; to: number } | null {
+    return this.drag?.moved ? { from: this.drag.from, screenX: this.drag.x, to: this.dropIndex() } : null;
   }
 
-  update(dt: number): void {
-    for (const [k, v] of this.pulse) {
-      if (v - dt * 3 <= 0) this.pulse.delete(k);
-      else this.pulse.set(k, v - dt * 3);
-    }
+  /** The artifact under the cursor (not while dragging). */
+  get hoveredArtifact(): string | null {
+    return this.hover?.kind === 'artifact' && !this.drag?.moved ? this.hover.id : null;
   }
+
+  update(_dt: number): void { /* the dock animates itself */ }
 
   draw(ctx: CanvasRenderingContext2D, time: number, opts: { abilities?: boolean } = {}): void {
     const run = this.run();
     if (!run) return;
     const s = run.state;
-    const slots = Math.max(run.artifactSlots, s.artifacts.length);
-    if (slots > 0 && this.showLabels) {
-      drawText(ctx, 'RIG', this.rail.x, this.rail.y - 9, { color: PAL.gun4, shadow: null });
-      drawText(ctx, '→ RESOLVES LEFT TO RIGHT', this.rail.x + this.railWidth, this.rail.y - 9, { color: PAL.gun4, align: 'right', shadow: null });
-    }
-    for (let i = 0; i < slots; i++) {
-      const r = this.cartRect(i);
-      ctx.fillStyle = 'rgba(11,10,18,0.7)';
-      ctx.fillRect(r.x, r.y, r.w, r.h);
-      ctx.fillStyle = PAL.gun2;
-      ctx.fillRect(r.x, r.y + r.h - 2, r.w, 2);
-      ctx.fillRect(r.x + 4, r.y + 3, r.w - 8, 1);
-    }
-    s.artifacts.forEach((id, i) => {
-      if (this.drag?.from === i && this.drag.moved) return;
-      this.drawCart(ctx, id, this.cartRect(i), time);
-    });
+    // Brackets on the artifact under the cursor: cyan to inspect, red to sell.
+    const h = this.hoveredArtifact ? this.geo.items().find(r => r.id === this.hoveredArtifact) : null;
+    if (h) brackets(ctx, h, this.sellMode ? PAL.red : PAL.cyan, 0.8 + 0.2 * Math.sin(time * 6));
     if (this.drag?.moved) {
-      const id = s.artifacts[this.drag.from];
-      const r = { ...this.cartRect(this.drag.from), x: Math.round(this.drag.x - CART_W / 2), y: this.rail.y - 4 };
+      const xs = this.geo.bays();
       const to = this.dropIndex();
-      const slot = this.cartRect(to);
-      ctx.fillStyle = PAL.lime;
-      ctx.fillRect(slot.x - 3, slot.y - 2, 1, slot.h + 4);
-      this.drawCart(ctx, id, r, time);
+      const items = this.geo.items();
+      const ref = items[0];
+      if (ref && xs[to] !== undefined) {
+        ctx.fillStyle = PAL.lime;
+        ctx.fillRect(Math.round(xs[to]) - 6, ref.y + ref.h + 2, 12, 2);
+      }
     }
 
     if (opts.abilities !== false && s.abilities.length) {
       s.abilities.forEach((id, i) => this.drawChip(ctx, id, this.chipRect(i), i, time));
-    }
-  }
-
-  private drawCart(ctx: CanvasRenderingContext2D, id: string, r: Rect, time: number): void {
-    const run = this.run()!;
-    const info = infoFor('artifact', id);
-    const p = this.pulse.get(id) ?? 0;
-    const hovered = this.hover?.kind === 'artifact' && this.hover.id === id;
-    const body = mix(PAL.gun3, info.color, 0.25 + p * 0.5);
-    const y = r.y - Math.round(p * 3);
-    // A cartridge: label window, grip ridges, contact pins along the bottom.
-    ctx.fillStyle = PAL.void;
-    ctx.fillRect(r.x, y + 1, r.w, r.h);
-    ctx.fillStyle = hovered ? mix(body, '#ffffff', 0.15) : body;
-    ctx.fillRect(r.x, y, r.w, r.h - 2);
-    ctx.fillStyle = mix(body, '#ffffff', 0.25);
-    ctx.fillRect(r.x + 1, y, r.w - 2, 1);
-    ctx.fillStyle = mix(PAL.void, info.color, 0.2);
-    ctx.fillRect(r.x + 3, y + 3, r.w - 6, 11);
-    drawText(ctx, info.label, r.x + r.w / 2, y + 5, { color: info.color, align: 'center', shadow: null });
-    ctx.fillStyle = PAL.amber;
-    for (let px = r.x + 4; px < r.x + r.w - 3; px += 3) ctx.fillRect(px, y + r.h - 4, 2, 2);
-    const ed = run.state.editions[id];
-    if (ed && EDITIONS[ed]) {
-      ctx.fillStyle = editionColor(ed);
-      ctx.fillRect(r.x, y, 3, r.h - 2);
-      if (ed === 'prismatic') {
-        ctx.fillStyle = ['#ff4fa3', '#ffb63d', '#a6ff4d', '#47e5ff'][Math.floor(time * 6) % 4];
-        ctx.fillRect(r.x, y + Math.floor(time * 20) % (r.h - 2), 3, 2);
-      }
-    }
-    if (this.sellMode && hovered) {
-      ctx.strokeStyle = PAL.red;
-      ctx.strokeRect(r.x - 1.5, y - 1.5, r.w + 3, r.h + 1);
     }
   }
 
@@ -182,12 +127,13 @@ export class RigView {
     }
   }
 
-  private dropIndex(): number {
-    const run = this.run();
-    if (!run || !this.drag) return 0;
-    const n = run.state.artifacts.length;
-    const i = Math.round((this.drag.x - this.rail.x - CART_W / 2) / (CART_W + GAP));
-    return Math.max(0, Math.min(n - 1, i));
+  /** The filled bay nearest screen x: where a dragged artifact would land. */
+  private dropIndex(px = this.drag?.x ?? 0): number {
+    const n = this.run()?.state.artifacts.length ?? 0;
+    const xs = this.geo.bays().slice(0, n);
+    let best = 0;
+    xs.forEach((x, i) => { if (Math.abs(x - px) < Math.abs(xs[best] - px)) best = i; });
+    return Math.max(0, Math.min(n - 1, best));
   }
 
   /** Update hover (and drag). */
@@ -197,13 +143,13 @@ export class RigView {
     if (!run) return;
     if (this.drag) {
       this.drag.x = x;
-      if (Math.abs(x - this.drag.startX) > 3) this.drag.moved = true;
+      if (Math.abs(x - this.drag.startX) > 3) {
+        if (!this.drag.locked) this.drag.moved = true;
+        else if (!this.drag.denied) { this.drag.denied = true; this.hooks.onLocked?.(); }
+      }
       return;
     }
-    run.state.artifacts.forEach((id, i) => {
-      const r = this.cartRect(i);
-      if (inRect(r, x, y)) this.hover = { kind: 'artifact', id, rect: r };
-    });
+    for (const r of this.geo.items()) if (inRect(r, x, y)) this.hover = { kind: 'artifact', id: r.id, rect: r };
     run.state.abilities.forEach((id, i) => {
       const r = this.chipRect(i);
       if (inRect(r, x, y)) this.hover = { kind: 'ability', id, rect: r };
@@ -214,9 +160,10 @@ export class RigView {
   pointerDown(x: number, y: number): boolean {
     const run = this.run();
     if (!run || this.locked) return false;
-    const i = run.state.artifacts.findIndex((_, k) => inRect(this.cartRect(k), x, y));
+    const hit = this.geo.items().find(r => inRect(r, x, y));
+    const i = hit ? run.state.artifacts.indexOf(hit.id) : -1;
     if (i >= 0) {
-      this.drag = { from: i, startX: x, x, moved: false };
+      this.drag = { from: i, startX: x, x, moved: false, locked: !this.sellMode && !run.canReorder, denied: false };
       return true;
     }
     const a = run.state.abilities.findIndex((_, k) => inRect(this.chipRect(k), x, y));
@@ -238,7 +185,7 @@ export class RigView {
       if (this.sellMode) this.hooks.onSell?.('artifact', run.state.artifacts[d.from]);
       return true;
     }
-    const to = this.dropIndex();
+    const to = this.dropIndex(d.x);
     if (to !== d.from && run.moveArtifact(d.from, to)) this.hooks.onReorder();
     return true;
   }
@@ -260,10 +207,29 @@ export class RigView {
     if (!this.hover || !run || this.drag?.moved) return null;
     const info = infoFor(this.hover.kind, this.hover.id);
     const lines = [{ text: info.desc, color: PAL.bone }, ...detailLines(this.hover.kind, this.hover.id, run.state)];
-    if (this.hover.kind === 'artifact' && !this.sellMode) lines.push({ text: 'DRAG TO REORDER', color: PAL.gun4 });
+    if (this.hover.kind === 'artifact' && !this.sellMode) {
+      const i = run.state.artifacts.indexOf(this.hover.id);
+      lines.push(run.canReorder
+        ? { text: `BAY ${i + 1} · DRAG TO REORDER`, color: PAL.gun4 }
+        : { text: `BAY ${i + 1} · LOCKED TILL NEXT NODE`, color: PAL.amber });
+    }
     if (this.hover.kind === 'ability' && !this.sellMode) lines.push({ text: `CLICK OR ${ABILITY_KEYS[run.state.abilities.indexOf(this.hover.id)]} TO USE`, color: PAL.gun4 });
     return { title: info.name, color: info.color, lines };
   }
+}
+
+/** Corner brackets around a rect, like the dice's hover marker. */
+export function brackets(ctx: CanvasRenderingContext2D, r: Rect, color: string, alpha = 1): void {
+  const L = Math.max(3, Math.min(7, Math.round(Math.min(r.w, r.h) / 4)));
+  const x0 = Math.round(r.x) - 2, y0 = Math.round(r.y) - 2, x1 = Math.round(r.x + r.w) + 1, y1 = Math.round(r.y + r.h) + 1;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.fillStyle = color;
+  for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+    ctx.fillRect(dx > 0 ? x : x - L + 1, y, L, 1);
+    ctx.fillRect(x, dy > 0 ? y : y - L + 1, 1, L);
+  }
+  ctx.restore();
 }
 
 /** A tooltip panel near a rect, kept on screen. Shared by rig and market. */
@@ -271,13 +237,16 @@ export function drawTooltip(
   ctx: CanvasRenderingContext2D, anchor: Rect, vw: number, vh: number,
   tip: { title: string; color: string; lines: { text: string; color: string }[] },
   wrapFn: (text: string, width: number) => string[],
+  /** Open downward (for things near the top of the play area, like the rig dock). */
+  below = false,
 ): void {
   const w = 170;
   const body = tip.lines.flatMap(l => wrapFn(l.text, w - 10).map(t => ({ text: t, color: l.color })));
   const h = 16 + body.length * 9 + 4;
   let x = Math.round(anchor.x + anchor.w / 2 - w / 2);
-  let y = anchor.y - h - 6;
-  if (y < 4) y = anchor.y + anchor.h + 6;
+  let y = below ? anchor.y + anchor.h + 12 : anchor.y - h - 6;
+  if (!below && y < 4) y = anchor.y + anchor.h + 6;
+  if (below && y + h > vh - 4) y = anchor.y - h - 6;
   x = Math.max(4, Math.min(vw - w - 4, x));
   y = Math.max(4, Math.min(vh - h - 4, y));
   panel(ctx, { x, y, w, h }, { fill: PAL.void, edge: tip.color });

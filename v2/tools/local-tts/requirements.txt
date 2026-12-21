@@ -1,0 +1,18 @@
+# Installed by setup.ps1 AFTER the GPU build of torch/torchaudio, so nothing
+# here may pull in a different torch. chatterbox-tts itself is installed with
+# --no-deps because it pins torch==2.6.0 (a CUDA build).
+numpy>=1.26,<2.0
+librosa==0.11.0
+soundfile
+pyloudnorm
+omegaconf
+einops
+tqdm
+onnx
+safetensors>=0.5.3
+huggingface_hub
+transformers==5.2.0
+diffusers==0.29.0
+conformer==0.3.2
+resemble-perth>=1.0.0
+s3tokenizer==0.3.0

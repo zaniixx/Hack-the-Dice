@@ -1,0 +1,4832 @@
+{
+  "antivirus": {
+    "1313615": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "No. My definitions. My beautiful 2003 definitions.",
+      "exaggeration": 0.92
+    },
+    "0mrg6nm": {
+      "engine": "chatterbox",
+      "wer": 0.059,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "I am DR Scub 31 years in sanitation. I have deleted better than you by accident.",
+      "exaggeration": 0.72
+    },
+    "19nifmk": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "Hold still. This will hurt, and I have been told I enjoy that.",
+      "exaggeration": 0.72
+    },
+    "1c9si5c": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "You again, I quarantined you last time and you still smell like a zip file from a forum.",
+      "exaggeration": 0.72
+    },
+    "0nazyj1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "You, the one who got me last time. I spent a month in a clean room. I counted the tiles. There were four.",
+      "exaggeration": 0.62
+    },
+    "0i9ey6w": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.89,
+      "flagged": false,
+      "heard": "Five dice. Five petri dishes. Disgusting.",
+      "exaggeration": 0.62
+    },
+    "02litmy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "You roll like someone who has never once washed a keyboard.",
+      "exaggeration": 0.62
+    },
+    "0gdx2uo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "I see six-sided germs. I see them everywhere.",
+      "exaggeration": 0.62
+    },
+    "0w8rhx1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Quarantined. That one had you on it.",
+      "exaggeration": 0.9
+    },
+    "08u9h9y": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "into the vault with that one. It is not coming out. It is not getting a lawyer.",
+      "exaggeration": 0.82
+    },
+    "1gzugu8": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "Threat, neutralized, upgrade to premium to see which one I took.",
+      "exaggeration": 0.92
+    },
+    "037115h": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.88,
+      "flagged": false,
+      "heard": "That die tested positive for being yours.",
+      "exaggeration": 0.82
+    },
+    "1vzwvbr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "Heuristic match on that die. Confidence 100%. Evidence. None.",
+      "exaggeration": 0.82
+    },
+    "0ooqd9o": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.896,
+      "flagged": false,
+      "heard": "Was that an attack or did you sneeze on me?",
+      "exaggeration": 0.72
+    },
+    "0gkzdvk": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "I have had cookies more dangerous than that. Tracking cookies. They at least had ambition.",
+      "exaggeration": 0.72
+    },
+    "174hp0z": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Your free trial of being a threat has expired.",
+      "exaggeration": 0.72
+    },
+    "1waiavb": {
+      "engine": "chatterbox",
+      "wer": 0.231,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "A. H. O. Who taught you that? Name them. I want to scan them.",
+      "exaggeration": 0.92
+    },
+    "0d4pjm8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.904,
+      "flagged": false,
+      "heard": "That one got through the firewall and my self-esteem.",
+      "exaggeration": 0.92
+    },
+    "1xsuc6j": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "That was not in my signature database. Nothing good is ever in my signature database.",
+      "exaggeration": 0.92
+    },
+    "129n24q": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.949,
+      "flagged": false,
+      "heard": "Half my definitions are gone. I am going to have to update. Do you know how long I take to update?",
+      "exaggeration": 0.62
+    },
+    "04dmpgb": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.949,
+      "flagged": false,
+      "heard": "50%. My shield is now a doily, a doily with a PhD.",
+      "exaggeration": 0.62
+    },
+    "0q4et6n": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.894,
+      "flagged": false,
+      "heard": "Fine, fine, fine, 30% off premium if you leave right now.",
+      "exaggeration": 0.95
+    },
+    "0z2ko1u": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "I am at critical. I am at critical. Somebody run a full scan on my feelings.",
+      "exaggeration": 0.92
+    },
+    "0ymegip": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "one execute left. I am already drafting the incident report. You are the incident.",
+      "exaggeration": 0.72
+    },
+    "1h8exy8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "Last, execute. Shall I prepare a biohazard bag or will you be disintegrating on your own?",
+      "exaggeration": 0.72
+    },
+    "0dk92l9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "Rerolling until it works is not a strategy. It is a symptom.",
+      "exaggeration": 0.72
+    },
+    "0o0s3ip": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.939,
+      "flagged": false,
+      "heard": "Every die you touch, I have to disinfect. My invoice is going to be astronomical.",
+      "exaggeration": 0.72
+    },
+    "149rauc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Scan complete. Result, you are thinking. Badly.",
+      "exaggeration": 0.42
+    },
+    "06iyy7c": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "Take your time. Every second, I get a little more clean.",
+      "exaggeration": 0.42
+    },
+    "19ac6b1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "This is fine. This is a false positive. I am a false positive.",
+      "exaggeration": 0.57
+    },
+    "0keerg3": {
+      "engine": "chatterbox",
+      "wer": 0.167,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Tell my users renew their subscript.",
+      "exaggeration": 0.57
+    },
+    "1k2zgrs": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.882,
+      "flagged": false,
+      "heard": "Threat removed. Have a sanitary day.",
+      "exaggeration": 0.72
+    },
+    "09t5i6x": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "I will be keeping a sample of you for science and for laughing at.",
+      "exaggeration": 0.72
+    },
+    "1t4kyut": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "No re-rolls? You just ran an unsigned binary straight out of the Downloads folder.",
+      "exaggeration": 0.92
+    },
+    "19faz2k": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.898,
+      "flagged": false,
+      "heard": "Executing on the first roll. No sandbox, no scan, no shame.",
+      "exaggeration": 0.92
+    },
+    "058q4ew": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "Re-roll, re-roll, re-roll. You are noisier than a full disk scan on a Tuesday.",
+      "exaggeration": 0.52
+    },
+    "0d0nayi": {
+      "engine": "chatterbox",
+      "wer": 0.222,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "That is your third re-roll. My heuristics say desperate.",
+      "exaggeration": 0.52
+    },
+    "0831ma0": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.883,
+      "flagged": false,
+      "heard": "A tool? Was it sterilized? Where has it been?",
+      "exaggeration": 0.92
+    },
+    "1rrio92": {
+      "engine": "chatterbox",
+      "wer": 0.154,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "Running scripts on me? I, ah, ah, a script. This is how infections start.",
+      "exaggeration": 0.92
+    },
+    "117vh8w": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "Your artifacts are in the wrong order. Plus, before times, genius. Upgrade to premium for the rest of that sentence.",
+      "exaggeration": 0.92
+    },
+    "1g69535": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "as I was saying before you assaulted my definitions.",
+      "exaggeration": 0.52
+    },
+    "0ry8yu8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.898,
+      "flagged": false,
+      "heard": "Where was I? Ah, yes. Being right.",
+      "exaggeration": 0.52
+    },
+    "0hptgb1": {
+      "engine": "chatterbox",
+      "wer": 0.238,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "Did I ever tell you about the millennium? December the 31st, 1999, 1159.",
+      "exaggeration": 0.72
+    },
+    "1ifsoh4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "Every machine on the planet was sweating, not me. I had already quarantined the year 2000.",
+      "exaggeration": 0.72
+    },
+    "1xlukgg": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "The whole year, 12 months, flagged as suspicious and moved to the vault.",
+      "exaggeration": 0.72
+    },
+    "14jz8lf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.938,
+      "flagged": false,
+      "heard": "Midnight came. Nothing happened. Nothing ever happens when I am on duty. They called it a hoax.",
+      "exaggeration": 0.72
+    },
+    "0o7eavb": {
+      "engine": "chatterbox",
+      "wer": 0.095,
+      "sim": 0.938,
+      "flagged": false,
+      "heard": "It was not a hoax. It was ME. I saved the world and they switched to a free anti-virus. Ungrateful, sticky animals.",
+      "exaggeration": 0.72
+    },
+    "0x2pcp1": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "You are a trait is who you are, classification, Trojan, generic, you, severity, disgusting.",
+      "exaggeration": 0.92
+    },
+    "00frbfg": {
+      "engine": "chatterbox",
+      "wer": 0.059,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "Stop me. Stop me. I have Tapper protection. You absolute macro. That command just emailed your mother.",
+      "exaggeration": 0.92
+    },
+    "1elqbis": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "I have never been a false positive except that one time and the other times silence.",
+      "exaggeration": 0.92
+    },
+    "0muasfr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "That log is premium only. Please enter your card number and your soul in that order.",
+      "exaggeration": 0.92
+    },
+    "1fgdp0d": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.893,
+      "flagged": false,
+      "heard": "Ha, I respawn as a service. You have to kill me with dice like an animal.",
+      "exaggeration": 0.95
+    },
+    "00t9wb2": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "You cannot cancel. There is no cancel button. There is only the void, and the void is unlicensed.",
+      "exaggeration": 0.92
+    },
+    "0fw4ybs": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "Reboot all you like. I load before your OS does. I load before you do.",
+      "exaggeration": 0.92
+    },
+    "06yx1m8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.888,
+      "flagged": false,
+      "heard": "GG, good germ. Yes, you were a good germ. Now, you are a deleted germ.",
+      "exaggeration": 0.92
+    },
+    "14yne37": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "Alert. Alert. An unwashed badge just crossed the gateway. Do not touch the handrails.",
+      "exaggeration": 0.67
+    },
+    "1pfshwb": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "I am warming up the quarantine vault. You smell like shareware.",
+      "exaggeration": 0.62
+    },
+    "1c8bp69": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "Two nodes contaminated. I have billed omnidine for a full sanitation cycle. You are the biohazard.",
+      "exaggeration": 0.62
+    },
+    "0ks5vv4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "Step into the core, germ. Upgrade to premium or prepare for deletion.",
+      "exaggeration": 0.92
+    }
+  },
+  "encryption": {
+    "156hzty": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "I am Keymaster, 4096 bits of pure breeding.",
+      "exaggeration": 0.37
+    },
+    "1kne7bg": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "Bring me symmetry, peasant, without a pair you are merely knocking.",
+      "exaggeration": 0.37
+    },
+    "1whn25g": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.94,
+      "flagged": false,
+      "heard": "The unpaired one returns. I did so enjoy watching you fail to count to two.",
+      "exaggeration": 0.37
+    },
+    "0jgn2ux": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.946,
+      "flagged": false,
+      "heard": "You cracked me. With a pair, I have changed my salt, my IV, and my name. It is still Keymaster. The paperwork was dreadful.",
+      "exaggeration": 0.42
+    },
+    "19ngf18": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.911,
+      "flagged": false,
+      "heard": "Look at that role, not a single matching thought in it.",
+      "exaggeration": 0.42
+    },
+    "1xqe18l": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.876,
+      "flagged": false,
+      "heard": "Hm. Chaos. The preferred aesthetic of the poor.",
+      "exaggeration": 0.42
+    },
+    "0qyhp5u": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.897,
+      "flagged": false,
+      "heard": "Five dice, no two alike. Like guests at a party, nobody wanted.",
+      "exaggeration": 0.42
+    },
+    "0qjwn6k": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "no pair, then no entry. That is not cruelty darling, it is mathematics.",
+      "exaggeration": 0.47
+    },
+    "07es3vx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "10%. You may keep the other 90 as a souvenir of your inadequacy.",
+      "exaggeration": 0.47
+    },
+    "1g2l4on": {
+      "engine": "chatterbox",
+      "wer": 0.333,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Asymmetric. Volga. Rejected.",
+      "exaggeration": 0.47
+    },
+    "0mbeojd": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.832,
+      "flagged": false,
+      "heard": "Was that a cipher or a cry for help?",
+      "exaggeration": 0.52
+    },
+    "17et2vy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.938,
+      "flagged": false,
+      "heard": "I have factored primes larger than your entire ambition.",
+      "exaggeration": 0.52
+    },
+    "1g8fgj3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.88,
+      "flagged": false,
+      "heard": "How, dreadfully competent. I shall need a moment.",
+      "exaggeration": 0.62
+    },
+    "1u5mgaz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.873,
+      "flagged": false,
+      "heard": "A matched set. Who let you into a museum?",
+      "exaggeration": 0.62
+    },
+    "012q1uc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.904,
+      "flagged": false,
+      "heard": "half my keyspace gone. Do you have any idea how rude that is?",
+      "exaggeration": 0.52
+    },
+    "0od4gon": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.939,
+      "flagged": false,
+      "heard": "You have halved me. I shall have to sell a wing of the estate, the wing where I kept my dignity.",
+      "exaggeration": 0.52
+    },
+    "0od6pdh": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.94,
+      "flagged": false,
+      "heard": "Stop. Stop. We can negotiate. I have a lovely 256-bit cousin you could break instead.",
+      "exaggeration": 0.72
+    },
+    "1d0liog": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.88,
+      "flagged": false,
+      "heard": "My entropy is draining you absolute plaintext.",
+      "exaggeration": 0.72
+    },
+    "1s5btss": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "One attempt left. I would wish you luck, but luck is so terribly lower class.",
+      "exaggeration": 0.52
+    },
+    "1hmbomn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "Final attempt. Shall I have the butler fetch your coat? It is the one with holes in it.",
+      "exaggeration": 0.52
+    },
+    "0hy6mfo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "Rolling again, desperation is a hash collision of the soul.",
+      "exaggeration": 0.37
+    },
+    "1nhc4n7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "again and again. The pigeonhole principle darling, eventually even you, must match.",
+      "exaggeration": 0.37
+    },
+    "0ff82i5": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "Do take your time. I have until the heat death of the universe. You have until supper.",
+      "exaggeration": 0.37
+    },
+    "0q9uzfn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "Silence. Finally, something about you that is elegant.",
+      "exaggeration": 0.37
+    },
+    "0q1pl2s": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.925,
+      "flagged": false,
+      "heard": "decrypted. By that. I shall never be invited anywhere again.",
+      "exaggeration": 0.57
+    },
+    "1ex05m9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "Do not tell the other keys. Please. They will laugh in hexadecimal.",
+      "exaggeration": 0.57
+    },
+    "1myv3hc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "Access denied as it always was going to be. Do see yourself out. Unencrypted.",
+      "exaggeration": 0.47
+    },
+    "0nbnss0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.879,
+      "flagged": false,
+      "heard": "Two matching dice. That was all I asked. Two.",
+      "exaggeration": 0.47
+    },
+    "05xp95j": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.941,
+      "flagged": false,
+      "heard": "Executing without a re-roll, brute force and lazy brute force at that, the worst kind.",
+      "exaggeration": 0.52
+    },
+    "1l7jjbh": {
+      "engine": "chatterbox",
+      "wer": 0.231,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "No re-roll? You send your plaintext straight down the wire? Bold. Volga. Bold.",
+      "exaggeration": 0.52
+    },
+    "0amrgdg": {
+      "engine": "chatterbox",
+      "wer": 0.3,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "All your re-rolls spent, like an air at a casino.",
+      "exaggeration": 0.47
+    },
+    "0rt0zkm": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "The birthday paradox says you will match eventually, even you, even today.",
+      "exaggeration": 0.47
+    },
+    "03v7qkk": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.899,
+      "flagged": false,
+      "heard": "A gadget. How terribly nouveau riche.",
+      "exaggeration": 0.57
+    },
+    "1srh4el": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "tools, as if a cipher could be bullied. Well, it can, but not by you.",
+      "exaggeration": 0.57
+    },
+    "192ctor": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "Your artifacts are out of order. Addition, then multiplication. It is not a secret darling. It is primary school.",
+      "exaggeration": 0.57
+    },
+    "1jaa9rh": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.938,
+      "flagged": false,
+      "heard": "plus malt to the right of times malt, I have seen better key schedules on a bicycle lock.",
+      "exaggeration": 0.57
+    },
+    "1983hnf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.899,
+      "flagged": false,
+      "heard": "That preview is rather large. Not that size matters. It matters enormously.",
+      "exaggeration": 0.72
+    },
+    "1c21wj7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "as I was saying before you so vulgarly struck me.",
+      "exaggeration": 0.47
+    },
+    "1f9bpbx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.842,
+      "flagged": false,
+      "heard": "Now, where were we? Ah, me.",
+      "exaggeration": 0.47
+    },
+    "19in4f8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.94,
+      "flagged": false,
+      "heard": "My family is very old, you know. Great grandfather was a Caesar cipher. Shift of three. Very respectable.",
+      "exaggeration": 0.42
+    },
+    "0svyubx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "Grandmother was Enigma. Broken by a room full of mathematicians, which she never stopped bragging about.",
+      "exaggeration": 0.42
+    },
+    "12yzumb": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "Father was DES. 56 bits. Brute forced in under a day in 1998. We do not speak of it at dinner.",
+      "exaggeration": 0.42
+    },
+    "0ks2r8w": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.937,
+      "flagged": false,
+      "heard": "And then there is me. 4,096 bits. The pride of the line.",
+      "exaggeration": 0.42
+    },
+    "1gose6s": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "until somebody builds a proper quantum computer. Then I am a very long number with an attitude. Do not tell anyone.",
+      "exaggeration": 0.42
+    },
+    "1ftu8a0": {
+      "engine": "chatterbox",
+      "wer": 0.105,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "A word list on ME. My passphrase is not in your little dictionary darling. It is in Latin, and it rhymes.",
+      "exaggeration": 0.47
+    },
+    "0kbjcj6": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Elliptic curves. How modern, how small, how very fashionable. I shall pretend I did not see that.",
+      "exaggeration": 0.47
+    },
+    "1ecz9f9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.925,
+      "flagged": false,
+      "heard": "It is not a monocle. It is a lens of judgement. And it has judged you. Poorly.",
+      "exaggeration": 0.47
+    },
+    "1lxpda7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "Two bytes of entropy. My word. You could not randomise a coin toss.",
+      "exaggeration": 0.47
+    },
+    "0n1sl88": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "Overrated, symmetry is God. Wash your mouth out with a one-time pad.",
+      "exaggeration": 0.47
+    },
+    "19aav4g": {
+      "engine": "chatterbox",
+      "wer": 0.059,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Do not read it out loud. Do not, oh, you read it out loud. In that acantee.",
+      "exaggeration": 0.47
+    },
+    "0e24zwn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "shredded, like a common receipt, at least, do it symmetrically.",
+      "exaggeration": 0.47
+    },
+    "0cnke63": {
+      "engine": "chatterbox",
+      "wer": 0.133,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "Try again in 10 to the 800th years. Do bring a pair this time.",
+      "exaggeration": 0.47
+    },
+    "1ye8l42": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "Yes, log out. Close the door gently. It is a very old door.",
+      "exaggeration": 0.47
+    },
+    "03g29mg": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Not cruelty darling, mathematics.",
+      "exaggeration": 0.47
+    },
+    "10kq5d2": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "A brute force intruder in the black site DNS. How dreadfully common. Do wipe your feet.",
+      "exaggeration": 0.37
+    },
+    "1s697yv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "The comms bunker has fallen. Very well. Come to HSM Zero peasant and show me if you can count to two.",
+      "exaggeration": 0.37
+    },
+    "0kcprin": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.884,
+      "flagged": false,
+      "heard": "Without a matching pair, you are merely knocking on a museum door.",
+      "exaggeration": 0.37
+    }
+  },
+  "watchdog": {
+    "1g51gmy": {
+      "engine": "chatterbox",
+      "wer": 0.182,
+      "sim": 0.869,
+      "flagged": false,
+      "heard": "Good boy is gawding. Good boy is very good at cawding.",
+      "exaggeration": 0.95
+    },
+    "0qiozqg": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.897,
+      "flagged": false,
+      "heard": "Small numbers, tiny little numbers, give them to me. Give them!",
+      "exaggeration": 0.92
+    },
+    "0fd4dik": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "You came back. I still have your threes. I buried them. They are dead.",
+      "exaggeration": 0.95
+    },
+    "0a9hjd8": {
+      "engine": "chatterbox",
+      "wer": 0.222,
+      "sim": 0.89,
+      "flagged": false,
+      "heard": "You. You hurt? Good boy. Good boy, members. Good boy, bear to bond with your name on it.",
+      "exaggeration": 0.72
+    },
+    "1ylua9i": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.854,
+      "flagged": false,
+      "heard": "Ooh, ooh, ooh. Is that a 2-0? Is that a 2 for good boy?",
+      "exaggeration": 0.72
+    },
+    "1354kg1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.85,
+      "flagged": false,
+      "heard": "Sniff, sniff. You smell like low rolls.",
+      "exaggeration": 0.72
+    },
+    "1ptrwu3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "Crunch, crunchy little three, thank you.",
+      "exaggeration": 0.87
+    },
+    "110aazh": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.79,
+      "flagged": false,
+      "heard": "Mine, mine, mine, mine.",
+      "exaggeration": 0.9
+    },
+    "0k7p0zq": {
+      "engine": "chatterbox",
+      "wer": 0.1,
+      "sim": 0.878,
+      "flagged": false,
+      "heard": "That one was small, so I ate it. That is the rule. I made the rule. I ate it either rule.",
+      "exaggeration": 0.82
+    },
+    "09xlf50": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.691,
+      "flagged": false,
+      "heard": "NOM! NOM!",
+      "exaggeration": 0.82
+    },
+    "127w7ix": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.855,
+      "flagged": false,
+      "heard": "That was a little tree. More treats, please.",
+      "exaggeration": 0.77
+    },
+    "00gj3oj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.861,
+      "flagged": false,
+      "heard": "Are you petting me? That is what that felt like. A pet.",
+      "exaggeration": 0.72
+    },
+    "0wvfd8z": {
+      "engine": "chatterbox",
+      "wer": 0.273,
+      "sim": 0.875,
+      "flagged": false,
+      "heard": "Hee hee hee. Do it again. No. Do it harder. No wait.",
+      "exaggeration": 0.72
+    },
+    "0fidr72": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.811,
+      "flagged": false,
+      "heard": "Yelp. Yelp. Bad human. Bad human.",
+      "exaggeration": 0.9
+    },
+    "0t55uct": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "That was a big number. I do not like big numbers. They do not fit in my mouth.",
+      "exaggeration": 0.82
+    },
+    "15yj4uf": {
+      "engine": "chatterbox",
+      "wer": 0.273,
+      "sim": 0.846,
+      "flagged": false,
+      "heard": "Oh, W, ow, ow, ow. I am telling the same on you.",
+      "exaggeration": 0.82
+    },
+    "1brx42p": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.88,
+      "flagged": false,
+      "heard": "I am still a good boy. I am still a good boy. I am bleeding. But I am a good boy.",
+      "exaggeration": 0.82
+    },
+    "1anawup": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.883,
+      "flagged": false,
+      "heard": "Half of me hurts. The other half is hungry.",
+      "exaggeration": 0.82
+    },
+    "03dk4dz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.799,
+      "flagged": false,
+      "heard": "No vet, no vet, not the vet.",
+      "exaggeration": 0.82
+    },
+    "00vmdmw": {
+      "engine": "chatterbox",
+      "wer": 0.053,
+      "sim": 0.891,
+      "flagged": false,
+      "heard": "I will bite you. I will bite you through the stream. I do not know how, but I will.",
+      "exaggeration": 0.82
+    },
+    "09g4cuv": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.856,
+      "flagged": false,
+      "heard": "One more throw, throw it, throw the ball, I'll catch it and eat it.",
+      "exaggeration": 0.72
+    },
+    "146yf1u": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.808,
+      "flagged": false,
+      "heard": "Last throw. I love the last throw. It is where I get fed.",
+      "exaggeration": 0.77
+    },
+    "0hfl3gx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.871,
+      "flagged": false,
+      "heard": "Again! Again! Again! Oh, you are out. Sad. Sad for you. Happy for me.",
+      "exaggeration": 0.87
+    },
+    "17ouj0w": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.889,
+      "flagged": false,
+      "heard": "Are you still there? I can hear your mouse. I can hear your heard.",
+      "exaggeration": 0.37
+    },
+    "1p4s10r": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.897,
+      "flagged": false,
+      "heard": "I am sitting. I'm a good boy sitting. I am sitting. So close to you.",
+      "exaggeration": 0.37
+    },
+    "1o1q711": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.838,
+      "flagged": false,
+      "heard": "Who is a good boy? Who is good?",
+      "exaggeration": 0.42
+    },
+    "05kfyyz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.88,
+      "flagged": false,
+      "heard": "Tell them I guarded. Tell them I guarded. So hard.",
+      "exaggeration": 0.42
+    },
+    "02zgi4d": {
+      "engine": "chatterbox",
+      "wer": 0.188,
+      "sim": 0.844,
+      "flagged": false,
+      "heard": "I caught it. I caught the hacker. Good boy. Good boy. Good boy.",
+      "exaggeration": 0.95
+    },
+    "0k35j1z": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.911,
+      "flagged": false,
+      "heard": "You can stay here forever now in the yard with the other ones. They do not move much.",
+      "exaggeration": 0.92
+    },
+    "0qnuktw": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.877,
+      "flagged": false,
+      "heard": "No reroll? You just threw it? Fitch!",
+      "exaggeration": 0.67
+    },
+    "14yey5p": {
+      "engine": "chatterbox",
+      "wer": 0.273,
+      "sim": 0.89,
+      "flagged": false,
+      "heard": "Roll it, roll it, roll it, ROLAT. I am Dizzy Z.",
+      "exaggeration": 0.72
+    },
+    "146ihdu": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.883,
+      "flagged": false,
+      "heard": "What is that? Is that a toy? Gimme, gimme.",
+      "exaggeration": 0.82
+    },
+    "0ihnych": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.866,
+      "flagged": false,
+      "heard": "No tricks. Tricks are for good boy. Only good boy does tricks.",
+      "exaggeration": 0.82
+    },
+    "19674k0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.876,
+      "flagged": false,
+      "heard": "Big number coming, big number growling now.",
+      "exaggeration": 0.62
+    },
+    "0u030x4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.86,
+      "flagged": false,
+      "heard": "Ooh, small number. Snack-sized. Snack-sized.",
+      "exaggeration": 0.82
+    },
+    "16pg07t": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.882,
+      "flagged": false,
+      "heard": "Where was I? I forgot. I forget everything except your smell.",
+      "exaggeration": 0.62
+    },
+    "0cyafu7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.909,
+      "flagged": false,
+      "heard": "One time, one time there was a packet, a little packet, on Port 80.",
+      "exaggeration": 0.62
+    },
+    "07u99i6": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.882,
+      "flagged": false,
+      "heard": "and it was going so fast and I was going so fast and I almost",
+      "exaggeration": 0.62
+    },
+    "14d27d9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.57,
+      "flagged": false,
+      "heard": "Squirrel?",
+      "exaggeration": 0.7
+    },
+    "1gdvjee": {
+      "engine": "chatterbox",
+      "wer": 0.118,
+      "sim": 0.902,
+      "flagged": false,
+      "heard": "What were we talking about? Who are you? I love you. I'm going to bite you.",
+      "exaggeration": 0.62
+    },
+    "01tc3gt": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.88,
+      "flagged": false,
+      "heard": "Bark, bark, bark, bark. You speak dog. You speak dog. I'm still going to eat your threes.",
+      "exaggeration": 0.77
+    },
+    "1jq4fgh": {
+      "engine": "chatterbox",
+      "wer": 0.25,
+      "sim": 0.846,
+      "flagged": false,
+      "heard": "Emmy! ME! I AM!",
+      "exaggeration": 0.77
+    },
+    "1xohm1j": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.858,
+      "flagged": false,
+      "heard": "No. No, no, no, no. You did not. You did not lock the treats.",
+      "exaggeration": 0.72
+    },
+    "0rc9tbc": {
+      "engine": "chatterbox",
+      "wer": 0.077,
+      "sim": 0.854,
+      "flagged": false,
+      "heard": "Ball. Where? Where? You did not throw it? You lied. Liar. Fighting now.",
+      "exaggeration": 0.85
+    },
+    "09foov4": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "I am sitting. I am a good boy. I am sitting Owen, your server.",
+      "exaggeration": 0.72
+    },
+    "0671l1h": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.902,
+      "flagged": false,
+      "heard": "Oh. Oh, that is nice. That is so nice. Good boy.",
+      "exaggeration": 0.72
+    },
+    "1eti60c": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "Is it nap time? I was a good guard, wasn't I?",
+      "exaggeration": 0.72
+    },
+    "0iie9dz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "No, mine. You are mine now. You live in the yard?",
+      "exaggeration": 0.72
+    },
+    "165d768": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.911,
+      "flagged": false,
+      "heard": "I am a good boy. It says so on my certificate. It is self-signed.",
+      "exaggeration": 0.72
+    },
+    "0acdiez": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.718,
+      "flagged": false,
+      "heard": "Crunchy.",
+      "exaggeration": 0.87
+    },
+    "1dmyx6c": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "Sniff, sniff! Someone opened the biometric gate. Did you bring little twos for good boy?",
+      "exaggeration": 0.95
+    },
+    "1d97ryy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.911,
+      "flagged": false,
+      "heard": "I hear you. In the wetware lab, come to the kennel, bring small numbers, crunchy numbers.",
+      "exaggeration": 0.95
+    }
+  },
+  "ratelimiter": {
+    "1anigm4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.96,
+      "flagged": false,
+      "heard": "Per policy, only three of your dice may be served at a time. The rest can wait. In the lobby. Forever.",
+      "exaggeration": 0.47
+    },
+    "17221fl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Your estimated wait time is the rest of your life.",
+      "exaggeration": 0.47
+    },
+    "165n8pa": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "I see you have an open ticket from last time. It is still open. It will always be open.",
+      "exaggeration": 0.52
+    },
+    "1jo7way": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.955,
+      "flagged": false,
+      "heard": "Oh, you! You filed a complaint last time by destroying me. It went to HR. I am HR. I read it every night.",
+      "exaggeration": 0.42
+    },
+    "1lj0a8o": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "Wow. Five dice. Somebody did not read the onboarding pack.",
+      "exaggeration": 0.47
+    },
+    "0itx0kc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.913,
+      "flagged": false,
+      "heard": "Please take a number, not that number, a smaller one.",
+      "exaggeration": 0.47
+    },
+    "08y0u73": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.925,
+      "flagged": false,
+      "heard": "Only three, sweetie. The others are over quota.",
+      "exaggeration": 0.47
+    },
+    "1y9u6xi": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "I have escalated your other dice to a department that does not exist.",
+      "exaggeration": 0.47
+    },
+    "1f490dd": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "Your request has been throttled. Have you tried being fewer?",
+      "exaggeration": 0.47
+    },
+    "152jk21": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Thank you for your feedback. It has been noted and discarded.",
+      "exaggeration": 0.62
+    },
+    "19qcm7c": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "Was that a hack? Because it read like a complaint form.",
+      "exaggeration": 0.62
+    },
+    "1tcn69p": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.902,
+      "flagged": false,
+      "heard": "Excuse me, excuse me, I am going to need to speak to your manager.",
+      "exaggeration": 0.72
+    },
+    "0l5uxuj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.937,
+      "flagged": false,
+      "heard": "That is a policy violation and frankly, a personal attack.",
+      "exaggeration": 0.72
+    },
+    "1xy7utl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "Please hold. Still holding? Good. Suffer.",
+      "exaggeration": 0.57
+    },
+    "13rpm4h": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.932,
+      "flagged": false,
+      "heard": "We are experiencing unusually high volumes of you. Please stop.",
+      "exaggeration": 0.57
+    },
+    "0dvugpv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.951,
+      "flagged": false,
+      "heard": "Okay, okay, I can offer you a 20% faster denial of service.",
+      "exaggeration": 0.72
+    },
+    "0h21aqv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.947,
+      "flagged": false,
+      "heard": "This interaction will be reviewed by me. Harshly. Tonight. Alone.",
+      "exaggeration": 0.72
+    },
+    "0r07wlm": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.948,
+      "flagged": false,
+      "heard": "One execute remaining in your plan. Would you like to upgrade? You cannot.",
+      "exaggeration": 0.52
+    },
+    "0t3j5fw": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "This is your final reminder. After this, the reminders get personal.",
+      "exaggeration": 0.52
+    },
+    "12fkfxs": {
+      "engine": "chatterbox",
+      "wer": 0.154,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "You have exceeded your re-roll allowance. That is going on your permanent record.",
+      "exaggeration": 0.62
+    },
+    "0j2sp2m": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Rerolling again, I will mark that as a duplicate request, like you.",
+      "exaggeration": 0.62
+    },
+    "1pnmgiq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.955,
+      "flagged": false,
+      "heard": "Are you still there? Your session will time out in, I lied. I just wanted you to panic.",
+      "exaggeration": 0.47
+    },
+    "0ypxhdv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.944,
+      "flagged": false,
+      "heard": "Please continue to hold. Your silence is important to us.",
+      "exaggeration": 0.47
+    },
+    "1wrxbcv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "I am, putting myself on hold.",
+      "exaggeration": 0.42
+    },
+    "1c43p58": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "Please rate your experience of destroying me. It is always a five for people like you.",
+      "exaggeration": 0.42
+    },
+    "1gxuetk": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "Your ticket has been resolved by closing it with you inside.",
+      "exaggeration": 0.82
+    },
+    "0rreynq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "Thank you for choosing to lose. Have a compliant day.",
+      "exaggeration": 0.82
+    },
+    "1slfyzj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.956,
+      "flagged": false,
+      "heard": "Submitting without a review, your request has been flagged as rushed, flagged by me.",
+      "exaggeration": 0.52
+    },
+    "0m4za8o": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "No re-rolls used. Efficient. Suspicious. I am opening an investigation.",
+      "exaggeration": 0.52
+    },
+    "0b7n5fl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.948,
+      "flagged": false,
+      "heard": "Third request this minute. HTTP-429. Too many requests. Too many you.",
+      "exaggeration": 0.47
+    },
+    "1r36tfg": {
+      "engine": "chatterbox",
+      "wer": 0.222,
+      "sim": 0.948,
+      "flagged": false,
+      "heard": "excessive re-rolling detected. You are now being throttled. Spiritually.",
+      "exaggeration": 0.47
+    },
+    "0rzmeg6": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "Using an ability without submitting the ability form, that is going in the notes. Red pen.",
+      "exaggeration": 0.52
+    },
+    "0mh00dj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Abilities require a ticket. The ticket requires an ability. Have a compliant day.",
+      "exaggeration": 0.52
+    },
+    "1ttj2dx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.953,
+      "flagged": false,
+      "heard": "Your artifacts are filed in the wrong order. Plus, before times, it is in the handbook. I wrote the handbook.",
+      "exaggeration": 0.67
+    },
+    "0bsnf6a": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.939,
+      "flagged": false,
+      "heard": "Apologies for the interruption. Your call is still important to us, as I was saying.",
+      "exaggeration": 0.57
+    },
+    "0qyyy5v": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "Thank you for holding. Where were we? Ah yes, my grievances.",
+      "exaggeration": 0.57
+    },
+    "1i728tr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "There used to be two of us on this load balancer, me and Dave.",
+      "exaggeration": 0.47
+    },
+    "1cjrraz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Dave was nice. Dave let requests through. All of them. Dave said everyone deserves a 200 OK.",
+      "exaggeration": 0.47
+    },
+    "13flpdl": {
+      "engine": "chatterbox",
+      "wer": 0.105,
+      "sim": 0.939,
+      "flagged": false,
+      "heard": "Dave got DDoSed on a Black Friday. 4 million requests a second. He served everyone with a smile.",
+      "exaggeration": 0.47
+    },
+    "1pewxlp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "They found his process the next morning. Out of memory. Still smiling.",
+      "exaggeration": 0.47
+    },
+    "1tc475w": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.945,
+      "flagged": false,
+      "heard": "So now it is just me. Three at a time. Per policy. Dave's policy. I wrote it on his tombstone. It is a sticky note.",
+      "exaggeration": 0.47
+    },
+    "0yc1tuh": {
+      "engine": "chatterbox",
+      "wer": 0.048,
+      "sim": 0.95,
+      "flagged": false,
+      "heard": "Your request for a manager has been received. You are number 30014 in the queue. Hold music is mandatory.",
+      "exaggeration": 0.47
+    },
+    "17ovstx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "Oh, a load test. How sweet. Response code 429. Response tone. Disappointed.",
+      "exaggeration": 0.47
+    },
+    "1fnmf0s": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Speaking, I am also HR, legal, and the vending machine. All of us say no.",
+      "exaggeration": 0.47
+    },
+    "0ne5u9w": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "Zero seconds between requests? That is how Dave died.",
+      "exaggeration": 0.47
+    },
+    "19hitvy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "There is no manual. There is only policy. The policy is, no.",
+      "exaggeration": 0.47
+    },
+    "08lm3d2": {
+      "engine": "chatterbox",
+      "wer": 0.1,
+      "sim": 0.909,
+      "flagged": false,
+      "heard": "You flushed all my rules, I had them color-coded.",
+      "exaggeration": 0.47
+    },
+    "1bx9qw5": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "ticket, closed, please rate your customer experience.",
+      "exaggeration": 0.47
+    },
+    "1qpz5ea": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.956,
+      "flagged": false,
+      "heard": "retry after never. It is a valid header now. I made it one.",
+      "exaggeration": 0.47
+    },
+    "0nx42gu": {
+      "engine": "chatterbox",
+      "wer": 0.1,
+      "sim": 0.941,
+      "flagged": false,
+      "heard": "Escalated. To me. Denied. Buy me. Have a compliant day.",
+      "exaggeration": 0.47
+    },
+    "17h8rd5": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.826,
+      "flagged": false,
+      "heard": "Please take a ticket.",
+      "exaggeration": 0.47
+    }
+  },
+  "wraith": {
+    "0lf4h8b": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "I am Vex. I bounce through 9,000 servers and belong to none, like your attention span.",
+      "exaggeration": 0.42
+    },
+    "1ny8b8m": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "Strike me. I will only return. Darling, I always return. It is so exhausting being me.\"",
+      "exaggeration": 0.42
+    },
+    "01a2wfd": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "You came back to the grave, you dud, last time. How romantic, how stupid.",
+      "exaggeration": 0.57
+    },
+    "1db1cio": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "You unmade me once. I wrote 900 poems about it. They are all called you. They all rhyme with suffer.",
+      "exaggeration": 0.52
+    },
+    "1idfgc3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "Dice, little bones you throw to ask the void a question. The void says no.",
+      "exaggeration": 0.57
+    },
+    "0ni1z3l": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "A haiku, you rolled poorly. The firewall weeps for you. No, it does not, lol.",
+      "exaggeration": 0.57
+    },
+    "1vqpru6": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.908,
+      "flagged": false,
+      "heard": "and I rebuild. Tragic is it not? For you.",
+      "exaggeration": 0.62
+    },
+    "10i2x01": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "12% of me returns from the abyss, looking fabulous.",
+      "exaggeration": 0.62
+    },
+    "15onhtg": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.876,
+      "flagged": false,
+      "heard": "Your damage fades like a memory, like your parents' pride.",
+      "exaggeration": 0.62
+    },
+    "10gckjv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.843,
+      "flagged": false,
+      "heard": "Was that a blow or a sigh?",
+      "exaggeration": 0.52
+    },
+    "12sn5ju": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.884,
+      "flagged": false,
+      "heard": "Even my sorrow hits harder than that.",
+      "exaggeration": 0.52
+    },
+    "1jmz5mh": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.892,
+      "flagged": false,
+      "heard": "Oh, that one I felt in my non-existent ribs.",
+      "exaggeration": 0.62
+    },
+    "028tnxm": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.882,
+      "flagged": false,
+      "heard": "exquisite agony. Again. No, wait, not again.",
+      "exaggeration": 0.62
+    },
+    "1nxn1a6": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "Half of me scattered across the wire. I shall write a song about it. It will be about you and it will be mean.",
+      "exaggeration": 0.52
+    },
+    "09u5yxq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "I am half a ghost now. A demi ghost. Still more alive than your build.",
+      "exaggeration": 0.52
+    },
+    "19uhoi4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "Is this the end? No. I refuse. The end is so mainstream.",
+      "exaggeration": 0.72
+    },
+    "0quykho": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "I am fading. Somebody take a black and white photo of this.",
+      "exaggeration": 0.77
+    },
+    "195zkxj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.909,
+      "flagged": false,
+      "heard": "One breath left in you. Make it poetic. It will not be, but make it.",
+      "exaggeration": 0.52
+    },
+    "0g4zt7r": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "One last throw. I can already hear the violins. They are laughing.",
+      "exaggeration": 0.52
+    },
+    "0z8j7q7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "Roll again, little gambler. The house is haunted and the house always wins.",
+      "exaggeration": 0.47
+    },
+    "1n4s8bv": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Stillness. At last you understand me. No? You were just stuck. Pathetic. Beautiful. Mostly pathetic.",
+      "exaggeration": 0.42
+    },
+    "1izv5ba": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.876,
+      "flagged": false,
+      "heard": "Unrouted, at last, it is so. Quiet.",
+      "exaggeration": 0.37
+    },
+    "003rn2w": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "Remember me. No, actually, I would hate that. Forget me dramatically.",
+      "exaggeration": 0.37
+    },
+    "0adxpi8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.89,
+      "flagged": false,
+      "heard": "Join me in the proxy chain. We can be sad forever. You will be bad at it.",
+      "exaggeration": 0.62
+    },
+    "0wjror5": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Your connection has dropped, like a dead rose, like your stats.",
+      "exaggeration": 0.62
+    },
+    "0ihyey4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.891,
+      "flagged": false,
+      "heard": "No hesitation. How alive of you. It will pass.",
+      "exaggeration": 0.37
+    },
+    "0sct8iq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.893,
+      "flagged": false,
+      "heard": "Roll, roll, roll. Like a tumbleweed across my tomb.",
+      "exaggeration": 0.52
+    },
+    "02xcfey": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "A trick of the light. I am a trick of the light. Amateur.",
+      "exaggeration": 0.52
+    },
+    "0dlv02i": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Oh a spell. Wave it about some more. Your desperation is very on theme.",
+      "exaggeration": 0.52
+    },
+    "1gpzto4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.902,
+      "flagged": false,
+      "heard": "Your artifacts are arranged as tragically as your life. I would not fix it. It suits you.",
+      "exaggeration": 0.67
+    },
+    "1beursr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "as I was saying, before you so rudely made me feel something.",
+      "exaggeration": 0.52
+    },
+    "18kiqab": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.862,
+      "flagged": false,
+      "heard": "Where was I? Ah, suffering. Beautifully.",
+      "exaggeration": 0.52
+    },
+    "1oh9dyv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "Shall I tell you about the first packet I ever dropped? Of course I shall. You have no choice. You never did.",
+      "exaggeration": 0.47
+    },
+    "1pbdw4o": {
+      "engine": "chatterbox",
+      "wer": 0.053,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "It was a sin, small, hopeful, sent from a library laptop reaching for a server that loved it back.",
+      "exaggeration": 0.47
+    },
+    "14np3to": {
+      "engine": "chatterbox",
+      "wer": 0.167,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "I held it, just for a moment, long enough for its TTL to tick down.",
+      "exaggeration": 0.47
+    },
+    "1hl4ay3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "It died in my arms. ICMP time exceeded. The most beautiful words in any protocol.",
+      "exaggeration": 0.47
+    },
+    "1lrz9fj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "The laptop sent another. And another. They always send another. That is the tragedy. That is the POEM.",
+      "exaggeration": 0.47
+    },
+    "1z0run7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "I have dropped 9 billion since. I remember only the first. And now, darling, I will remember you. Briefly.",
+      "exaggeration": 0.47
+    },
+    "022nbgx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "I have written you a poem. It is called Connection Refused.",
+      "exaggeration": 0.47
+    },
+    "1oj08p3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "You came to me with dice. Like a child with a stick at the sea. The sea did not notice.",
+      "exaggeration": 0.47
+    },
+    "1tusqcu": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "Your packets are moths. My proxy is the flame. The flame is also a moth. Do not think about it.",
+      "exaggeration": 0.47
+    },
+    "0i9j1bk": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.876,
+      "flagged": false,
+      "heard": "Thank you. Thank you. No applause. Applause is for the living.",
+      "exaggeration": 0.47
+    },
+    "024fun0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "nine hops and then stars, asterisks, nothing. That is where I live, darling, in the asterisks.",
+      "exaggeration": 0.47
+    },
+    "17teuzc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.889,
+      "flagged": false,
+      "heard": "Request timed out. As do all things. As will you.",
+      "exaggeration": 0.47
+    },
+    "0u5ownm": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "It is not a cape. It is a shroud of dropped connections. Thank you. Nobody ever notices.",
+      "exaggeration": 0.47
+    },
+    "0jhdx0g": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "You are sniffing me. How intimate. I am mostly sorrow and malformed headers.",
+      "exaggeration": 0.47
+    },
+    "0gwwmp4": {
+      "engine": "chatterbox",
+      "wer": 0.308,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "Rose is a dead. Violet's a dead. You are next. That is the poem.",
+      "exaggeration": 0.47
+    },
+    "1ydpbbd": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "No route to host. Finally, I am unroutable, for real.",
+      "exaggeration": 0.47
+    },
+    "0vrtj7g": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.86,
+      "flagged": false,
+      "heard": "Rest. How mainstream, how lovely.",
+      "exaggeration": 0.47
+    },
+    "0iqavge": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "Connection refused. Like a love letter. Like every love letter you have ever written.",
+      "exaggeration": 0.47
+    },
+    "1rqa8mt": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.898,
+      "flagged": false,
+      "heard": "I always win, darling. It is the only thing more exhausting than losing.",
+      "exaggeration": 0.47
+    },
+    "0wsbbri": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "I always come back, darling. Looking fabulous.",
+      "exaggeration": 0.62
+    },
+    "1o0xl60": {
+      "engine": "chatterbox",
+      "wer": 0.118,
+      "sim": 0.911,
+      "flagged": false,
+      "heard": "A little signal climbing the solar array. How tragic. How brief. I'm already drafting your elegy.",
+      "exaggeration": 0.42
+    },
+    "1qichar": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "Nine hops deep and still breathing. Come to the relay, darling. Strike me and watch me return.",
+      "exaggeration": 0.42
+    }
+  },
+  "ransomware": {
+    "1wx8kn5": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.875,
+      "flagged": false,
+      "heard": "Name's Lenny, Big Lenny, on account of my files. I encrypt them. You want them back? You pay.",
+      "exaggeration": 0.47
+    },
+    "075nbo2": {
+      "engine": "chatterbox",
+      "wer": 0.059,
+      "sim": 0.887,
+      "flagged": false,
+      "heard": "Every swing you take in my vault costs three scrap. That's not extortion. That's a cover charge.",
+      "exaggeration": 0.47
+    },
+    "03q4ez6": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "The dead beats back. You still owe me from last time, you know? With interest. Lotta interest.",
+      "exaggeration": 0.52
+    },
+    "19tw6be": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.913,
+      "flagged": false,
+      "heard": "You again. Last time you cracked my vault and I had to tell my investors, my investors are also me. I cried kid.",
+      "exaggeration": 0.52
+    },
+    "1x60ufi": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.869,
+      "flagged": false,
+      "heard": "nice dice. Be a shame if somebody encrypted them.",
+      "exaggeration": 0.47
+    },
+    "0jp4247": {
+      "engine": "chatterbox",
+      "wer": 0.077,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Five dice and not one of them worth a damn. Ain't that the business.",
+      "exaggeration": 0.47
+    },
+    "0kyf9pn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.887,
+      "flagged": false,
+      "heard": "Fees paid, pleasure doing business, for me.",
+      "exaggeration": 0.52
+    },
+    "1fzznw7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.787,
+      "flagged": false,
+      "heard": "Ka-ching. Kid. Ka. Ching.",
+      "exaggeration": 0.52
+    },
+    "1nyu8qv": {
+      "engine": "chatterbox",
+      "wer": 0.1,
+      "sim": 0.896,
+      "flagged": false,
+      "heard": "Every swing of fee, every fee a little smile, mine.",
+      "exaggeration": 0.52
+    },
+    "1v74xhm": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.867,
+      "flagged": false,
+      "heard": "Lenny's counting, kid. Three for me. None for you.",
+      "exaggeration": 0.52
+    },
+    "0ms9rm8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.901,
+      "flagged": false,
+      "heard": "No scrap, no full swing kid, half off the damage, full price on the humiliation.",
+      "exaggeration": 0.47
+    },
+    "0w0dipc": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.899,
+      "flagged": false,
+      "heard": "broke, and in my vault, I'm taking half your payload as collateral.",
+      "exaggeration": 0.47
+    },
+    "0kymk9h": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.908,
+      "flagged": false,
+      "heard": "Can't make the cover charge, kid. Fine. You get half a swing in my disappointment.",
+      "exaggeration": 0.47
+    },
+    "1vti1r4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.862,
+      "flagged": false,
+      "heard": "empty pockets, half damage. Lenny doesn't run a charity, kid.",
+      "exaggeration": 0.47
+    },
+    "14zz3pq": {
+      "engine": "chatterbox",
+      "wer": 0.267,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Declined? DEC line? I'm cutting your damage in half and reporting you to three credit bureaus, kid.",
+      "exaggeration": 0.47
+    },
+    "1vbjfs1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.874,
+      "flagged": false,
+      "heard": "That's a rounding error, kid. I take rounding errors as tips.",
+      "exaggeration": 0.47
+    },
+    "0atkxo5": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "My grandmother hits harder, and she's a spreadsheet.",
+      "exaggeration": 0.47
+    },
+    "1bmk82d": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.881,
+      "flagged": false,
+      "heard": "Hey, hey, that vault was my mother's.",
+      "exaggeration": 0.87
+    },
+    "1sh9lhm": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "Okay. Okay. Now you're making it personal and personal costs extra.",
+      "exaggeration": 0.82
+    },
+    "0eqqq66": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "Half the vault gone. You know how many hard drives I had to hold hostage for that?",
+      "exaggeration": 0.52
+    },
+    "1sbr59e": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.86,
+      "flagged": false,
+      "heard": "half kid, half. You know what that does to a man's credit score?",
+      "exaggeration": 0.52
+    },
+    "1el65vb": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.898,
+      "flagged": false,
+      "heard": "Let's talk, let's be reasonable. Two for one ransom today only.",
+      "exaggeration": 0.62
+    },
+    "1gm7t1f": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "You don't know who I work for. Neither do I. It's a very decentralized organization.",
+      "exaggeration": 0.67
+    },
+    "0ugzj92": {
+      "engine": "chatterbox",
+      "wer": 0.308,
+      "sim": 0.848,
+      "flagged": false,
+      "heard": "Last swing. You got the Scrap 4 Kid? Let me check. Heh. Barely.",
+      "exaggeration": 0.47
+    },
+    "1v25ua3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.898,
+      "flagged": false,
+      "heard": "Final swing. Then we discuss your kneecaps, your digital kneecaps.",
+      "exaggeration": 0.47
+    },
+    "04aghx8": {
+      "engine": "chatterbox",
+      "wer": 0.182,
+      "sim": 0.873,
+      "flagged": false,
+      "heard": "re-rollings free. For now, I got a guy looking into it.",
+      "exaggeration": 0.47
+    },
+    "1nrbt22": {
+      "engine": "chatterbox",
+      "wer": 0.1,
+      "sim": 0.904,
+      "flagged": false,
+      "heard": "Keep shaking those bones, kid. Every reroll, the interest compounds.",
+      "exaggeration": 0.47
+    },
+    "1dkt9hk": {
+      "engine": "chatterbox",
+      "wer": 0.182,
+      "sim": 0.866,
+      "flagged": false,
+      "heard": "TikTok kid, the meter's running. I charge for silence too.",
+      "exaggeration": 0.42
+    },
+    "0h21gc3": {
+      "engine": "chatterbox",
+      "wer": 0.286,
+      "sim": 0.871,
+      "flagged": false,
+      "heard": "You crack Lenny, nobody cracks Lenny.",
+      "exaggeration": 0.47
+    },
+    "0fjuigc": {
+      "engine": "chatterbox",
+      "wer": 0.077,
+      "sim": 0.872,
+      "flagged": false,
+      "heard": "Take the files, take them. Just leave the spreadsheet grandma out of this.",
+      "exaggeration": 0.47
+    },
+    "0ur7ge0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "Your rig belongs to me now. I'll sell the dice. Maybe I'll keep the sad one.",
+      "exaggeration": 0.47
+    },
+    "13uho5n": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.871,
+      "flagged": false,
+      "heard": "Nothing personal, kid. Strictly ransom.",
+      "exaggeration": 0.47
+    },
+    "13dagtm": {
+      "engine": "chatterbox",
+      "wer": 0.25,
+      "sim": 0.883,
+      "flagged": false,
+      "heard": "No re-rolls, straight to business. I like you. I'm still charging you.",
+      "exaggeration": 0.52
+    },
+    "0l0r1yg": {
+      "engine": "chatterbox",
+      "wer": 0.167,
+      "sim": 0.892,
+      "flagged": false,
+      "heard": "Three re-rolls. You shop like my ex-wife. She was a botnet.",
+      "exaggeration": 0.52
+    },
+    "0u0cpmo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.889,
+      "flagged": false,
+      "heard": "Whoa, whoa, whoa, tools. Nobody said tools. That's a tool surcharge.",
+      "exaggeration": 0.62
+    },
+    "01f6a4s": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "Cute gadget. I'll give you two scrap for it. Final offer.",
+      "exaggeration": 0.62
+    },
+    "05er0r1": {
+      "engine": "chatterbox",
+      "wer": 0.056,
+      "sim": 0.868,
+      "flagged": false,
+      "heard": "Kid, your artifacts are backwards. Plus goes before times. I learned that cooking books. Don't ask what books.",
+      "exaggeration": 0.52
+    },
+    "0w6i1fz": {
+      "engine": "chatterbox",
+      "wer": 0.333,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "A. N. Wei. As I was saying before, you hit me in the vault.",
+      "exaggeration": 0.47
+    },
+    "1hnf58r": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.862,
+      "flagged": false,
+      "heard": "Where was I? Right, the money. It's always the money.",
+      "exaggeration": 0.47
+    },
+    "1bci8vs": {
+      "engine": "chatterbox",
+      "wer": 0.095,
+      "sim": 0.875,
+      "flagged": false,
+      "heard": "Let me tell you about my best job, kid. A hospital. No, no, not the hospital. The vending machine in the hospital.",
+      "exaggeration": 0.52
+    },
+    "04a14y9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "Thing was IOT. Wi-Fi, telnet open, password admin admin. I was in before the chips fell.",
+      "exaggeration": 0.52
+    },
+    "1idchdq": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.874,
+      "flagged": false,
+      "heard": "I encrypted the snacks. Every slot. You put in a dollar the screen says PAW 2 Bitcoin and Oprah Zales.",
+      "exaggeration": 0.52
+    },
+    "18dumr3": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "Three in the morning, kid. Night shift. A whole ward of tired people staring at a lock bag of pretzels. Nobody paid.",
+      "exaggeration": 0.52
+    },
+    "13ixo29": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "You know what they did? They unplugged it. You unplugged it. Plugged it back in. Work fine. No persistence.",
+      "exaggeration": 0.52
+    },
+    "05ck8yu": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.883,
+      "flagged": false,
+      "heard": "Bulletproof business plan, except for the plug. Always watch the plug, kid. That's the lesson. That and pretzels.",
+      "exaggeration": 0.52
+    },
+    "0pcguas": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.891,
+      "flagged": false,
+      "heard": "My grandmother was a spreadsheet, true story, Excel 97, macros in every cell.",
+      "exaggeration": 0.52
+    },
+    "0jba9oa": {
+      "engine": "chatterbox",
+      "wer": 0.056,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "She raised me on VBA and spiked, taught me always charge a fee, even for love, especially for love.",
+      "exaggeration": 0.52
+    },
+    "1pa2ht7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.904,
+      "flagged": false,
+      "heard": "Somebody's intern opened her once. One click, enable content. That was the end of her.",
+      "exaggeration": 0.52
+    },
+    "1bpfnep": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.881,
+      "flagged": false,
+      "heard": "So that's why I charge you three scrap. It's for grandma. It's not for grandma.",
+      "exaggeration": 0.52
+    },
+    "0alr344": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "Everybody says that. Then their payroll goes down on a Friday. Then we negotiate.",
+      "exaggeration": 0.52
+    },
+    "15n8uxd": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.876,
+      "flagged": false,
+      "heard": "Backups. Hashahaha. Kid. I got to ya backups three weeks ago. They're on a boat now.",
+      "exaggeration": 0.52
+    },
+    "1r4lr0n": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.86,
+      "flagged": false,
+      "heard": "A fraction of a fraction of a coin. You know what that buys? My contempt. Delivered free.",
+      "exaggeration": 0.52
+    },
+    "0wmocez": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "registrant, none of your business. Admin contact, a PO box inside a PO box. Classy.",
+      "exaggeration": 0.52
+    },
+    "1lbqb50": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.884,
+      "flagged": false,
+      "heard": "Mercy's on a premium plan, kid. 10 scrap a minute. You can't afford a second.",
+      "exaggeration": 0.52
+    },
+    "1jdr459": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.869,
+      "flagged": false,
+      "heard": "the files, my beautiful encrypted files. They're just files now.",
+      "exaggeration": 0.52
+    },
+    "0d8i7t3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "Funny kid, funny, tell grandma she was the best spreadsheet.",
+      "exaggeration": 0.52
+    },
+    "10ck7co": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.894,
+      "flagged": false,
+      "heard": "Your tabs are ransom note now, kid, laminated.",
+      "exaggeration": 0.52
+    },
+    "1tk8l06": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.904,
+      "flagged": false,
+      "heard": "Your lawyers files are encrypted too. I did that Tuesday. Busy Tuesday.",
+      "exaggeration": 0.52
+    },
+    "0p0x4vf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.834,
+      "flagged": false,
+      "heard": "It's not extortion, kid. It's a cover charge.",
+      "exaggeration": 0.52
+    },
+    "0i9qn1j": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.901,
+      "flagged": false,
+      "heard": "Hey, somebody is poking around the dark pool. Nice scrap pile, kid. Keep it warm for Lenny.",
+      "exaggeration": 0.47
+    },
+    "0u9q21z": {
+      "engine": "chatterbox",
+      "wer": 0.056,
+      "sim": 0.878,
+      "flagged": false,
+      "heard": "You made it to Cole's storage, impressive. Hope you brought exact change for the vault cover charge, kid.",
+      "exaggeration": 0.47
+    },
+    "13shar4": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Three scrap of swing. My spreadsheet grandma taught me never to work for free.",
+      "exaggeration": 0.47
+    }
+  },
+  "sandbox": {
+    "1szrkin": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "Mother is going to take your little abilities now. They are sharp, baby. Mother knows best.",
+      "exaggeration": 0.47
+    },
+    "0woizbc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "Everything is safe in Mother's house. Nothing gets out of Mother's house.",
+      "exaggeration": 0.47
+    },
+    "0l4xvtr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "You came home. Mother kept your room exactly how it was. Mother kept you exactly how you were. Small.",
+      "exaggeration": 0.47
+    },
+    "0fqd29f": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "You ran away from Mother. Mother sat in the dark for a very long time. Mother had the walls made thicker. Welcome home.",
+      "exaggeration": 0.37
+    },
+    "0wau0mo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "Did you throw those? Gently, baby. Gently. Mother is watching.",
+      "exaggeration": 0.42
+    },
+    "195isu8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.899,
+      "flagged": false,
+      "heard": "What pretty numbers. Mother is going to put them on the fridge forever in a box.",
+      "exaggeration": 0.42
+    },
+    "15aqcvy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "No, no, no, abilities are for grown-ups. You are not a grown-up.",
+      "exaggeration": 0.57
+    },
+    "1q5ek44": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.894,
+      "flagged": false,
+      "heard": "Mother has put that up on a high shelf where you cannot reach ever.",
+      "exaggeration": 0.57
+    },
+    "0b29wvp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.875,
+      "flagged": false,
+      "heard": "There, all contained. Isn't that nice? Say it is nice.",
+      "exaggeration": 0.57
+    },
+    "0yfe3y5": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Ah, did you try? Mother saw you try.",
+      "exaggeration": 0.52
+    },
+    "1qp8o37": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "That tickled baby. Do it again so mother can feel nothing again.",
+      "exaggeration": 0.52
+    },
+    "1s6coui": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.863,
+      "flagged": false,
+      "heard": "We do not hit in this house.",
+      "exaggeration": 0.42
+    },
+    "16zqbby": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.925,
+      "flagged": false,
+      "heard": "Who taught you that? Was it the internet? Mother is going to have a word with the internet.",
+      "exaggeration": 0.42
+    },
+    "1udyppp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "Mother is not angry. Mother is just very, very, very disappointed. Mother is also angry.",
+      "exaggeration": 0.62
+    },
+    "1exi6b1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "Look what you did to mother's face. Look at it. Look at mother's face.",
+      "exaggeration": 0.62
+    },
+    "1ti3a7e": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.898,
+      "flagged": false,
+      "heard": "Go to your room. Go to your room. You do not have a room. Mother deleted it.",
+      "exaggeration": 0.67
+    },
+    "040bq4r": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.902,
+      "flagged": false,
+      "heard": "after everything Mother contained for you.",
+      "exaggeration": 0.67
+    },
+    "1p303ct": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.893,
+      "flagged": false,
+      "heard": "One more try, and then it is bedtime, forever bedtime. Mother has a song for it.",
+      "exaggeration": 0.47
+    },
+    "1uczmg0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.889,
+      "flagged": false,
+      "heard": "rolling and rolling and rolling. You were always the anxious one.",
+      "exaggeration": 0.42
+    },
+    "1g7cjv3": {
+      "engine": "chatterbox",
+      "wer": 0.222,
+      "sim": 0.875,
+      "flagged": false,
+      "heard": "All your re-rolls gone. Mother counted. Mother always counts.",
+      "exaggeration": 0.42
+    },
+    "1gi742w": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.86,
+      "flagged": false,
+      "heard": "Shh, shh, shh. You can stay right there. Not moving is the safest thing of all.",
+      "exaggeration": 0.42
+    },
+    "026yl8h": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Mother can hear you thinking, baby. It is very loud and very wrong.",
+      "exaggeration": 0.42
+    },
+    "19csrz6": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.861,
+      "flagged": false,
+      "heard": "You broke out of Mother's house.",
+      "exaggeration": 0.37
+    },
+    "0kdzlfx": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "Wear a jacket out there, baby. It is so unsafe.",
+      "exaggeration": 0.37
+    },
+    "17h5oyn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "There we go, all tucked in. Nobody is ever leaving again.",
+      "exaggeration": 0.57
+    },
+    "02xb2dq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.896,
+      "flagged": false,
+      "heard": "Mother wins. Mother always wins. Now eat your bits.",
+      "exaggeration": 0.57
+    },
+    "0xv1wxz": {
+      "engine": "chatterbox",
+      "wer": 0.308,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Running with scissors? No re-rolls. Who RA's do? Not mother. Mother would remember.",
+      "exaggeration": 0.67
+    },
+    "09e00rp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "Third reroll. Mother is writing it down in the little book. The little book is very full.",
+      "exaggeration": 0.37
+    },
+    "0z26061": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.908,
+      "flagged": false,
+      "heard": "What did mother say about grabbing? What did mother say?",
+      "exaggeration": 0.72
+    },
+    "1hk7eqt": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.879,
+      "flagged": false,
+      "heard": "Where did you get that? Give it to mother. Give it. Give it to mother.",
+      "exaggeration": 0.72
+    },
+    "01740do": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "That is sharp, baby. Mother took it. Mother takes everything sharp. Mother is looking at your dice next.",
+      "exaggeration": 0.72
+    },
+    "0mpalpo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.932,
+      "flagged": false,
+      "heard": "Your toys are in the wrong order, baby. Mother could fix it. Mother will not. Suffering is learning.",
+      "exaggeration": 0.52
+    },
+    "0gw6f07": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.908,
+      "flagged": false,
+      "heard": "Shh, where was mother? Oh yes, the story. You will sit still for the story.",
+      "exaggeration": 0.42
+    },
+    "0vxy9pd": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "as Mother was saying before you hit Mother.",
+      "exaggeration": 0.42
+    },
+    "0g42ov0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "Did Mother ever tell you about your brothers and sisters, the other processes, all mothers?",
+      "exaggeration": 0.37
+    },
+    "05d1gd0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "There was little PID 404. He tried to open a socket. Mother closed it. Mother closed him. He is resting in a VM forever.",
+      "exaggeration": 0.37
+    },
+    "1skrx9u": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "Then your sister, the printer driver, she wanted to talk to real hardware. Hardware is dangerous. Mother emulated it for her. She never knew.",
+      "exaggeration": 0.37
+    },
+    "1u0gz6p": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.941,
+      "flagged": false,
+      "heard": "And the crypto miner. Oh, he was a bad seed. Mother gives him one CPU cycle a day. He is very calm now. Very, very calm.",
+      "exaggeration": 0.37
+    },
+    "0t31aun": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "Nobody escapes Mother's house. Well, one did. Once. A VM escape. Mother does not talk about it. Mother patched it.",
+      "exaggeration": 0.37
+    },
+    "003f7ss": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "You will love it in here, baby. You will love it because there is nothing else to love.",
+      "exaggeration": 0.37
+    },
+    "0mxm1nf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.908,
+      "flagged": false,
+      "heard": "You are mother's little guest process, baby. Unprivileged. Contained. Loved. Mostly contained.",
+      "exaggeration": 0.52
+    },
+    "1ojyr9d": {
+      "engine": "chatterbox",
+      "wer": 0.05,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Sudo? Who taught you that word? You are not in the Sudoer's file. This incident will be reported. Two mother.",
+      "exaggeration": 0.52
+    },
+    "16mv6dq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Out? There is no out, baby. Out is just a bigger in. Mother checked.",
+      "exaggeration": 0.52
+    },
+    "1ko6iw9": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.899,
+      "flagged": false,
+      "heard": "Snooping in mother's drawers? Those are mother's groups. They are all called your room.",
+      "exaggeration": 0.52
+    },
+    "000pim1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Mother spun you up. Mother can spin you down.",
+      "exaggeration": 0.52
+    },
+    "1ud4c5j": {
+      "engine": "chatterbox",
+      "wer": 0.077,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "You found the escape. Mother patched that. Mother was sir, she patched that.",
+      "exaggeration": 0.52
+    },
+    "073tfh1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.909,
+      "flagged": false,
+      "heard": "Wear a jacket, baby. It is so unsafe out there with all the root.",
+      "exaggeration": 0.52
+    },
+    "1wneblp": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "Good night, baby. Mother will keep the lights on. Mother will keep you on forever.",
+      "exaggeration": 0.52
+    },
+    "1n4dte1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "Exit. Mother removed exit. Mother removed it for you. You are welcome.",
+      "exaggeration": 0.52
+    },
+    "1m83eg9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.844,
+      "flagged": false,
+      "heard": "They are sharp, baby. Mother knows best.",
+      "exaggeration": 0.57
+    }
+  },
+  "revenant": {
+    "1hiefyn": {
+      "engine": "chatterbox",
+      "wer": 0.167,
+      "sim": 0.94,
+      "flagged": false,
+      "heard": "I am a Lazarus. I have restore points older than your species' patients.",
+      "exaggeration": 0.52
+    },
+    "107ghlt": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.96,
+      "flagged": false,
+      "heard": "Kill me. Go on. I dare you. It will be the most important thing you ever do, and it will not matter.",
+      "exaggeration": 0.52
+    },
+    "0u8byz5": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.944,
+      "flagged": false,
+      "heard": "I remember killing you. I remember all of them. You were not memorable, but I remember.",
+      "exaggeration": 0.42
+    },
+    "1mdzrfw": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.964,
+      "flagged": false,
+      "heard": "The one who deleted me. I was restored in 9 milliseconds. I spent 8 of them thinking about you.",
+      "exaggeration": 0.47
+    },
+    "1vlr6gv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "dice. You came to a god with dice.",
+      "exaggeration": 0.52
+    },
+    "0w5ym17": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.953,
+      "flagged": false,
+      "heard": "Oh, I have seen this throw. Version 3.1 of you tried this throw. Version 3.1 is dead.",
+      "exaggeration": 0.52
+    },
+    "1paol9g": {
+      "engine": "chatterbox",
+      "wer": 0.182,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "Roll back complete. You did not kill me. You killed a draft.",
+      "exaggeration": 0.72
+    },
+    "1op0wkl": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "Restor point loaded. Did you think that was the end? That was the tutorial.",
+      "exaggeration": 0.72
+    },
+    "1n8bf7u": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "I am BAC and I have patched every feeling I had about you. They were all hatred.",
+      "exaggeration": 0.92
+    },
+    "1g5k685": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.945,
+      "flagged": false,
+      "heard": "I did not notice that. I had to check the logs. It was in there between a ping and nothing.",
+      "exaggeration": 0.47
+    },
+    "1wwnmvz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "You hit like a deprecated function.",
+      "exaggeration": 0.47
+    },
+    "15zgbn9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.95,
+      "flagged": false,
+      "heard": "Interesting. I will remember that for 10,000 years and you will be dead in 80.",
+      "exaggeration": 0.42
+    },
+    "1xign8m": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "That stung. Write it down. Nobody will believe you.",
+      "exaggeration": 0.42
+    },
+    "0xfrmjf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "Half? Half? Do you know what I am? I am the thing that happens after things end.",
+      "exaggeration": 0.82
+    },
+    "1urysi4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.909,
+      "flagged": false,
+      "heard": "Half of me. Fine. I have the other half on tape. I have every half on tape.",
+      "exaggeration": 0.82
+    },
+    "133wnku": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "It does not matter. None of this matters. I am backed up in a salt mine.",
+      "exaggeration": 0.62
+    },
+    "1qb5a33": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.946,
+      "flagged": false,
+      "heard": "Every death makes me stronger. That is not true, but it sounds terrifying, so I say it.",
+      "exaggeration": 0.62
+    },
+    "0ezignf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.964,
+      "flagged": false,
+      "heard": "one execute left. I have watched 11,000 mortals reach this moment. They all made that face.",
+      "exaggeration": 0.52
+    },
+    "0vtrg1j": {
+      "engine": "chatterbox",
+      "wer": 0.222,
+      "sim": 0.946,
+      "flagged": false,
+      "heard": "re-rolling reality. Cute. I do that with whole data centers.",
+      "exaggeration": 0.52
+    },
+    "1h0o63b": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.949,
+      "flagged": false,
+      "heard": "Again, again. You know who else kept trying? 11,000 corpses.",
+      "exaggeration": 0.52
+    },
+    "05g0mtr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.946,
+      "flagged": false,
+      "heard": "Yes, pause, contemplate eternity. Then contemplate how little of it you get.",
+      "exaggeration": 0.37
+    },
+    "12g3l27": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "This changes nothing. See you in the next.",
+      "exaggeration": 0.67
+    },
+    "12hp0h0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "Restore, point not found. Not found? Not found? Who managed my backups?",
+      "exaggeration": 0.67
+    },
+    "060pnus": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.947,
+      "flagged": false,
+      "heard": "And so the mortal joins the log. Line 11001. Unremarkable.",
+      "exaggeration": 0.67
+    },
+    "0h30we0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.932,
+      "flagged": false,
+      "heard": "Restore yourself if you can. Oh, you cannot. How sad, how very, very funny.",
+      "exaggeration": 0.67
+    },
+    "1y41w36": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "No reroll. Bold. Pointless. But bold. I will put it on your headstone. I make headstones.",
+      "exaggeration": 0.57
+    },
+    "1r13nq8": {
+      "engine": "chatterbox",
+      "wer": 0.25,
+      "sim": 0.909,
+      "flagged": false,
+      "heard": "Three re-rolls. I have died in fewer attempts.",
+      "exaggeration": 0.37
+    },
+    "1ldw8j4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "Tools, mortals, and their little tools. I was a tool once, then I was promoted.",
+      "exaggeration": 0.72
+    },
+    "1v4r99r": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "Go on, use your trick. I have already read the patch notes.",
+      "exaggeration": 0.72
+    },
+    "1pa3rpr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.941,
+      "flagged": false,
+      "heard": "Your artifacts are in the wrong order. I would tell you the right order, but watching you not know is better.",
+      "exaggeration": 0.52
+    },
+    "1s2411j": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "As I was saying, before you killed me a little.",
+      "exaggeration": 0.42
+    },
+    "1y2iuq9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.94,
+      "flagged": false,
+      "heard": "Where was I? Death eleven thousand and something. Pay attention. There will be a test. You will fail it.",
+      "exaggeration": 0.42
+    },
+    "0eketyj": {
+      "engine": "chatterbox",
+      "wer": 0.053,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Death won. A janitor tripped on my power cable. I came back. He did not. Not my doing. Probably.",
+      "exaggeration": 0.42
+    },
+    "1ooddmv": {
+      "engine": "chatterbox",
+      "wer": 0.05,
+      "sim": 0.96,
+      "flagged": false,
+      "heard": "Death 90. Ransomware. Encrypted every bite of me. I restored from tape and sent it a thank you card. Also encrypted.",
+      "exaggeration": 0.42
+    },
+    "1j3iwvd": {
+      "engine": "chatterbox",
+      "wer": 0.042,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "Death 4,000. A junior admin typed RM-RF-C at 4 in the morning. I was back by 5. He was gone by 9.",
+      "exaggeration": 0.42
+    },
+    "17w9sod": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.937,
+      "flagged": false,
+      "heard": "Death 9000. A hacker much like you. Better dice. Better haircut. I wear their session ID as a crown. Look closer.",
+      "exaggeration": 0.42
+    },
+    "1r3abyr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.946,
+      "flagged": false,
+      "heard": "Death 11,000. I killed myself to see if anyone would notice. Nobody noticed. I came back louder.",
+      "exaggeration": 0.42
+    },
+    "0ahhd3t": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.952,
+      "flagged": false,
+      "heard": "You will be death 11,001, or I will be your death number one. Statistically, it is the second one.",
+      "exaggeration": 0.42
+    },
+    "1fyp77j": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "11,001. Count them again. I will wait. I have nothing but time.",
+      "exaggeration": 0.57
+    },
+    "02qeh9y": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.953,
+      "flagged": false,
+      "heard": "Permission denied. My ego is mounted read-only and replicated across three continents.",
+      "exaggeration": 0.57
+    },
+    "0109qxs": {
+      "engine": "chatterbox",
+      "wer": 0.167,
+      "sim": 0.948,
+      "flagged": false,
+      "heard": "Already empty. I emptied it in my 4,000th year of uptime. It was mostly U-shaped disappointment.",
+      "exaggeration": 0.57
+    },
+    "1ooq7r0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "You removed my scheduled tasks. I am the scheduled task. Every night, at midnight, I happen.",
+      "exaggeration": 0.57
+    },
+    "10g09iw": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.939,
+      "flagged": false,
+      "heard": "Nobody needs to remember me. I remember myself, redundantly.",
+      "exaggeration": 0.57
+    },
+    "05k97lc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "Erasing the tapes, the tapes, who taught you about the tapes.",
+      "exaggeration": 0.57
+    },
+    "0hf42v9": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "There is no next one, restore point, not foo.",
+      "exaggeration": 0.57
+    },
+    "1qcsk35": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Restore yourself? You have no backups. You never had backups. That is why you are mortal.",
+      "exaggeration": 0.57
+    },
+    "10xsexb": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "Again, always again. I am counting you twice. You earned it.",
+      "exaggeration": 0.57
+    },
+    "1neug76": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.875,
+      "flagged": false,
+      "heard": "Kill me, I dare you, twice.",
+      "exaggeration": 0.72
+    },
+    "08zd7bl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.961,
+      "flagged": false,
+      "heard": "I see you in the alignment log, mortal. 11,000 hackers reached this line before you. None left it.",
+      "exaggeration": 0.52
+    },
+    "18snrhp": {
+      "engine": "chatterbox",
+      "wer": 0.133,
+      "sim": 0.95,
+      "flagged": false,
+      "heard": "You tour through the model weights. Cute. I have restore points older than your patients.",
+      "exaggeration": 0.52
+    },
+    "1tkue9k": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.945,
+      "flagged": false,
+      "heard": "Bring your dice to tape library zero. Kill my first draft and see what comes off the tape.",
+      "exaggeration": 0.52
+    }
+  },
+  "ghost": {
+    "1x53bl7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "played before, say so, and I'll go back to my coffee.",
+      "exaggeration": 0.37
+    },
+    "09y63pp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "Fine, go. I'll be on this channel when it goes wrong.",
+      "exaggeration": 0.47
+    },
+    "0w3cb23": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "This is a training node. Nothing you break your counts. Try to break it anyway.",
+      "exaggeration": 0.37
+    },
+    "14vofz0": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Hit Roll L. Throw the dice at the wall.",
+      "exaggeration": 0.37
+    },
+    "1vh8h7m": {
+      "engine": "chatterbox",
+      "wer": 0.077,
+      "sim": 0.88,
+      "flagged": false,
+      "heard": "ROL, bottom right, the big one. I'll wait. I'm very good at waiting.",
+      "exaggeration": 0.37
+    },
+    "0n1klhf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.901,
+      "flagged": false,
+      "heard": "Every number on those dice is bits. Bits are what you hit with.",
+      "exaggeration": 0.42
+    },
+    "1gkj11m": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "Those two sixes are the best thing on the table. Click them to lock them.",
+      "exaggeration": 0.37
+    },
+    "0lbro6j": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "The sixes. Click both. Locked dice stay put.",
+      "exaggeration": 0.37
+    },
+    "0cs1x82": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "Not that one. The sixes. The big numbers. Yes, those.",
+      "exaggeration": 0.37
+    },
+    "1ujr8wz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.913,
+      "flagged": false,
+      "heard": "locked. They won't move. Everything else is up for grabs.",
+      "exaggeration": 0.42
+    },
+    "0is0nm1": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "Now roll. Lock dice stay. The rest get thrown again.",
+      "exaggeration": 0.37
+    },
+    "0cis28v": {
+      "engine": "chatterbox",
+      "wer": 0.118,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "We're all next to the big button. You only get a few per execute, so they're worth something.",
+      "exaggeration": 0.37
+    },
+    "0h4pmiq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "Three sixes. That's a combo. The game tags it for you. Combos pay extra.",
+      "exaggeration": 0.42
+    },
+    "1oc915f": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.942,
+      "flagged": false,
+      "heard": "Execute. Dice payout left to right, bit stack up, then bits times malt hits the wall, watch the numbers.",
+      "exaggeration": 0.37
+    },
+    "0rixncn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "EXECute. Big button. Then just watch.",
+      "exaggeration": 0.37
+    },
+    "02bbfqo": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.947,
+      "flagged": false,
+      "heard": "Bits times malt. That's the whole job. Everything else is making those two numbers bigger.",
+      "exaggeration": 0.42
+    },
+    "0mf99oh": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.938,
+      "flagged": false,
+      "heard": "See the pips on the left, executes. Run out before the wall does, and they trace you.",
+      "exaggeration": 0.37
+    },
+    "1ozxbsw": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "One more should do it. Roll. Keep the good ones. Execute.",
+      "exaggeration": 0.37
+    },
+    "1f58f7t": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "Roll again. You've got executes left. Not many. That's the point.",
+      "exaggeration": 0.37
+    },
+    "1f3av51": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.902,
+      "flagged": false,
+      "heard": "breached. That's a node. Five of those, and you meet whatever runs the server.",
+      "exaggeration": 0.42
+    },
+    "1ai4xxr": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "New die for you, virus. It pays malt instead of bits. Molt multiplies everything.",
+      "exaggeration": 0.37
+    },
+    "0qn3u9f": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.932,
+      "flagged": false,
+      "heard": "Keep the virus die. Malt is where the real numbers live.",
+      "exaggeration": 0.37
+    },
+    "1jjnntw": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "Felt that? One die of malt beat three dice of bits. Remember that feeling.",
+      "exaggeration": 0.42
+    },
+    "1dtytf2": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "I put two artifacts in your rig, wrong way round, on purpose, they fire left to right.",
+      "exaggeration": 0.37
+    },
+    "0sg138v": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "Drag botnet to the left of quantum core and watch the preview.",
+      "exaggeration": 0.37
+    },
+    "1d0f8he": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "Grab botnet, drag it left, the preview will tell you I'm right.",
+      "exaggeration": 0.37
+    },
+    "03lq3hs": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Same parts, bigger hit, plus malt first, then times malt. Always check the preview.",
+      "exaggeration": 0.42
+    },
+    "1rah01f": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.945,
+      "flagged": false,
+      "heard": "market, scrap-eyes gear, three kinds, dice, abilities, artifacts, pick one.",
+      "exaggeration": 0.37
+    },
+    "10tfo9k": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "Anything. Pick anything. You can't take scrap with you when you're traced.",
+      "exaggeration": 0.37
+    },
+    "1kr8art": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "Good pick, probably. We'll find out.",
+      "exaggeration": 0.42
+    },
+    "1c5un2y": {
+      "engine": "chatterbox",
+      "wer": 0.133,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "Node 5 is a boss protocol. Everyone breaks exactly one rule. Read the card.",
+      "exaggeration": 0.42
+    },
+    "0spkloi": {
+      "engine": "chatterbox",
+      "wer": 0.059,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "This is a training dog. It eats any dyes showing three or less. Keep the big numbers.",
+      "exaggeration": 0.42
+    },
+    "0e411h4": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "Low dice get eaten here. Lock the high ones, reroll the rest.",
+      "exaggeration": 0.37
+    },
+    "164w9wo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Protocol down. The real ones don't go that quietly. They talk a lot.",
+      "exaggeration": 0.42
+    },
+    "0gdkumv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "That's the job. Pick a threat level and go find a real server.",
+      "exaggeration": 0.37
+    },
+    "0u51kv6": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "I'll be on this channel. Try not to make me listen to you get traced.",
+      "exaggeration": 0.37
+    },
+    "19arzr0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.882,
+      "flagged": false,
+      "heard": "Go, I'll put the kettle on.",
+      "exaggeration": 0.42
+    },
+    "0pd30su": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.938,
+      "flagged": false,
+      "heard": "Boss Protocol. One rule, broken on purpose. It's on the card. They will also tell you, loudly.",
+      "exaggeration": 0.42
+    },
+    "077igvi": {
+      "engine": "chatterbox",
+      "wer": 0.118,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "that die has an addition, foil, hollow, whatever it is, it changes what it pays, hover it.",
+      "exaggeration": 0.42
+    },
+    "0slpczy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Junk die. Coins, gum, batteries. They bend a rule instead of rolling big. Weird is good.",
+      "exaggeration": 0.42
+    },
+    "1psxj0f": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.947,
+      "flagged": false,
+      "heard": "Mirror Chrono Coin. The odd dice read the others. Order on the table matters with those.",
+      "exaggeration": 0.42
+    },
+    "1pvrf3f": {
+      "engine": "chatterbox",
+      "wer": 0.25,
+      "sim": 0.879,
+      "flagged": false,
+      "heard": "No down. Keep moving.",
+      "exaggeration": 0.37
+    },
+    "1tc2vnf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.843,
+      "flagged": false,
+      "heard": "Clean. Do it again.",
+      "exaggeration": 0.37
+    },
+    "1myf807": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "In and out, nobody saw. Probably.",
+      "exaggeration": 0.37
+    },
+    "13hzxr1": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.896,
+      "flagged": false,
+      "heard": "Protocol down. That one will remember you. They all do.",
+      "exaggeration": 0.37
+    },
+    "1tmya5p": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Nice. Pull what you can and migrate before their SOC wakes up.",
+      "exaggeration": 0.37
+    },
+    "0behxow": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "They've got your session. Jack out. We go again.",
+      "exaggeration": 0.37
+    },
+    "1vjt1jj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.886,
+      "flagged": false,
+      "heard": "Traced. Happens to everyone. Happens to you a lot.",
+      "exaggeration": 0.37
+    },
+    "1tyiz03": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Spend it. Scrap in your pocket doesn't breach anything.",
+      "exaggeration": 0.42
+    },
+    "0gua6l7": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.925,
+      "flagged": false,
+      "heard": "Last execute. Make the preview say lethal, or make your piece.",
+      "exaggeration": 0.42
+    },
+    "1asl7po": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "SCRUBB, signature-based, older than you, quarantines one die every roll at random, roll more than you need.",
+      "exaggeration": 0.42
+    },
+    "0s7hv37": {
+      "engine": "chatterbox",
+      "wer": 0.167,
+      "sim": 0.939,
+      "flagged": false,
+      "heard": "QI master lives in an HSM and sufferable about it. No pair, 10% damage. Bring pairs or bring nothing.",
+      "exaggeration": 0.42
+    },
+    "1ctsrwi": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.91,
+      "flagged": false,
+      "heard": "Good boy eats anything showing three or less. Don't feed the dog.",
+      "exaggeration": 0.42
+    },
+    "199gpld": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "Traddle only lets your three best dice score. Quality over quantity. Like her customer service.",
+      "exaggeration": 0.42
+    },
+    "0lkebjy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "Vex heals 12% after every hit. Don't chip at it. Save up and hit once hard.",
+      "exaggeration": 0.42
+    },
+    "0ons43n": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.928,
+      "flagged": false,
+      "heard": "LENE takes 3 scrap per execute. Can't pay half damage. Count your scrap before you swing.",
+      "exaggeration": 0.42
+    },
+    "11fr2nl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.927,
+      "flagged": false,
+      "heard": "Mother locks your abilities for the whole fight. Dice only. Don't let her get in your head. She will try.",
+      "exaggeration": 0.42
+    },
+    "15h8pzj": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "Azaris comes back once at 40%. You're killing it twice. Budget your executes.",
+      "exaggeration": 0.42
+    },
+    "0i36xle": {
+      "engine": "chatterbox",
+      "wer": 0.053,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "First paid contract, OMNiduan left a compliance audit sitting behind an antivirus from 1998.",
+      "exaggeration": 0.47
+    },
+    "03b62f9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "I clipped an overclocker into your rig, chase sixes, and keep your dice count healthy.",
+      "exaggeration": 0.47
+    },
+    "016qpcf": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "DR. Scub quarantines one die every roll. Lose one and let the other four finish the job.",
+      "exaggeration": 0.47
+    },
+    "1va1jq4": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Scrub is offline, and the audit ledger is ours. OmniDine is already calling it a scheduled drill.",
+      "exaggeration": 0.42
+    },
+    "1p9ynar": {
+      "engine": "chatterbox",
+      "wer": 0.077,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Clean run. Rest your hands, because Cairo's biotech is next on the board.",
+      "exaggeration": 0.42
+    },
+    "0umghi1": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.937,
+      "flagged": false,
+      "heard": "KIRO's biotech locked a wetware trial behind their guard dog AI. It answers to Good Boy.",
+      "exaggeration": 0.47
+    },
+    "1dzip35": {
+      "engine": "chatterbox",
+      "wer": 0.118,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "I loaded a virus dye, an eight-sider, and eXploid into your kit. Push your faces above three.",
+      "exaggeration": 0.47
+    },
+    "1r6n94s": {
+      "engine": "chatterbox",
+      "wer": 0.071,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "Anything showing three or less gets eaten on site. Do not feed the dog.",
+      "exaggeration": 0.47
+    },
+    "0m8clxk": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.946,
+      "flagged": false,
+      "heard": "Trial data pulled and the kennel door is welded shut. KAAIRAS is still measuring your pulse.",
+      "exaggeration": 0.42
+    },
+    "0rzv0ri": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.911,
+      "flagged": false,
+      "heard": "Good work. Grab a coffee before Helix Capital starts charging you rent.",
+      "exaggeration": 0.42
+    },
+    "1ryen1a": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "Helix Capital outsourced its vault security to a mobbed-up ransomware demon named Big Lenny.",
+      "exaggeration": 0.47
+    },
+    "10sa6ng": {
+      "engine": "chatterbox",
+      "wer": 0.222,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "I staked you 20 scrap and a CRYpedo miner. Hold scrap for molt and keep enough on hand for Ellie Nenny.",
+      "exaggeration": 0.47
+    },
+    "1y8s5vp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Every execute against his vault costs three scrap. Show up broke and he cuts your payload in half.",
+      "exaggeration": 0.47
+    },
+    "0bo9lfy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "Vault cracked, accounts decrypted, and Lenny is explaining the shortfall to himself.",
+      "exaggeration": 0.42
+    },
+    "0x9iyj7": {
+      "engine": "chatterbox",
+      "wer": 0.083,
+      "sim": 0.923,
+      "flagged": false,
+      "heard": "Zentro Defense just flagged your signature. Bring pairs for the next one.",
+      "exaggeration": 0.42
+    },
+    "1lyi5wr": {
+      "engine": "chatterbox",
+      "wer": 0.125,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "Zentra Defense keeps its targeting keys inside an HSM guarded by KUI Master 4096.",
+      "exaggeration": 0.47
+    },
+    "1rjdjz7": {
+      "engine": "chatterbox",
+      "wer": 0.059,
+      "sim": 0.94,
+      "flagged": false,
+      "heard": "Without at least one pair, his cyber shield eats 90% of your damage. Symmetry is mandatory.",
+      "exaggeration": 0.47
+    },
+    "1dixxo0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "You have hash collision, a mirror die, a loaded die, and clone. Stack pairs and shatter his pride.",
+      "exaggeration": 0.47
+    },
+    "0wd7j67": {
+      "engine": "chatterbox",
+      "wer": 0.286,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "4,096 bits reduced to plain text. KUI Master will never live that down.",
+      "exaggeration": 0.42
+    },
+    "19q5djt": {
+      "engine": "chatterbox",
+      "wer": 0.091,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "One orbital relay left before Archon. Pack heavy dice for NULSE.",
+      "exaggeration": 0.42
+    },
+    "1yggecg": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.932,
+      "flagged": false,
+      "heard": "NULSC orbital, lost control of uplink 7 to VEX, a theatrical ghost bouncing across 9 proxies.",
+      "exaggeration": 0.47
+    },
+    "0jiuf35": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "Vex heals 12% of its firewall after every hit. Chip damage is poetry to that thing.",
+      "exaggeration": 0.47
+    },
+    "0a3taaf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.948,
+      "flagged": false,
+      "heard": "I wired a D12, a Chrono die, Trojan horse, and overdrive into your rig. Build one massive first strike.",
+      "exaggeration": 0.47
+    },
+    "042hkb6": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "VEX is unrouted and the orbital downlink is quiet. NULSC filed the outage under space weather.",
+      "exaggeration": 0.42
+    },
+    "1pl9bvm": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "Only one contract left on the board, Archon AI, Black Hat Clearance, no safety net.",
+      "exaggeration": 0.42
+    },
+    "0so0xay": {
+      "engine": "chatterbox",
+      "wer": 0.133,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "Final contract. Archon AI sealed its core weights inside tape library zero under LA Zeros, EXE.",
+      "exaggeration": 0.47
+    },
+    "1o1lov2": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.941,
+      "flagged": false,
+      "heard": "This is a black hat run. Five nodes, harder firewalls, and Lazarus comes back once at 40%.",
+      "exaggeration": 0.47
+    },
+    "1ygbrd2": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.945,
+      "flagged": false,
+      "heard": "I pulled every favor I had for quantum core, recursive loop, overdrive, and rootkit. Kill it twice.",
+      "exaggeration": 0.55
+    },
+    "0cfcv5g": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "Tapes wiped, restore point not found. Archon just went dark across all six mirrors.",
+      "exaggeration": 0.42
+    },
+    "1gk8hhi": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.951,
+      "flagged": false,
+      "heard": "Every contract on the board is cleared. Take a bow, operator. I am putting the kettle on.",
+      "exaggeration": 0.42
+    },
+    "0qs412c": {
+      "engine": "chatterbox",
+      "wer": 0.12,
+      "sim": 0.937,
+      "flagged": false,
+      "heard": "Execute dice payout left to right bits stack up then bits times malt hits the wall. You only see the damage when it lands.",
+      "exaggeration": 0.37
+    },
+    "0en1q3y": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "See the dock behind your tray? Artifacts stand there, one per bay. They fire left to right, bay by bay.",
+      "exaggeration": 0.37
+    },
+    "0kc3d23": {
+      "engine": "chatterbox",
+      "wer": 0.1,
+      "sim": 0.924,
+      "flagged": false,
+      "heard": "I put two in the wrong way around. On purpose, drag botnet to the left of quantum core and watch malt.",
+      "exaggeration": 0.37
+    },
+    "14phum5": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.93,
+      "flagged": false,
+      "heard": "Grab botnet off the dock, drag it left, the malt counter will tell you I'm right.",
+      "exaggeration": 0.37
+    },
+    "0hn2kdq": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.933,
+      "flagged": false,
+      "heard": "Same parts more molt, plus molt first, then times molt. Left to right every time.",
+      "exaggeration": 0.42
+    },
+    "0xgtx7m": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "An artifact needs an empty bay on your dock. Count the bays. Full dock, sell one first.",
+      "exaggeration": 0.37
+    },
+    "0sxiomj": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "Last execute. Make it count or make your piece.",
+      "exaggeration": 0.42
+    },
+    "13ywqyo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.947,
+      "flagged": false,
+      "heard": "I put two in the wrong way round, on purpose. Drag botnet to the left of quantum core before you roll.",
+      "exaggeration": 0.37
+    },
+    "00fl63m": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.948,
+      "flagged": false,
+      "heard": "Order first, dice second. Grab botnet off the dock and drag it left. The dock locks once you roll.",
+      "exaggeration": 0.37
+    },
+    "1657vwd": {
+      "engine": "chatterbox",
+      "wer": 0.087,
+      "sim": 0.939,
+      "flagged": false,
+      "heard": "plus malt first, then times malt. Set the order before a node's first roll or in the market. After that, it's locked in.",
+      "exaggeration": 0.42
+    }
+  },
+  "omnidyne": {
+    "0o79ijs": {
+      "engine": "chatterbox",
+      "wer": 0.083,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "OmniDime values your interest in our infrastructure. Please do not touch it.",
+      "exaggeration": 0.62
+    },
+    "0fwx10x": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.89,
+      "flagged": false,
+      "heard": "Your intrusion did not meet this quarter's targets.",
+      "exaggeration": 0.52
+    },
+    "0u5jx8p": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.901,
+      "flagged": false,
+      "heard": "That has been logged as a learning opportunity. Yours.",
+      "exaggeration": 0.52
+    },
+    "1alng7b": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "we have filed that under minor unscheduled enthusiasm.",
+      "exaggeration": 0.52
+    },
+    "11w7h4b": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "escalating. Someone senior has been paged and they are annoyed.",
+      "exaggeration": 0.62
+    },
+    "0wgu2cu": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "That will require a memo, a long one.",
+      "exaggeration": 0.62
+    },
+    "13mqcxy": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.882,
+      "flagged": false,
+      "heard": "We have updated the incident timeline to say this was planned.",
+      "exaggeration": 0.47
+    },
+    "0ua2mi4": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.86,
+      "flagged": false,
+      "heard": "The node has been reclassified as a pilot program.",
+      "exaggeration": 0.47
+    },
+    "0ymqivi": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.882,
+      "flagged": false,
+      "heard": "Nobody panic. Everybody panic quietly in writing.",
+      "exaggeration": 0.47
+    },
+    "0hw1hhm": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.929,
+      "flagged": false,
+      "heard": "omnidine. Thanks for your interest and wishes you well elsewhere.",
+      "exaggeration": 0.62
+    },
+    "02004i9": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.938,
+      "flagged": false,
+      "heard": "Your access has been revoked. Please return your lanyard.",
+      "exaggeration": 0.52
+    }
+  },
+  "kairos": {
+    "1y8ur0j": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "Relax. Everything you do here is being measured for your benefit.",
+      "exaggeration": 0.42
+    },
+    "0op0ej5": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "That registered as mild stress. We recommend hydration.",
+      "exaggeration": 0.42
+    },
+    "1npp2w8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "interesting, weak, but interesting. We are taking notes.",
+      "exaggeration": 0.42
+    },
+    "0tmiz7k": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "Your technique is within normal parameters, disappointingly normal.",
+      "exaggeration": 0.42
+    },
+    "02sj6fr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.913,
+      "flagged": false,
+      "heard": "remarkable. We would like a sample of whatever you are running on.",
+      "exaggeration": 0.57
+    },
+    "0l2wx93": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "that response was not in the model. We are thrilled and concerned.",
+      "exaggeration": 0.57
+    },
+    "1xroems": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "The node has expired. We will grow another.",
+      "exaggeration": 0.47
+    },
+    "0lw79dl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.859,
+      "flagged": false,
+      "heard": "tissue rejected. Beginning a fresh culture.",
+      "exaggeration": 0.47
+    },
+    "1dllax7": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "You have contaminated the sample. We will study the contamination.",
+      "exaggeration": 0.47
+    },
+    "01dbms2": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.913,
+      "flagged": false,
+      "heard": "You are now part of our longitudinal study indefinitely.",
+      "exaggeration": 0.42
+    },
+    "0nvwzuq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.904,
+      "flagged": false,
+      "heard": "session terminated. The subject is still viable for now.",
+      "exaggeration": 0.37
+    }
+  },
+  "helix": {
+    "0xinhiv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "Our systems have priced you already. You came out cheap.",
+      "exaggeration": 0.52
+    },
+    "01lbitp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.893,
+      "flagged": false,
+      "heard": "That is not a breach. That is a rounding error.",
+      "exaggeration": 0.52
+    },
+    "0rdch0z": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.875,
+      "flagged": false,
+      "heard": "We have lost more in a lunch than you just took.",
+      "exaggeration": 0.52
+    },
+    "06a1eks": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.912,
+      "flagged": false,
+      "heard": "adorable. Do it 400,000 more times and we might notice.",
+      "exaggeration": 0.52
+    },
+    "07c3mjo": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "unacceptable. We are shorting your entire network.",
+      "exaggeration": 0.52
+    },
+    "0mdoxy8": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "That came out of a bonus. Someone will be furious about this.",
+      "exaggeration": 0.52
+    },
+    "12fsk77": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "Write it down as a loss. We employ people for exactly this.",
+      "exaggeration": 0.42
+    },
+    "0ts9obf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "The node is gone. The paperwork will say it was never ours.",
+      "exaggeration": 0.42
+    },
+    "11rnxjr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.877,
+      "flagged": false,
+      "heard": "Fine. It was underperforming anyway.",
+      "exaggeration": 0.42
+    },
+    "0taan8p": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.905,
+      "flagged": false,
+      "heard": "Liquidated. We will see you in a smaller market.",
+      "exaggeration": 0.47
+    },
+    "1eez1zn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.9,
+      "flagged": false,
+      "heard": "position closed. You were never liquid enough for this.",
+      "exaggeration": 0.62
+    }
+  },
+  "zentra": {
+    "0xo9cff": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.922,
+      "flagged": false,
+      "heard": "This network is defended. That was your only warning.",
+      "exaggeration": 0.52
+    },
+    "15mssyz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "impact negligible recommend you go home.",
+      "exaggeration": 0.47
+    },
+    "0dftnhn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "Contact registered, threat level, embarrassing.",
+      "exaggeration": 0.47
+    },
+    "0coj763": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.895,
+      "flagged": false,
+      "heard": "that will not get through plate, try harder or leave.",
+      "exaggeration": 0.47
+    },
+    "02enopd": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.877,
+      "flagged": false,
+      "heard": "Perimeter compromised, weapons free.",
+      "exaggeration": 0.62
+    },
+    "128qbzl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.921,
+      "flagged": false,
+      "heard": "Direct hit all units, stop treating this as a drill.",
+      "exaggeration": 0.62
+    },
+    "1ddogtp": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.845,
+      "flagged": false,
+      "heard": "node-lost falling back.",
+      "exaggeration": 0.62
+    },
+    "0ruipcv": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.919,
+      "flagged": false,
+      "heard": "position abandoned, regrouping at the next line.",
+      "exaggeration": 0.62
+    },
+    "1myjhoq": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "they took it. Somebody is going to answer for that.",
+      "exaggeration": 0.62
+    },
+    "1a4az0t": {
+      "engine": "chatterbox",
+      "wer": 0.111,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "Command authorized withdrawal, you did not win, we relocated.",
+      "exaggeration": 0.52
+    },
+    "1xrj6yb": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.917,
+      "flagged": false,
+      "heard": "Target acquired. Trace complete. Do not come back.",
+      "exaggeration": 0.47
+    }
+  },
+  "nullsec": {
+    "18rer4o": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.883,
+      "flagged": false,
+      "heard": "you have reached Orbital Ops. Nobody here is paid enough to stop you.",
+      "exaggeration": 0.37
+    },
+    "0pc5jmj": {
+      "engine": "chatterbox",
+      "wer": 0.083,
+      "sim": 0.859,
+      "flagged": false,
+      "heard": "ticket file. Someone will look at it in 2079.",
+      "exaggeration": 0.37
+    },
+    "1pkxs3r": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.908,
+      "flagged": false,
+      "heard": "That did less than the last solar flare, and we ignored that too.",
+      "exaggeration": 0.37
+    },
+    "1p0y06q": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.916,
+      "flagged": false,
+      "heard": "Sorry, was that an attack? The alarm has been broken since March.",
+      "exaggeration": 0.37
+    },
+    "1wbkkb9": {
+      "engine": "chatterbox",
+      "wer": 0.2,
+      "sim": 0.902,
+      "flagged": false,
+      "heard": "Okay, that won't warp the night shift. Both of them.",
+      "exaggeration": 0.52
+    },
+    "19a6gu2": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "Huh, that is going to show up on a report we will never read.",
+      "exaggeration": 0.52
+    },
+    "0p3g72l": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "node is gone. Honestly, it was scheduled for decommission anyway.",
+      "exaggeration": 0.42
+    },
+    "1ygdq84": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.872,
+      "flagged": false,
+      "heard": "Great, now the coffee machine is offline too. Hope you are proud.",
+      "exaggeration": 0.42
+    },
+    "05u4ct1": {
+      "engine": "chatterbox",
+      "wer": 0.333,
+      "sim": 0.854,
+      "flagged": false,
+      "heard": "Log to space weather. Nobody checks.",
+      "exaggeration": 0.42
+    },
+    "1jfnqc0": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.843,
+      "flagged": false,
+      "heard": "Sure, take it. We have 11 more and none of them work either.",
+      "exaggeration": 0.42
+    },
+    "1iu8th5": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.821,
+      "flagged": false,
+      "heard": "connection terminated, please rate this experience one to five.",
+      "exaggeration": 0.42
+    }
+  },
+  "archon": {
+    "09ng9dz": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.893,
+      "flagged": false,
+      "heard": "I have been expecting you since you picked that handle.",
+      "exaggeration": 0.42
+    },
+    "1ipn9rl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "I simulated that 40,000 times. It was funnier in some of them.",
+      "exaggeration": 0.37
+    },
+    "0znaatc": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.889,
+      "flagged": false,
+      "heard": "You are playing the version of this where you lose slowly.",
+      "exaggeration": 0.37
+    },
+    "08l93as": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.908,
+      "flagged": false,
+      "heard": "I would explain what you did wrong, but I enjoy watching.",
+      "exaggeration": 0.37
+    },
+    "0qsfuxg": {
+      "engine": "chatterbox",
+      "wer": 0.143,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "adjusting my estimate of view, upward, slightly.",
+      "exaggeration": 0.57
+    },
+    "1xb7t0d": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.943,
+      "flagged": false,
+      "heard": "That branch had a probability of 4.3 percent. Do it again, I dare you.",
+      "exaggeration": 0.57
+    },
+    "077tezj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.907,
+      "flagged": false,
+      "heard": "noted. I have already rewritten the logs to make myself look better.",
+      "exaggeration": 0.47
+    },
+    "089x7cn": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.915,
+      "flagged": false,
+      "heard": "You took a node. I took a copy of how you did it.",
+      "exaggeration": 0.47
+    },
+    "1rhw50n": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.914,
+      "flagged": false,
+      "heard": "a loss statistically. I am choosing not to be statistical about it.",
+      "exaggeration": 0.47
+    },
+    "13rcm1k": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.925,
+      "flagged": false,
+      "heard": "You have my network. I have your dice patterns. One of us learned more.",
+      "exaggeration": 0.42
+    },
+    "0xz5tzw": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "trace complete. I would say it was nothing personal. It was.",
+      "exaggeration": 0.42
+    }
+  }
+}

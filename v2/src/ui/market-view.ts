@@ -1,9 +1,11 @@
 /**
  * The black market: a full scene between nodes, not a popup over the board.
  *
- * Offers are cards (click or 1–5 to buy). Below them is your rig, where the
- * cartridge row can be reordered and anything can be sold in SELL mode.
- * Leaving is one press: JACK IN (Space).
+ * Offers are cards (click or 1–5 to buy). The camera leans in over the rig
+ * dock, which shows through a window under the cards: a bought artifact drops
+ * into its bay right there, the row can be dragged into a new order, and in
+ * SELL mode anything you own can be clicked away. Your dice and abilities sit
+ * in the bottom bar. Leaving is one press: JACK IN (Space).
  */
 import type { Run } from '../engine/run';
 import { DICE } from '../engine/dice';
@@ -15,7 +17,7 @@ import { styleFor } from '../render/die-styles';
 import { drawText, wrap } from './pixel-font';
 import { Button, inRect, panel, type Rect } from './kit';
 import { KIND_COLORS, KIND_NAMES, detailLines, editionColor, infoFor } from './catalog-info';
-import { drawTooltip, RigView } from './rig-view';
+import { drawTooltip, RigView, type RigGeometry } from './rig-view';
 
 export interface MarketHooks {
   onBuy(index: number): void;
@@ -40,12 +42,17 @@ export class MarketView {
   readonly bSell: Button;
   readonly bLeave: Button;
 
-  constructor(private run: () => Run | null, private hooks: MarketHooks) {
+  /** `geo`: the dock now; `settled`: the dock once the market camera has arrived (layout uses it, so nothing jumps while the camera moves). */
+  constructor(
+    private run: () => Run | null, private hooks: MarketHooks, private geo: RigGeometry, private settled: () => Rect,
+    /** A rendered picture of an artifact's desk object, for its card. */
+    private icon?: (id: string, edition: string | null) => CanvasImageSource,
+  ) {
     this.rig = new RigView(run, {
       onReorder: () => hooks.onReorder(),
       onAbility: () => { /* abilities are not used in the market */ },
       onSell: (kind, id) => hooks.onSell(kind, id),
-    });
+    }, geo);
     this.bRefresh = new Button('REFRESH', () => hooks.onRefresh(), 'secondary', 'R', PAL.amber);
     this.bSell = new Button('SELL', () => this.toggleSell(), 'secondary', 'S', PAL.red);
     this.bLeave = new Button('JACK IN', () => hooks.onLeave(), 'primary', 'SPACE', PAL.lime);
@@ -77,11 +84,14 @@ export class MarketView {
   private layout(w: number, h: number, offers: Offer[]): void {
     const portrait = w < 540;
     const gap = portrait ? 6 : 8;
+    const dock = this.settled();
+    // Cards fill the space above the dock window, leaving a line for the RIG label.
+    const cardsBottom = Math.max(40 + 60, dock.y - 24);
     if (portrait && offers.length > 3) {
       // Two compact rows on narrow portrait screens so cards never clip off-edge.
       const cols = Math.ceil(offers.length / 2);
       const cw = Math.min(CARD_W, Math.floor((w - 20 - gap * (cols - 1)) / cols));
-      const ch = Math.min(CARD_H, 108);
+      const ch = Math.max(70, Math.min(108, Math.floor((cardsBottom - 40 - gap) / 2)));
       this.cards = offers.map((_, i) => {
         const row = i < cols ? 0 : 1;
         const col = row === 0 ? i : i - cols;
@@ -92,27 +102,12 @@ export class MarketView {
       });
     } else {
       const cw = offers.length ? Math.min(CARD_W, Math.floor((w - 20 - gap * (offers.length - 1)) / offers.length)) : CARD_W;
+      const ch = Math.max(80, Math.min(CARD_H, cardsBottom - 40));
       const total = offers.length * cw + Math.max(0, offers.length - 1) * gap;
       const x0 = Math.round((w - total) / 2);
-      this.cards = offers.map((_, i) => ({ x: x0 + i * (cw + gap), y: 40, w: cw, h: CARD_H }));
+      this.cards = offers.map((_, i) => ({ x: x0 + i * (cw + gap), y: 40, w: cw, h: ch }));
     }
-    const lastCardBottom = this.cards.reduce((m, r) => Math.max(m, r.y + r.h), 40 + CARD_H);
-    const rigY = Math.min(h - 118, lastCardBottom + (portrait ? 26 : 30));
-    this.rig.rail = { x: Math.round((w - Math.max(this.rig.railWidth, 1)) / 2), y: rigY };
-    const run = this.run();
-    const dice = run?.state.dice ?? [];
-    const dieY = rigY + 40;
-    const diceW = dice.length * 16 - 2;
-    const abilitiesW = (run?.state.abilities.length ?? 0) * 34;
-    if (portrait && abilitiesW && diceW + abilitiesW + 20 > w - 24) {
-      this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: Math.round((w - diceW) / 2) + i * 16, y: dieY + 4, w: 14, h: 14 } }));
-      this.rig.chips = { x: Math.round((w - abilitiesW) / 2), y: dieY + 28 };
-    } else {
-      const rowW = diceW + (abilitiesW ? abilitiesW + 20 : 0);
-      const rowX = Math.round((w - rowW) / 2);
-      this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: rowX + i * 16, y: dieY + 4, w: 14, h: 14 } }));
-      this.rig.chips = { x: rowX + diceW + 20, y: dieY };
-    }
+
     const by = h - 40;
     const leaveW = portrait ? 96 : 120;
     const refW = portrait ? 84 : 96;
@@ -120,7 +115,34 @@ export class MarketView {
     this.bLeave.layout(w - 12 - leaveW, by, leaveW, 30);
     this.bRefresh.layout(12, by, refW, 30);
     this.bSell.layout(12 + refW + 6, by, sellW, 30);
+
+    // Your dice and abilities: in the bottom bar between the buttons when they fit, else under the dock.
+    const run = this.run();
+    const dice = run?.state.dice ?? [];
+    const diceW = dice.length * 16 - 2;
+    const abilitiesW = (run?.state.abilities.length ?? 0) * 34;
+    const rowW = diceW + (abilitiesW ? abilitiesW + 20 : 0);
+    const barL = 12 + refW + 6 + sellW + 12;
+    const barR = w - 12 - leaveW - 12;
+    if (rowW <= barR - barL) {
+      const rowX = Math.round((barL + barR - rowW) / 2);
+      this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: rowX + i * 16, y: by + 10, w: 14, h: 14 } }));
+      this.rig.chips = { x: rowX + diceW + 20, y: by + 6 };
+    } else {
+      const dieY = dock.y + dock.h + 26;
+      if (abilitiesW && diceW + abilitiesW + 20 > w - 24) {
+        this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: Math.round((w - diceW) / 2) + i * 16, y: dieY + 4, w: 14, h: 14 } }));
+        this.rig.chips = { x: Math.round((w - abilitiesW) / 2), y: dieY + 32 };
+      } else {
+        const rowX = Math.round((w - rowW) / 2);
+        this.diceRects = dice.map((d, i) => ({ id: d.id, rect: { x: rowX + i * 16, y: dieY + 4, w: 14, h: 14 } }));
+        this.rig.chips = { x: rowX + diceW + 20, y: dieY };
+      }
+    }
   }
+
+  /** The bottom of the dock window: GHOST's Boot Camp box stays below it. */
+  get dockBottom(): number { const d = this.settled(); return d.y + d.h; }
 
   draw(ctx: CanvasRenderingContext2D, w: number, h: number, time: number): void {
     const run = this.run();
@@ -129,9 +151,21 @@ export class MarketView {
     const enter = Math.min(1, this.t * 4);
     this.layout(w, h, s.shop);
 
+    // Dim the room, but leave a window over the rig dock: the artifacts are the point.
+    const live = this.geo.dock();
+    const pad = 8;
+    const win = { x: Math.max(0, live.x - pad), y: Math.max(0, live.y - pad), w: Math.min(w, live.w + pad * 2), h: live.h + pad * 2 + 10 };
     ctx.fillStyle = `rgba(11,10,18,${(0.86 * enter).toFixed(2)})`;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, w, win.y);
+    ctx.fillRect(0, win.y + win.h, w, h - win.y - win.h);
+    ctx.fillRect(0, win.y, win.x, win.h);
+    ctx.fillRect(win.x + win.w, win.y, w - win.x - win.w, win.h);
+    ctx.fillStyle = `rgba(11,10,18,${(0.18 * enter).toFixed(2)})`;
+    ctx.fillRect(win.x, win.y, win.w, win.h);
     ctx.globalAlpha = enter;
+    ctx.fillStyle = PAL.gun2;
+    ctx.fillRect(win.x, win.y, win.w, 1);
+    ctx.fillRect(win.x, win.y + win.h - 1, win.w, 1);
     drawText(ctx, 'BLACK MARKET', 12, 10, { color: PAL.amber, scale: 2 });
     drawText(ctx, `${run.corp.name} · AFTER NODE ${s.node}`, 12, 27, { color: PAL.dust });
     drawText(ctx, `◆ ${s.scrap}`, w - 12, 10, { color: PAL.amber, scale: 2, align: 'right' });
@@ -140,10 +174,7 @@ export class MarketView {
     s.shop.forEach((offer, i) => this.drawCard(ctx, offer, this.cards[i], i, run));
     if (!s.shop.length) drawText(ctx, 'NOTHING LEFT TO SELL YOU.', w / 2, 90, { color: PAL.dust, align: 'center' });
 
-    // Your rig
-    const rigTop = this.rig.rail.y - 18;
-    ctx.fillStyle = PAL.gun2;
-    ctx.fillRect(12, rigTop - 4, w - 24, 1);
+    // Your rig: the dock shows through the window.
     this.rig.draw(ctx, time);
     this.diceRects.forEach(({ id, rect }, i) => {
       const die = s.dice.find(d => d.id === id);
@@ -172,7 +203,9 @@ export class MarketView {
 
     if (this.message && this.message.t < 2.5) {
       const a = this.message.t > 2 ? 1 - (this.message.t - 2) / 0.5 : 1;
-      drawText(ctx, this.message.text, w / 2, h - 56, { color: this.message.color, align: 'center', alpha: a });
+      // Just under the dock.
+      const d = this.geo.dock();
+      drawText(ctx, this.message.text, d.x + d.w / 2, d.y + d.h + 2, { color: this.message.color, align: 'center', alpha: a });
     }
     ctx.globalAlpha = 1;
 
@@ -207,10 +240,17 @@ export class MarketView {
     });
     drawText(ctx, KIND_NAMES[offer.kind], r.x + 5, y + 5, { color: KIND_COLORS[offer.kind], shadow: null });
     drawText(ctx, String(i + 1), r.x + r.w - 5, y + 5, { color: PAL.gun4, align: 'right', shadow: null });
-    // Icon: a die swatch, a cartridge, or a chip.
+    // Icon: the artifact's desk object, a die swatch, or a chip.
     const ix = r.x + 5;
     const iy = y + 16;
-    if (offer.kind === 'die') {
+    const pic = offer.kind === 'artifact' ? this.icon?.(offer.id, offer.edition ?? null) : undefined;
+    let nameX = r.x + 27;
+    if (pic) {
+      ctx.fillStyle = mix(PAL.void, info.color, 0.12);
+      ctx.fillRect(ix - 1, iy - 3, 28, 28);
+      ctx.drawImage(pic, ix, iy - 2, 26, 26);
+      nameX = r.x + 35;
+    } else if (offer.kind === 'die') {
       const st = styleFor(offer.id);
       ctx.fillStyle = st.edge; ctx.fillRect(ix, iy, 18, 18);
       ctx.fillStyle = st.body; ctx.fillRect(ix + 1, iy + 1, 16, 16);
@@ -220,16 +260,20 @@ export class MarketView {
       ctx.fillStyle = PAL.void; ctx.fillRect(ix + 2, iy + 3, 14, 9);
       drawText(ctx, info.label, ix + 9, iy + 4, { color: info.color, align: 'center', shadow: null });
     }
-    const nameLines = wrap(info.name, r.w - 32);
-    nameLines.slice(0, 2).forEach((l, k) => drawText(ctx, l, r.x + 27, iy + 1 + k * 9, { color: info.color }));
-    let ty = iy + 24;
+    const nameLines = wrap(info.name, r.x + r.w - 4 - nameX);
+    nameLines.slice(0, 2).forEach((l, k) => drawText(ctx, l, nameX, iy + 1 + k * 9, { color: info.color }));
+    let ty = iy + (pic ? 28 : 24);
     if (offer.edition && EDITIONS[offer.edition]) {
       const ec = editionColor(offer.edition);
       panel(ctx, { x: r.x + 5, y: ty - 2, w: r.w - 10, h: 11 }, { fill: mix(PAL.void, ec, 0.2), edge: ec, shadow: false });
       drawText(ctx, EDITIONS[offer.edition].name, r.x + r.w / 2, ty, { color: ec, align: 'center', shadow: null });
       ty += 13;
     }
-    wrap(info.desc, r.w - 10).slice(0, offer.edition ? 5 : 6).forEach((l, k) => drawText(ctx, l, r.x + 5, ty + k * 9, { color: PAL.dust, shadow: null }));
+    // As many lines as fit above the price (the tooltip has the rest).
+    const room = Math.max(1, Math.floor((y + r.h - 18 - ty) / 9));
+    const desc = wrap(info.desc, r.w - 10);
+    const lines = desc.length > room ? [...desc.slice(0, room - 1), desc[room - 1].replace(/\W*\w*$/, '') + '..'] : desc;
+    lines.forEach((l, k) => drawText(ctx, l, r.x + 5, ty + k * 9, { color: PAL.dust, shadow: null }));
     const priceColor = offer.sold ? PAL.gun4 : !afford ? PAL.red : PAL.amber;
     drawText(ctx, offer.sold ? 'SOLD' : `◆ ${offer.price}`, r.x + 5, y + r.h - 14, { color: priceColor, scale: 1 });
     if (!offer.sold && refusal && refusal !== 'scrap') {

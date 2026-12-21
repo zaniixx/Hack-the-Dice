@@ -13,7 +13,7 @@
   "speakers": {
     "antivirus": {
       "name": "DR. SCRUBB, PhD",
-      "voice_id": "",
+      "voice_id": "voice_tydfmfjskys3",
       "prebuilt_voice": "Puck",
       "voice_design": {
         "display_name": "DR. SCRUBB, PhD",
@@ -56,7 +56,7 @@
     },
     "encryption": {
       "name": "KEYMASTER 4096",
-      "voice_id": "",
+      "voice_id": "voice_yrtnqpoqmlch",
       "prebuilt_voice": "Charon",
       "voice_design": {
         "display_name": "KEYMASTER 4096",
@@ -99,7 +99,7 @@
     },
     "watchdog": {
       "name": "GOOD BOY",
-      "voice_id": "",
+      "voice_id": "voice_4jd1oqqrsokb",
       "prebuilt_voice": "Fenrir",
       "voice_design": {
         "display_name": "GOOD BOY",
@@ -142,7 +142,7 @@
     },
     "ratelimiter": {
       "name": "MS. THROTTLE",
-      "voice_id": "",
+      "voice_id": "voice_3trhu0lysozd",
       "prebuilt_voice": "Kore",
       "voice_design": {
         "display_name": "MS. THROTTLE",
@@ -185,7 +185,7 @@
     },
     "wraith": {
       "name": "VEX THE UNROUTABLE",
-      "voice_id": "",
+      "voice_id": "voice_mu6j4706pgxz",
       "prebuilt_voice": "Enceladus",
       "voice_design": {
         "display_name": "VEX THE UNROUTABLE",
@@ -228,7 +228,7 @@
     },
     "ransomware": {
       "name": "BIG LENNY",
-      "voice_id": "",
+      "voice_id": "voice_3zmpngfr09xj",
       "prebuilt_voice": "Algenib",
       "voice_design": {
         "display_name": "BIG LENNY",
@@ -271,7 +271,7 @@
     },
     "sandbox": {
       "name": "MOTHER",
-      "voice_id": "",
+      "voice_id": "voice_7r2w0eb28trz",
       "prebuilt_voice": "Achernar",
       "voice_design": {
         "display_name": "MOTHER",
@@ -314,7 +314,7 @@
     },
     "revenant": {
       "name": "LAZARUS.EXE",
-      "voice_id": "",
+      "voice_id": "voice_vege8xkab5fr",
       "prebuilt_voice": "Gacrux",
       "voice_design": {
         "display_name": "LAZARUS.EXE",
@@ -357,7 +357,7 @@
     },
     "ghost": {
       "name": "GHOST",
-      "voice_id": "",
+      "voice_id": "voice_s1zdsigrx0ip",
       "prebuilt_voice": "Schedar",
       "voice_design": {
         "display_name": "GHOST",
@@ -386,7 +386,7 @@
     },
     "omnidyne": {
       "name": "OMNIDYNE",
-      "voice_id": "",
+      "voice_id": "voice_kx8igc5bg2ps",
       "prebuilt_voice": "Zephyr",
       "voice_design": {
         "display_name": "OMNIDYNE",
@@ -406,7 +406,7 @@
     },
     "kairos": {
       "name": "KAIROS BIOTECH",
-      "voice_id": "",
+      "voice_id": "voice_1alzp2mzvu2a",
       "prebuilt_voice": "Vindemiatrix",
       "voice_design": {
         "display_name": "KAIROS BIOTECH",
@@ -426,7 +426,7 @@
     },
     "helix": {
       "name": "HELIX CAPITAL",
-      "voice_id": "",
+      "voice_id": "voice_59c3yi2adrcx",
       "prebuilt_voice": "Orus",
       "voice_design": {
         "display_name": "HELIX CAPITAL",
@@ -446,7 +446,7 @@
     },
     "zentra": {
       "name": "ZENTRA DEFENSE",
-      "voice_id": "",
+      "voice_id": "voice_lu239mz8mnws",
       "prebuilt_voice": "Alnilam",
       "voice_design": {
         "display_name": "ZENTRA DEFENSE",
@@ -466,7 +466,7 @@
     },
     "nullsec": {
       "name": "NULLSEC ORBITAL",
-      "voice_id": "",
+      "voice_id": "voice_a6hxfq68a4vz",
       "prebuilt_voice": "Zubenelgenubi",
       "voice_design": {
         "display_name": "NULLSEC ORBITAL",
@@ -486,7 +486,7 @@
     },
     "archon": {
       "name": "ARCHON AI",
-      "voice_id": "",
+      "voice_id": "voice_szv2h45jgigj",
       "prebuilt_voice": "Erinome",
       "voice_design": {
         "display_name": "ARCHON AI",

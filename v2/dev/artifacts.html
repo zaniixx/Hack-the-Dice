@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hack the Dice · artifact gallery</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0a12; overflow: hidden; }
+  canvas#game { display: block; position: fixed; inset: 0; image-rendering: pixelated; }
+  #panel { position: fixed; left: 8px; top: 8px; z-index: 2; font: 11px ui-monospace, monospace; color: #e8e2d0;
+           background: rgba(11,10,18,.82); border: 1px solid #3a3747; padding: 6px 8px; max-width: 460px; }
+  #panel button { font: 11px ui-monospace, monospace; background: #24222f; color: #e8e2d0; border: 1px solid #55516a;
+                  padding: 2px 6px; margin: 2px 2px 2px 0; cursor: pointer; }
+  #panel button:hover { border-color: #47e5ff; }
+  #panel button.on { border-color: #a6ff4d; color: #a6ff4d; }
+  #panel .row { margin: 3px 0; }
+  #panel b { color: #8f8aa0; font-weight: normal; margin-right: 4px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="panel">
+  <div class="row"><b>PAGE</b><button id="prev">◀</button><span id="page"></span><button id="next">▶</button>
+    <b>BAYS</b><button id="less">−</button><span id="bays"></span><button id="more">+</button>
+    <button id="market">MARKET CAMERA</button></div>
+  <div class="row"><b>EDITION</b><span id="editions"></span></div>
+  <div class="row"><b>MOTION</b><button id="pulse">PULSE ALL</button><button id="drop">RE-INSTALL</button><button id="sell">SELL ONE</button>
+    <button id="corp">CORP</button></div>
+</div>
+<script type="module" src="/src/dev/artifact-gallery.ts"></script>
+</body>
+</html>

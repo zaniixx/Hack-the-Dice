@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Run } from '../src/engine/run';
 import { BOSS_NODE, NODES_PER_SERVER, nodeHP } from '../src/engine/difficulty';
-import { BOSS_NAMES, bossFor, corpFor, corpName } from '../src/engine/world';
+import { BOSS_NAMES, bossFor, corpFor, corpName, corpOrder } from '../src/engine/world';
 import { BOSS_VOICES } from '../src/content/boss-voices';
 import { NodeMapView, buildServerTopology } from '../src/ui/node-map';
 
@@ -15,12 +15,9 @@ function runAt(server: number, node: number, seed = 'MAPTST', difficulty = 'pen-
 
 describe('buildServerTopology', () => {
   it('derives corp, boss, and 5 node HPs accurately across servers 1..4', () => {
-    const expectedCorps = [
-      { id: 'omnidyne', name: 'OMNIDYNE' },
-      { id: 'kairos', name: 'KAIROS BIOTECH' },
-      { id: 'helix', name: 'HELIX CAPITAL' },
-      { id: 'zentra', name: 'ZENTRA DEFENSE' },
-    ];
+    // The run meets the corps in its seed's shuffled order.
+    const order = corpOrder('TOPO42');
+    const expectedCorps = [1, 2, 3, 4].map(server => corpFor(server, order));
 
     for (let server = 1; server <= 4; server++) {
       const run = runAt(server, 1, 'TOPO42', 'black-hat');
@@ -47,7 +44,7 @@ describe('buildServerTopology', () => {
       const regularNames = topo.nodes.slice(0, 4).map(n => n.name);
       expect(new Set(regularNames).size).toBe(4);
       for (const name of regularNames) {
-        expect(corpFor(server).nodes).toContain(name);
+        expect(corpFor(server, order).nodes).toContain(name);
       }
       expect(topo.nodes[4].name).toBe(BOSS_NAMES[expectedBoss]);
     }
@@ -56,9 +53,10 @@ describe('buildServerTopology', () => {
   it('uses MK2+ suffix past the sixth corporation', () => {
     const run = runAt(7, 1, 'MKTEST');
     const topo = buildServerTopology(run);
-    expect(topo.corpId).toBe('omnidyne');
-    expect(topo.corpName).toBe(corpName(7));
-    expect(topo.corpName).toBe('OMNIDYNE MK2');
+    const order = corpOrder('MKTEST');
+    expect(topo.corpId).toBe(order[0]);
+    expect(topo.corpName).toBe(corpName(7, order));
+    expect(topo.corpName).toBe(`${corpFor(1, order).name} MK2`);
   });
 
   it('marks node states correctly on node 1, node 3, and node 5 boss', () => {

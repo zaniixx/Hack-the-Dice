@@ -122,6 +122,14 @@ export const sfx = {
     tone(base * Math.pow(1.059, Math.min(step, 24)), 0.07, { vol: 0.1 });
     if (kind === 'xmult') tone(base * 2 * Math.pow(1.059, Math.min(step, 24)), 0.1, { type: 'triangle', vol: 0.06, delay: 0.03 });
   },
+  /** A score counter catches fire (level 1..3): a low whoosh and a crackle, bigger each level. */
+  ignite(level: number) {
+    if (!throttled('ignite', 120)) return;
+    const l = Math.max(1, Math.min(3, level));
+    noise(0.35 + l * 0.12, { freq: 300, sweep: 4 + l * 2, q: 0.7, vol: 0.1 + l * 0.05, type: 'lowpass' });
+    noise(0.18, { freq: 3500, q: 2, vol: 0.04 + l * 0.02, delay: 0.08 });
+    noise(0.12, { freq: 5200, q: 3, vol: 0.03 + l * 0.015, delay: 0.2 });
+  },
   slam() {
     tone(110, 0.25, { type: 'square', vol: 0.25, slide: 0.5 });
     noise(0.2, { freq: 400, q: 0.8, vol: 0.3, type: 'lowpass' });

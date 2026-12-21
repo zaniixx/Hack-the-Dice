@@ -14,10 +14,10 @@ import { restFacesFor, solidForType } from '../physics/solids';
 import { PAL } from './palette';
 import { canvasTexture, paintRim, paintTrayFloor } from './painters';
 import { GLOW_LAYER, toon } from './bench/materials';
-import { BenchArtifacts } from './bench/artifacts';
+import { DOCK, ITEM_BOX, RigDock } from './bench/rig-dock';
 import { Bench, DESK_Y, corpVisualFor } from './bench/bench';
 import { Cable, type CableEnd } from './bench/cables';
-import { box, decal, label, Leds } from './bench/props';
+import { box, Leds } from './bench/props';
 import { Machine } from './machines/machine';
 import { MACHINE_BUILDERS, machineKind } from './machines/catalog';
 import { DieView, type RefusedReason } from './dice/die-view';
@@ -46,7 +46,8 @@ export class WorldScene {
   /** Where the machine stands, across the bench (its root sits on the desk). */
   static readonly MACHINE_POS = new THREE.Vector3(0, DESK_Y + Machine.CART_H, -7.3);
   readonly bench = new Bench();
-  private artifacts = new BenchArtifacts();
+  /** The rig dock on the far lip: installed artifacts stand in its bays. */
+  readonly dock = new RigDock();
   machine: Machine | null = null;
   private machineScreen: HTMLCanvasElement | null = null;
   private nodeCount = 0;
@@ -70,6 +71,10 @@ export class WorldScene {
   // clear of the HUD strip (top ~46 game px), at 16:9 and on wide phones.
   private camBase = new THREE.Vector3(0, 11, 13.5);
   private camLook = new THREE.Vector3(0, 1.4, -2.2);
+  private mktBase = new THREE.Vector3(0, 9.6, 9.0);
+  private mktLook = new THREE.Vector3(0, 2.4, -4.0);
+  private marketOn = false;
+  private marketBlend = 0;
   time = 0;
   /** Slow sideways camera drift, for the title screen. */
   drift = 0;
@@ -78,7 +83,7 @@ export class WorldScene {
     const s = this.scene;
     s.background = new THREE.Color('#2a2c38');
     s.add(this.bench.group);
-    s.add(this.artifacts.group);
+    s.add(this.dock.group);
 
     // Tray: a base slab, the floor, and four bevelled lips.
     const { hx, hz, wallHeight } = BOUNDS;
@@ -112,21 +117,9 @@ export class WorldScene {
       this.deckLeds.add(s, [-hx - 0.3, wallHeight + 0.02, -hz + 0.4 + i * 0.4], i < 2 ? PAL.lime : i < 4 ? PAL.cyan : PAL.amber,
         { size: [0.1, 0.06, 0.22], steady: i < 2, rate: 1 + i });
     }
-    // The deck's I/O module on the far lip: where the player's cables leave.
-    const io = new THREE.Group();
-    io.add(box(5.6, 0.5, 0.5, '#24222f', [0, 0, 0]));
-    io.add(box(5.62, 0.05, 0.52, PAL.gun3, [0, 0.24, 0]));
-    io.add(decal(1.5, 0.14, label('RIG-7 // DECK', PAL.bone, null), [-1.8, 0.1, 0.26]));
-    for (let i = 0; i < 8; i++) this.deckLeds.add(io, [0.2 + i * 0.28, 0.08, 0.26], i % 3 ? PAL.lime : PAL.amber, { size: [0.08, 0.06, 0.02] });
-    io.position.set(-0.4, wallHeight + 0.05, -hz - 0.72);
-    s.add(io);
-    const deckPort = (x: number, label2: string, plug: CableEnd['plug']): CableEnd => {
-      io.add(box(0.18, 0.14, 0.03, '#0b0a12', [x, -0.08, -0.26]));
-      io.add(decal(0.5, 0.1, label(label2, PAL.bone, null), [x, -0.08, -0.29], [0, Math.PI, 0]));
-      io.updateMatrixWorld(true);
-      return { p: new THREE.Vector3(x + -0.4, wallHeight + 0.05 - 0.08, -hz - 0.72 - 0.29), n: new THREE.Vector3(0, 0, -1), plug };
-    };
-    this.deck = { lan: deckPort(2.0, 'LAN', 'rj45'), console: deckPort(-1.0, 'CONSOLE', 'rj45'), usb: deckPort(-2.4, 'USB', 'usb') };
+    // The rig dock on the far lip doubles as the deck's I/O: the cables leave from its back.
+    const port = (p: { p: THREE.Vector3; n: THREE.Vector3 }, plug: CableEnd['plug']): CableEnd => ({ p: p.p.clone(), n: p.n.clone(), plug });
+    this.deck = { lan: port(this.dock.ports.lan, 'rj45'), console: port(this.dock.ports.console, 'rj45'), usb: port(this.dock.ports.usb, 'usb') };
 
     // Cables: deck → switch → machine MGMT (blue patch), deck → machine CONSOLE
     // (light-blue rollover), laptop → deck USB, switch power to the strip.
@@ -220,21 +213,135 @@ export class WorldScene {
       const dist = Math.max(22, wantHalfX / (0.95 * tanHalfH) + zNearOffset);
       this.camBase.copy(this.camLook).addScaledVector(dir, dist);
     }
-    this.camera.position.copy(this.camBase);
-    this.camera.lookAt(this.camLook);
     this.camera.updateProjectionMatrix();
+    this.solveMarketPose(aspect);
+    this.placeCamera();
   }
 
-  /** Sync physical 3D bench artifacts beside the dice tray to the installed rig. */
-  setArtifacts(ids: readonly string[], editions?: Record<string, string>): void {
-    this.artifacts.sync(ids, editions);
+  /**
+   * The market camera leans in over the rig dock: the dock spans most of the
+   * width and sits just under the offer cards (half-way down in landscape,
+   * a third of the way in portrait), so a bought artifact lands where the
+   * player is looking. Solved numerically per aspect, along the run view's
+   * own direction so the move reads as leaning in, not cutting away.
+   */
+  private solveMarketPose(aspect: number): void {
+    const portrait = aspect < 1;
+    const frame = portrait ? { top: 0.36, fitX: 0.95, maxH: 0.12 } : { top: 0.5, fitX: 0.84, maxH: 0.2 };
+    const cam = new THREE.PerspectiveCamera(this.camera.fov, aspect, 2, 75);
+    const dir = this.camBase.clone().sub(this.camLook).normalize();
+    const look = new THREE.Vector3(0, DOCK.top + 0.6, DOCK.z);
+    let dist = this.camBase.distanceTo(this.camLook) * 0.7;
+    const v = new THREE.Vector3();
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    for (let i = 0; i < 60; i++) {
+      cam.position.copy(look).addScaledVector(dir, dist);
+      cam.lookAt(look);
+      cam.updateMatrixWorld();
+      const right = v.set(DOCK.halfW, DOCK.top, DOCK.front).project(cam).x;
+      const top = v.set(0, DOCK.top + ITEM_BOX.height, DOCK.z).project(cam).y;
+      const bottom = v.set(0, DOCK.top, DOCK.front).project(cam).y;
+      const grow = Math.max(right / frame.fitX, (top - bottom) / 2 / frame.maxH);
+      dist *= 1 + (grow - 1) * 0.6;
+      look.y -= ((1 - top) / 2 - frame.top) * dist * tanHalf * 1.2;
+    }
+    this.mktLook.copy(look);
+    this.mktBase.copy(look).addScaledVector(dir, dist);
+  }
+
+  /** Lean in over the rig dock (the market) or sit back at the tray. */
+  setMarketView(on: boolean): void { this.marketOn = on; }
+
+  private placeCamera(): void {
+    const e = this.marketBlend * this.marketBlend * (3 - 2 * this.marketBlend);
+    const pos = this.camBase.clone().lerp(this.mktBase, e);
+    const look = this.camLook.clone().lerp(this.mktLook, e);
+    this.camera.position.set(pos.x + Math.sin(this.time * 0.22) * this.drift, pos.y, pos.z);
+    this.camera.lookAt(look);
+    this.camera.updateMatrixWorld();
+  }
+
+  /** Install the rig's artifacts on the dock; `slots` is how many bays it has. */
+  setArtifacts(ids: readonly string[], editions: Readonly<Record<string, string>> = {}, slots = 5): void {
+    this.dock.sync(ids, editions, slots);
+  }
+
+  /** An artifact pays out: it hops in its bay. */
+  pulseArtifact(id: string): void { this.dock.pulse(id); }
+
+  setRigHover(id: string | null): void { this.dock.setHover(id); }
+
+  /** The dice are out: clamp the artifacts in their bays until the next node. */
+  setRigLocked(locked: boolean): void { this.dock.setLocked(locked); }
+
+  /** Drag preview: artifact `from` follows the pointer's x; the others make room at `to`. */
+  setRigDrag(drag: { from: number; screenX: number; to: number } | null, vw: number, vh: number): void {
+    if (!drag) { this.dock.setDrag(null); return; }
+    const y = this.project(new THREE.Vector3(0, DOCK.top + 0.5, DOCK.z), vw, vh).y;
+    this.raycaster.setFromCamera(new THREE.Vector2((drag.screenX / vw) * 2 - 1, -(y / vh) * 2 + 1), this.camera);
+    const hit = new THREE.Vector3();
+    const ok = this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -DOCK.z), hit);
+    this.dock.setDrag({ from: drag.from, x: ok ? hit.x : 0, to: drag.to });
+  }
+
+  /** Screen rect (virtual px) of each installed artifact, in rig order: hover and drag targets. */
+  rigItemRects(vw: number, vh: number): { id: string; x: number; y: number; w: number; h: number }[] {
+    return this.dock.anchors().map(a => ({ id: a.id, ...this.boxRect(this.camera, a.p.x, a.scale, vw, vh) }));
+  }
+
+  /** Screen x of every bay centre, left to right (drop targets). */
+  rigBayCentres(vw: number, vh: number): number[] {
+    return this.dock.bayCentres().map(x => this.project(new THREE.Vector3(x, DOCK.top, DOCK.z), vw, vh).x);
+  }
+
+  /** The whole dock with room for its artifacts, on screen now, or once the market camera has arrived. */
+  rigDockRect(vw: number, vh: number, market = false): { x: number; y: number; w: number; h: number } {
+    let cam = this.camera;
+    if (market) {
+      cam = this.camera.clone();
+      cam.position.copy(this.mktBase);
+      cam.lookAt(this.mktLook);
+      cam.updateMatrixWorld();
+    }
+    const pts = [
+      [-DOCK.halfW, DOCK.top - 0.1, DOCK.front], [DOCK.halfW, DOCK.top - 0.1, DOCK.front],
+      [-DOCK.halfW, DOCK.top + ITEM_BOX.height, DOCK.z], [DOCK.halfW, DOCK.top + ITEM_BOX.height, DOCK.z],
+    ];
+    return this.rectOf(cam, pts, vw, vh);
+  }
+
+  /** Where an artifact is on screen (payout numbers fly from here). */
+  artifactScreenPos(id: string, vw: number, vh: number): { x: number; y: number } | null {
+    const a = this.dock.anchors().find(x => x.id === id);
+    return a ? this.project(a.p.clone().add(new THREE.Vector3(0, ITEM_BOX.height * a.scale * 0.7, 0)), vw, vh) : null;
+  }
+
+  private boxRect(cam: THREE.Camera, x: number, scale: number, vw: number, vh: number) {
+    const hw = ITEM_BOX.halfW * scale;
+    const hd = ITEM_BOX.halfD * scale;
+    const top = DOCK.top + ITEM_BOX.height * scale;
+    const pts: number[][] = [];
+    for (const dx of [-hw, hw]) for (const dz of [-hd, hd]) for (const y of [DOCK.top, top]) pts.push([x + dx, y, DOCK.z + dz]);
+    return this.rectOf(cam, pts, vw, vh);
+  }
+
+  private rectOf(cam: THREE.Camera, pts: number[][], vw: number, vh: number) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const v = new THREE.Vector3();
+    for (const [x, y, z] of pts) {
+      v.set(x, y, z).project(cam);
+      const sx = (v.x * 0.5 + 0.5) * vw;
+      const sy = (-v.y * 0.5 + 0.5) * vh;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    return { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) };
   }
 
   /** Shift bench accent lighting, wall sign, and switch glow to match the active corporation. */
   setCorpTheme(corpId: string): void {
     const theme = corpVisualFor(corpId);
     this.bench.setCorpTheme(theme);
-    this.artifacts.setAccent(theme.glow);
+    this.dock.setAccent(theme.glow);
     this.hemiLight.color.set(theme.hemiSky);
     this.hemiLight.groundColor.set(theme.hemiGround);
     this.keyLight.color.set(theme.key);
@@ -457,8 +564,9 @@ export class WorldScene {
 
   update(dt: number): void {
     this.time += dt;
-    this.camera.position.set(this.camBase.x + Math.sin(this.time * 0.22) * this.drift, this.camBase.y, this.camBase.z);
-    this.camera.lookAt(this.camLook);
+    this.marketBlend += ((this.marketOn ? 1 : 0) - this.marketBlend) * Math.min(1, dt * 4.5);
+    if (Math.abs(this.marketBlend - (this.marketOn ? 1 : 0)) < 0.001) this.marketBlend = this.marketOn ? 1 : 0;
+    this.placeCamera();
     this.glowLight.intensity += (1.5 + 5 * this.integrity - this.glowLight.intensity) * Math.min(1, dt * 4);
     // The machine watches the dice: hand it their centre.
     let focus: THREE.Vector3 | undefined;
@@ -469,7 +577,7 @@ export class WorldScene {
     }
     this.machine?.update(dt, focus);
     this.bench.update(dt);
-    this.artifacts.update(dt);
+    this.dock.update(dt);
     this.deckLeds.update(this.time, dt);
     for (const c of Object.values(this.cables)) c.update(dt);
 

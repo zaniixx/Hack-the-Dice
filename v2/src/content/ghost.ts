@@ -67,7 +67,7 @@ export const GHOST: GhostVoice = {
     'reroll.nudge': ['REROLL, next to the big button. You only get a few per execute, so they\'re worth something.'],
     'reroll.done': ['Three sixes. That\'s a combo, the game tags it for you. Combos pay extra.'],
 
-    execute: ['EXECUTE. Dice pay out left to right, Bits stack up, then Bits times Mult hits the wall. Watch the numbers.'],
+    execute: ['EXECUTE. Dice pay out left to right, Bits stack up, then Bits times Mult hits the wall. You only see the damage when it lands.'],
     'execute.nudge': ['EXECUTE. Big button. Then just watch.'],
     'execute.done': ['Bits times Mult. That\'s the whole job. Everything else is making those two numbers bigger.'],
 
@@ -83,13 +83,16 @@ export const GHOST: GhostVoice = {
     'mult.done': ['Felt that? One die of Mult beat three dice of Bits. Remember that feeling.'],
 
     order: [
-      'I put two artifacts in your rig. Wrong way round. On purpose. They fire left to right.',
-      'Drag BOTNET to the left of QUANTUM CORE and watch the preview.',
+      'See the dock behind your tray? Artifacts stand there, one per bay. They fire left to right, bay by bay.',
+      'I put two in the wrong way round. On purpose. Drag BOTNET to the left of QUANTUM CORE before you roll.',
     ],
-    'order.nudge': ['Grab BOTNET. Drag it left. The preview will tell you I\'m right.'],
-    'order.done': ['Same parts, bigger hit. Plus Mult first, then times Mult. Always check the preview.'],
+    'order.nudge': ['Order first, dice second. Grab BOTNET off the dock and drag it left. The dock locks once you roll.'],
+    'order.done': ['Plus Mult first, then times Mult. Set the order before a node\'s first roll, or in the market. After that it\'s locked in.'],
 
-    market: ['Market. Scrap buys gear. Three kinds: dice, abilities, artifacts. Pick one.'],
+    market: [
+      'Market. Scrap buys gear. Three kinds: dice, abilities, artifacts. Pick one.',
+      'An artifact needs an empty bay on your dock. Count the bays. Full dock, sell one first.',
+    ],
     'market.nudge': ['Anything. Pick anything. You can\'t take scrap with you when you\'re traced.'],
     'market.done': ['Good pick. Probably. We\'ll find out.'],
 
@@ -127,7 +130,7 @@ export const GHOST: GhostVoice = {
       'Traced. Happens to everyone. Happens to you a lot.',
     ],
     marketIdle: ['Spend it. Scrap in your pocket doesn\'t breach anything.'],
-    lastExecute: ['Last execute. Make the preview say lethal or make your peace.'],
+    lastExecute: ['Last execute. Make it count or make your peace.'],
 
     // ---- After each boss intro: what GHOST knows about them -------------------
     'boss.antivirus': ['SCRUBB. Signature-based, older than you. Quarantines one die every roll, at random. Roll more than you need.'],

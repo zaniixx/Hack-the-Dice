@@ -67,9 +67,10 @@ export interface BootHudBox {
 
 /**
  * Compute GHOST's HUD box geometry for Boot Camp, keeping it clear of the
- * skip button, market cards (y = 40..164), bottom rig (y >= vh - 86), and
- * bottom market buttons (y >= vh - 44) across desktop, narrow, and portrait
- * screens.
+ * skip button, market cards and the rig dock window under them (in the
+ * market, `top` is the bottom of that window), the bottom HUD (y >= vh - 86),
+ * and bottom market buttons (y >= vh - 44) across desktop, narrow, and
+ * portrait screens.
  */
 export function bootHudLayout(opts: {
   vw: number;
@@ -90,10 +91,10 @@ export function bootHudLayout(opts: {
       : Math.max(140, Math.min(250, Math.floor(vw / 2) - 64));
   const x = narrow ? Math.round((vw - w) / 2) : vw - w - margin;
 
-  // Vertical safe band: never collide with market cards (y <= 164) or the
-  // centered skip button (y = 44..58 in combat) at the top, nor the bottom rig
-  // (RIG label at vh - 83) or market action bar (buttons at vh - 40) below.
-  const minTop = inMarket ? 168 : narrow ? Math.max(top, 60) : Math.max(top, 46);
+  // Vertical safe band: never collide with market cards and the dock window
+  // (above `top` in the market) or the centered skip button (y = 44..58 in
+  // combat) at the top, nor the bottom HUD or market action bar below.
+  const minTop = inMarket ? Math.max(168, top) : narrow ? Math.max(top, 60) : Math.max(top, 46);
   const maxBottom = inMarket ? Math.max(minTop + 40, vh - 44) : Math.max(minTop + 40, vh - 86);
   const availH = Math.max(30, maxBottom - (minTop + 10));
   const maxLines = Math.max(1, Math.floor((availH - 22) / 9));
@@ -186,7 +187,8 @@ export class BootCamp {
       case 'keep': ok = action === 'lock'; break;
       case 'reroll': ok = action === 'reroll' || action === 'lock'; break;
       case 'execute': ok = action === 'execute' || action === 'lock'; break;
-      case 'order': ok = action === 'reorder' || action === 'lock' || action === 'roll' || (action === 'execute' && s.artifacts[0] === 'botnet'); break;
+      // The rig locks at the first roll, so the order has to be fixed before rolling.
+      case 'order': ok = action === 'reorder' || (s.artifacts[0] === 'botnet' && action !== 'sell' && action !== 'refresh'); break;
       case 'market': ok = action === 'buy' || (action === 'leave' && s.shop.some(o => o.sold)); break;
       case 'graduate': ok = false; break;
       default: ok = action !== 'sell' && action !== 'refresh'; break;

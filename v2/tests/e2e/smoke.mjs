@@ -61,7 +61,7 @@ const dbg = page => page.evaluate(() => {
     phase: d.state?.phase ?? null, busy: d.busy, overlay: d.overlay, screen: d.screen,
     node: d.state?.node, boss: d.state?.enemy.boss ?? null,
     dice: d.state?.dice.map(x => ({ id: x.id, type: x.type, v: x.scoringValue })) ?? [],
-    boot: d.boot, scene: d.scene, modal: d.modal, devOpen: d.devOpen, devTab: d.devTab, timeScale: d.timeScale, order: d.order, rail: d.rail, scale: d.scale, hp: d.state?.enemy.hp,
+    boot: d.boot, scene: d.scene, modal: d.modal, devOpen: d.devOpen, devTab: d.devTab, timeScale: d.timeScale, order: d.order, rig: d.rig, bays: d.bays, scale: d.scale, hp: d.state?.enemy.hp,
     locked: d.state?.dice.filter(x => x.locked).map(x => x.id) ?? [],
     scrap: d.state?.scrap ?? 0, shop: d.state?.shop?.length ?? 0, artifacts: d.state?.artifacts ?? [], abilities: d.state?.abilities ?? [],
     faces: [...d.faces.entries()],
@@ -154,6 +154,59 @@ try {
     s = await until(page, x => x.node === 2 && !x.overlay && x.phase === 'ready');
     check('leaving the market loads node 2', s.node === 2 && s.phase === 'ready');
     check('breach flow has no errors', errors.length === 0, errors.join(' | '));
+    await page.close();
+  }
+
+  // 3b. The rig dock: artifacts stand in its bays left to right; drag to reorder; sell by clicking the object.
+  {
+    const { page, errors } = await open('?play&artifacts=botnet,quantum,overclock&seed=E2ERIG');
+    await page.waitForTimeout(700);
+    let s = await dbg(page);
+    const xs = s.rig.map(r => r.x);
+    check('rig dock: one object per artifact, left to right', s.rig.map(r => r.id).join() === 'botnet,quantum,overclock' && xs[0] < xs[1] && xs[1] < xs[2], JSON.stringify(s.rig));
+    check('rig dock: a bay per artifact slot', s.bays.length === 5, `${s.bays.length} bays`);
+    const k = s.scale;
+    const ov = s.rig[2];
+    await page.mouse.move((ov.x + ov.w / 2) * k, (ov.y + ov.h / 2) * k);
+    await page.mouse.down();
+    await page.mouse.move((s.bays[0] - 6) * k, (ov.y + ov.h / 2) * k, { steps: 10 });
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: join(out, '03c-rig-drag.png') });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    s = await dbg(page);
+    check('rig dock: dragging an object to bay 1 reorders the rig', s.artifacts.join() === 'overclock,botnet,quantum', `[${s.artifacts}]`);
+    await page.keyboard.press('Space');
+    await until(page, x => x.phase === 'manip' && !x.busy);
+    {
+      const r = await dbg(page);
+      const last = r.rig[2];
+      await page.mouse.move((last.x + last.w / 2) * k, (last.y + last.h / 2) * k);
+      await page.mouse.down();
+      await page.mouse.move((r.bays[0] - 6) * k, (last.y + last.h / 2) * k, { steps: 10 });
+      await page.mouse.up();
+      await page.waitForTimeout(250);
+      const after = await dbg(page);
+      check('rig dock: the rig is locked once the dice are out', after.artifacts.join() === 'overclock,botnet,quantum', `[${after.artifacts}]`);
+    }
+    await page.keyboard.press('F2');
+    await page.keyboard.press('Space');
+    await until(page, x => x.overlay === 'breach');
+    await page.keyboard.press('Space');
+    await until(page, x => x.overlay === 'market');
+    await page.waitForTimeout(1200); // the camera leans in over the dock
+    s = await dbg(page);
+    await page.keyboard.press('s');
+    const q = s.rig.find(r => r.id === 'quantum');
+    await page.mouse.move((q.x + q.w / 2) * k, (q.y + q.h / 2) * k);
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: join(out, '03d-market-sell.png') });
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    s = await dbg(page);
+    check('rig dock: in sell mode, clicking an object sells it', !s.artifacts.includes('quantum') && s.rig.every(r => r.id !== 'quantum'), `[${s.artifacts}]`);
+    check('rig dock flow has no errors', errors.length === 0, errors.join(' | '));
     await page.close();
   }
 
@@ -253,22 +306,25 @@ try {
     await page.keyboard.press('Space');
     s = await until(page, x => x.overlay === 'breach');
     await page.keyboard.press('Space');
-    // node 3: order. Executing in the wrong order is refused until BOTNET moves left.
+    // node 3: order. The rig locks at the first roll, so rolling is refused until BOTNET moves left.
     s = await until(page, x => x.node === 3 && x.phase === 'ready' && !x.overlay); await at();
-    await page.keyboard.press('Space'); s = await until(page, x => x.phase === 'manip' && !x.busy);
-    await page.keyboard.press('Space'); await page.waitForTimeout(300);
+    await page.keyboard.press('Space'); await page.waitForTimeout(400);
     s = await dbg(page);
-    check('boot camp: execute blocked while the rig is wrong', s.phase === 'manip' && s.artifacts[0] === 'quantum');
+    check('boot camp: rolling is refused while the rig is wrong', s.phase === 'ready' && s.artifacts[0] === 'quantum', `phase ${s.phase}`);
     await page.screenshot({ path: join(out, '08-bootcamp-order.png') });
+    // The rig is physical: drag BOTNET's desk object from bay 2 onto bay 1.
     const k = s.scale;
-    const cart = i => ({ x: (s.rail.x + i * 34 + 15) * k, y: (s.rail.y + 11) * k });
-    await page.mouse.move(cart(1).x, cart(1).y);
+    const item = s.rig.find(r => r.id === 'botnet');
+    check('boot camp: artifacts stand on the rig dock', !!item && s.rig.length === s.artifacts.length, JSON.stringify(s.rig));
+    await page.mouse.move((item.x + item.w / 2) * k, (item.y + item.h / 2) * k);
     await page.mouse.down();
-    await page.mouse.move(cart(0).x - 10 * k, cart(0).y, { steps: 8 });
+    await page.mouse.move((s.bays[0] - 6) * k, (item.y + item.h / 2) * k, { steps: 10 });
+    await page.waitForTimeout(150);
     await page.mouse.up();
     await page.waitForTimeout(300);
     s = await dbg(page); await at();
     check('boot camp: dragging BOTNET left reorders the rig', s.artifacts[0] === 'botnet', `[${s.artifacts}]`);
+    await page.keyboard.press('Space'); await until(page, x => x.phase === 'manip' && !x.busy);
     await page.keyboard.press('Space');
     s = await until(page, x => x.overlay === 'breach');
     check('boot camp: the right order breaches', s.overlay === 'breach');
@@ -395,7 +451,30 @@ try {
     await page.close();
   }
 
-  // 7. Phone landscape layout
+  // 6g. A run edited with the dev tools stays unranked across save and CONTINUE
+  {
+    const { page, errors } = await open('');
+    await page.keyboard.press('Space'); // JACK IN
+    await until(page, x => x.screen === 'run' && x.phase === 'ready' && !x.busy);
+    let ranked = await page.evaluate(() => window.__htd.debug().ranked);
+    check('a fresh run is ranked', ranked === true);
+    await page.waitForFunction(() => window.__htd.devExec('help') !== '', null, { timeout: 10000 });
+    await page.evaluate(() => window.__htd.devExec('scrap 999'));
+    ranked = await page.evaluate(() => window.__htd.debug().ranked);
+    check('dev edits unrank the run', ranked === false);
+    await page.keyboard.press('Space'); // roll, so the run is saved after the edit
+    await until(page, x => x.phase === 'manip' && !x.busy);
+    await page.reload();
+    await page.waitForFunction(() => window.__htd); await page.waitForTimeout(600);
+    await page.keyboard.press('c'); // CONTINUE
+    await until(page, x => x.screen === 'run', 8000);
+    ranked = await page.evaluate(() => window.__htd.debug().ranked);
+    check('a dev-edited run stays unranked after CONTINUE', ranked === false, `ranked=${ranked}`);
+    check('save/continue has no errors', errors.length === 0, errors.join(' | '));
+    await page.close();
+  }
+
+    // 7. Phone landscape layout
   {
     const { page, errors } = await open('?play', { width: 844, height: 390 }, 3);
     await page.keyboard.press('Space');

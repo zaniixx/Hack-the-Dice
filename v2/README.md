@@ -70,7 +70,9 @@ to this server's boss, **F8** debug readout.
 **Dev pages** (dev server): `/dev/dice.html` every die shape with a face
 check, `/dev/bosses.html` every boss's face, terminal beats, stories, replies,
 intro/outro scenes and rematch memory, `/dev/audio.html` music moods, SFX,
-ambience and voice lines.
+ambience and voice lines, `/dev/artifacts.html` all 27 artifacts as desk
+objects in the rig dock, with every edition, bay count, payout pulse and the
+market camera.
 
 **The terminal** runs live on the laptop on your bench; speech appears as
 captions over the table. Press **Tab** (or click **TERMINAL**) to open the full
@@ -90,6 +92,36 @@ npm run voices -- --dry-run            # what would render, and its character co
 npm run voices -- --sample             # first intro line per boss (~600 chars)
 npm run voices -- --speaker wraith     # one whole character
 ```
+
+## Voices on your own GPU (free, local)
+
+`tools/voices-local.ts` renders the same lines on this computer with
+[Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT). Each speaker is
+cloned from the Gemini clip pinned in `tools/local-tts/refs.json`, and the
+cast's Gemini style words drive Chatterbox's emotion dial. Every line is
+rendered as several takes. Whisper transcribes each take, and the clearest take
+that sounds most like the reference is kept. Lines the check still doubts are
+flagged.
+
+One-time setup (about 12 GB; picks the PyTorch build for your GPU; tested on an
+RX 6800 with AMD's ROCm preview for Windows):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\local-tts\setup.ps1
+```
+
+```sh
+npm run voices:local -- --review --sample 2   # A/B page next to Gemini; game untouched
+npm run voices:local -- --speaker wraith      # one character into public/voice/
+npm run voices:local                          # every missing line (~2 h on an RX 6800)
+npm run voices:local -- --redo-flagged        # re-roll the clips the check flagged
+npm run voices:gemini -- --replace-local=flagged   # or send just those to Gemini
+npm run voices:local -- --remove              # undo: drop every local clip from the game
+```
+
+Gemini clips are never overwritten. Every local clip is listed with its scores
+in `tools/local-tts/rendered.json`, so `--replace-local` can hand any of them
+to Gemini later.
 
 ## Layout
 

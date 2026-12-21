@@ -12,7 +12,7 @@ import { onNodeStart } from '../engine/bosses';
 import { BOSS_NODE, nodeHP } from '../engine/difficulty';
 import { STICKY_NOTE_SCALE } from '../engine/rules';
 import { Run } from '../engine/run';
-import { CORPS } from '../engine/world';
+import { CANONICAL_CORPS, CORPS } from '../engine/world';
 import { BOSS_VOICES } from '../content/boss-voices';
 import { CONTRACTS, CONTRACT_BY_ID, contractById, type ContractNodeSpec, type StoryContract } from '../content/contracts';
 import { GHOST } from '../content/ghost';
@@ -267,6 +267,8 @@ export class StoryRunner {
     const spec = this.currentNode;
     // Clear any notices produced by Run.beginNode()'s default random boss roll.
     run.takeNotices();
+    // Contracts address corps by catalog position, so a story run keeps the catalog order.
+    s.corps = [...CANONICAL_CORPS];
     s.server = corpServerIndex(this.contract.corpId);
     s.node = this.nodeIndex + 1;
     const max = contractNodeHP(this.contract, this.nodeIndex, s.artifacts.includes('stickynote'));

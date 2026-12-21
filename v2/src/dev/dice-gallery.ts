@@ -244,7 +244,7 @@ let last = performance.now();
 let clock = 0;
 const ui = pipe.ui;
 function frame(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   clock += dt;
   drawScreens(clock, dt);

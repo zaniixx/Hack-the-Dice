@@ -16,6 +16,7 @@
  *   leaking ─drainLeak / resolveLeak→ breached | traced
  *   breached ─advance (banks scrap, stacks, wear, migrates after node 5)→ shop
  *   shop ─(buy · sell · refreshShop · moveArtifact)→ leaveShop → ready (next node)
+ *   (moveArtifact also works on a node before its first roll; see canReorder)
  *
  * Boss rules that visibly fire are queued as Notices; the app drains them with
  * `takeNotices()` after any call and hands them to the dialogue director.
@@ -34,7 +35,7 @@ import {
 } from './rules';
 import { runScore } from './score';
 import { computeExecute } from './scoring';
-import { BOSS_NAMES, bossFor, corpFor } from './world';
+import { BOSS_NAMES, CANONICAL_CORPS, bossFor, corpFor, corpOrder } from './world';
 import type { Die, ExecuteResult, Notice, Offer, Phase, RefusalReason, RunState } from './types';
 
 /** Moments worth reacting to (boss barks, music, hints). */
@@ -182,7 +183,7 @@ export class Run {
     this.tools = Rng.stream(seed, 'tools');
     this.state = {
       seed, difficulty,
-      server: 1, node: 1,
+      server: 1, corps: corpOrder(seed), node: 1,
       scrap: opts.scrap ?? diff.startingScrap,
       dice: [],
       artifacts: [...(opts.artifacts ?? [])].filter(id => ARTIFACTS[id]),
@@ -205,7 +206,7 @@ export class Run {
   }
 
   get difficulty() { return difficultyOf(this.state.difficulty); }
-  get corp() { return corpFor(this.state.server); }
+  get corp() { return corpFor(this.state.server, this.state.corps); }
   /** The protocol guarding this node, or null. */
   get boss(): (BossDef & { id: string }) | null {
     const id = this.state.enemy.boss;
@@ -716,7 +717,18 @@ export class Run {
    * Move the artifact in slot `from` to slot `to`. Order is worth real damage,
    * so it is the player's to arrange at any time (the preview re-runs on it).
    */
+  /**
+   * The artifact row can be rearranged in the market, or on a node before its
+   * first roll. Once the dice are out it is locked in until the next node: you
+   * commit to an order before you see what you are working with.
+   */
+  get canReorder(): boolean {
+    const s = this.state;
+    return s.phase === 'shop' || (s.phase === 'ready' && !s.rolledOnce);
+  }
+
   moveArtifact(from: number, to: number): boolean {
+    if (!this.canReorder) return false;
     const a = this.state.artifacts;
     if (from < 0 || from >= a.length || to < 0 || to >= a.length || from === to) return false;
     const [id] = a.splice(from, 1);
@@ -767,6 +779,8 @@ export class Run {
     st.artifacts = st.artifacts.filter(id => ARTIFACTS[id]);
     st.abilities = (st.abilities ?? []).filter(id => ABILITIES[id]);
     st.editions = Object.fromEntries(Object.entries(st.editions ?? {}).filter(([id, ed]) => st.artifacts.includes(id) && EDITIONS[ed]));
+    // Saves from before the shuffle keep the catalog order they were playing.
+    if (!Array.isArray(st.corps) || !st.corps.length) st.corps = [...CANONICAL_CORPS];
     st.shop = (st.shop ?? []).filter(o => !!(o.kind === 'artifact' ? ARTIFACTS : o.kind === 'die' ? DICE : ABILITIES)[o.id]);
     Object.assign(run.state, st);
     run.rolls.restore(saved.rng.dice);

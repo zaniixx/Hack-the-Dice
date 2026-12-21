@@ -56,8 +56,8 @@ const DIFF_COLORS: Record<string, string> = {
 export function buildServerTopology(run: Run): ServerTopology {
   const s = run.state;
   const server = s.server;
-  const corp = corpFor(server);
-  const cName = corpName(server);
+  const corp = corpFor(server, s.corps);
+  const cName = corpName(server, s.corps);
   const corpVoice = CORP_VOICES[corp.id];
   const bossId = s.node === BOSS_NODE && s.enemy.boss
     ? s.enemy.boss
@@ -216,7 +216,7 @@ export class NodeMapView {
     this.actionBtn.pressed = false;
 
     const s = run.state;
-    this.fromCorp = fromCorp ?? (s.server > 1 ? corpName(s.server - 1) : corpName(1));
+    this.fromCorp = fromCorp ?? (s.server > 1 ? corpName(s.server - 1, s.corps) : corpName(1, s.corps));
 
     const corp = corpFor(s.server);
     const event: CorpEvent = mode === 'migrate' || s.node === 1 ? 'greet' : 'breach';

@@ -24,6 +24,8 @@ What makes it more than a dice toy, all kept:
 - **The ordered artifact row.** Artifacts resolve one slot at a time, left to
   right, so a +Mult artifact is only multiplied by ×Mult artifacts to its right.
   It is the best decision in the game because it can be got wrong.
+  The order is a commitment: it can change in the market or before a node's
+  first roll, never with the dice already on the table (Run.canReorder).
 - **Strange dice.** Mirror, Chrono, Coin, Lego, AA Battery, Chewed Gum — each
   bends a rule instead of being a bigger number.
 - **Bosses that break one rule each**, shuffled per seed.
@@ -47,9 +49,12 @@ What makes it more than a dice toy, all kept:
 
 1. **Dice are physical.** They tumble, clack, settle, glow when locked, and
    launch at the firewall. Every interaction with a die has weight.
-2. **Cause → effect is always visible.** A live damage preview, payouts that
-   fly from their source, and an artifact row that re-previews the instant it
-   is reordered.
+2. **Cause → effect is always visible, the hit is a reveal.** Live BITS and
+   MULT while dice are on the table, an artifact row that re-previews them the
+   instant it is reordered, payouts that fly from their source. The damage
+   itself stays hidden (DAMAGE ???) until EXECUTE: that is the suspense.
+   Counters catch fire when they get big for the server (smoulder, blaze,
+   inferno), measured each on its own, never against the kill.
 3. **Native, not web.** Fixed virtual resolution, integer-scaled pixels, one
    render surface, gamepad-style focus, no page scroll, no selection, no
    loading-spinner energy.
@@ -97,15 +102,29 @@ The colour tells you what a number is before you read it.
 
 An intimate tabletop. The player sits at a **lit workbench**, not in a void:
 a warm overhead task lamp, a visible back wall (pegboard with tools, a patch
-panel, cable spools, stickers), and desk clutter that belongs to the trade (a
-multimeter, a soldering stand, an RFID reader, a spare single-board computer,
-an energy drink, sticky notes). Mid-tones stay readable; it is late-night,
+panel, cable spools, stickers), and a little clutter that belongs to the
+trade (a soldering stand, an RFID reader, a cable spool, password sticky notes
+up on the pegboard). Nothing loose on the bench top may look like a
+cyberartifact: those stand only in the rig dock. Mid-tones stay readable; it is late-night,
 not pitch black. The influence is the tabletop indie game (one opponent
 across the table, physical objects you can touch, tension in a small space),
 but nothing is copied from any specific game.
 
 - **The deck**: the player's dice tray, a matte rig with raised lips and
   recessed traces that pulse on a hit.
+- **The rig dock**: an expansion bus along the tray's far lip. Every
+  installed cyberartifact stands in one of its bays as a physical object made
+  from what its name or ability says (PARITY CHECK is a balance scale, TROJAN
+  HORSE a wooden horse with a USB tail, KERNEL PANIC a red button under a flip
+  cover, ZERO DAY a desk calendar stuck on 0). There is one bay per artifact
+  slot, so capacity is visible: empty bays are dark sockets at the right end,
+  a bay a NEGATIVE artifact brought is trimmed violet, and the row reads left
+  to right in resolution order (chevrons between bays). No text labels on the
+  dock: Boot Camp teaches the order and the bay count.
+  Editions dress the object: encrypted (a cyan scan ring), overclocked (amber
+  heat fins), prismatic (hue-cycling rings), negative (every colour inverted,
+  a violet cage). Objects drop into their bay when bought, sink out when sold,
+  slide when reordered, and hop with their bay light flaring when they pay.
 - **The machine**: across the table sits the node, a real piece of hardware
   (section 8). Its **firewall** is part of it: a glowing lattice or shield in
   front, cracking and going dark as integrity drops. Its **screen** faces the
@@ -149,8 +168,8 @@ dark drop shadow. No web fonts.
 ### Motion
 
 - Everything eases; nothing pops. 120–250 ms for UI, physics for dice.
-- Payout: each contribution **flies from its source** (a die, an artifact
-  cartridge) to the Bits or Mult counter, which ticks and bumps.
+- Payout: each contribution **flies from its source** (a die, an artifact in
+  its dock bay, which hops) to the Bits or Mult counter, which ticks and bumps.
 - Hit: counters slam together into the damage number, which launches at the
   firewall; screen shake scales with share of HP; the wall cracks.
 
@@ -165,8 +184,8 @@ Virtual canvas 640 × 360 (width flexes with aspect, 560–800).
 │                                                                │
 │                    ░░░ firewall wall (3D) ░░░                  │
 │                                                                │
-│     [▣][▣][▣][ ][ ]        3D DICE TRAY        ┌──────────┐   │
-│     artifact rig                               │ ability  │   │
+│      ▣ › ▣ › ▣ › □ › □   rig dock (far lip)    ┌──────────┐   │
+│              3D DICE TRAY                      │ ability  │   │
 │                                                │ chips    │   │
 │                                                └──────────┘   │
 │  ●●●○ EXECUTES     [ BITS 24 ] × [ MULT 3 ] = 72    ↻↻ REROLL  │ ← score plate
@@ -178,11 +197,18 @@ Virtual canvas 640 × 360 (width flexes with aspect, 560–800).
   shifts right of centre to make room.
 - **One primary action** at bottom right that morphs: ROLL → EXECUTE, with
   REROLL beside it. Space always does the primary thing.
-- **Live preview** in the score plate while dice are on the table: what Execute
-  would deal right now, and the combos it sees.
-- The rig (artifacts, abilities) sits on the tray edges as physical objects:
-  artifact **cartridges** in sockets, ability **chips** you click.
+- **Live BITS and MULT** in the score plate while dice are on the table, and
+  the combos it sees; DAMAGE reads ??? until EXECUTE plays out. A counter that
+  gets big for the server burns (ui/heat.ts).
+- The rig: artifacts stand as physical objects in the **rig dock** on the
+  tray's far lip (hover to inspect, drag along the dock to reorder: in the
+  market or on a node before its first roll; once the dice are out the
+  artifacts clamp into their bays, amber latches up, until the next node); ability
+  **chips** you click sit by the score plate.
 - Market, node map, run summary are full-screen scenes, not popups over a board.
+  In the market the camera leans in over the rig dock, which shows through a
+  window under the offer cards, so a bought artifact lands where you look.
+  Artifact cards show the object itself, rendered, not initials.
 
 Portrait phone is a second pass: the score plate and actions stack under the
 tray, the rig becomes a drawer.
@@ -218,7 +244,8 @@ the rigging needs.
 | 4. Execute | EXECUTE appears; payout plays slowly with labels. Firewall nearly falls. | Bits pay out left to right; damage = Bits × Mult |
 | 5. The clock | Second execute finishes it. Pips are pointed at once. | Limited executes |
 | 6. Mult | Node 2 gives a VIRUS die. It scores +3 Mult. | Mult multiplies everything |
-| 7. Order | Two artifacts installed in the *wrong* order: BOTNET right of QUANTUM CORE. Preview shows 140. "Drag BOTNET left." Preview jumps to 240. | Artifact order matters, and the preview tells you |
+| 7. Order | Two artifacts installed in the *wrong* order on the rig dock: BOTNET right of QUANTUM CORE. "They fire left to right, bay by bay. Drag BOTNET left." MULT jumps. | Artifact order matters, the dock reads left to right, and MULT tells you |
+| 8a. (market) | "An artifact needs an empty bay on your dock. Count the bays." | The dock's bays are your artifact slots |
 | 8. Market | Scrap granted, three curated offers: a die, an ability, an artifact. | The three kinds of gear |
 | 9. Boss | Mini AI WATCHDOG (eats ≤3). Intro card, then the rule fires visibly on the first roll. | Bosses break one rule; read the card |
 | 10. Graduate | "You're ready." Threat level pick. | — |
@@ -293,8 +320,9 @@ the laptop in the scene.
 Each boss reacts to different things, so fights feel different:
 
 - **Aware** bosses read your board: locked sixes, rerolling a three, an
-  execute with no reroll, a badly ordered artifact row, a huge or pathetic
-  preview, a Mirror die in your pool. ("two sixes locked and you're rerolling
+  execute with no reroll, a badly ordered artifact row, a Mirror die in your
+  pool. (They no longer read the damage out before the hit: the preview lines
+  stay in the catalog, unused, while damage is a reveal.) ("two sixes locked and you're rerolling
   the three? bold.")
 - **Reactive** bosses respond mainly to damage and to their own rule firing.
 - **Storytellers** go off on multi-part stories told across turns,
@@ -352,6 +380,20 @@ Voice casting per boss (ElevenLabs voice id, stability, style) lives next to
 the script, not in the game, so recasting a character is a re-render rather
 than a code change. GHOST, the tutorial handler, uses the same pipeline.
 
+Three renderers share that contract (line banks in, hashed clips and
+`manifest.json` out), so they can fill each other's gaps:
+
+- `tools/voices.ts`: ElevenLabs (the first test casting).
+- `tools/voices-gemini.ts`: Gemini 3.8 TTS. It designs each voice from a
+  prompt and gives every beat its own style cue. This is the reference cast.
+- `tools/voices-local.ts`: Chatterbox on the developer's own GPU, free per
+  line. It clones each speaker from one pinned Gemini clip
+  (`tools/local-tts/refs.json`) and maps the same style cues to Chatterbox's
+  emotion dial. Each line is rendered as several takes; Whisper transcribes
+  them, and the clearest take closest to the reference voice is kept. Local
+  clips are logged in `tools/local-tts/rendered.json`, and
+  `voices-gemini --replace-local` can upgrade any of them to Gemini later.
+
 ## 9. Story mode (later, low priority)
 
 A campaign of hand-built **contracts** per corporation, each a short sequence of
@@ -402,12 +444,12 @@ to `/classic/`). Installable as a PWA for a chrome-less window.
 | Milestone | Scope |
 | --- | --- |
 | **M1 Foundation** ✅ | Scaffold; engine core (RNG, d6 family, scoring events, node state) with tests; pixel pipeline; 3D dice with physics and decided faces; roll/lock/reroll/execute against one firewall; pixel font; title screen |
-| **M2 Engine port** ✅ | All 19 dice, 26 artifacts, 15 abilities, 8 bosses, editions, threat levels, servers, market, save; parity tests against v1 numbers; boss beats raised by the engine |
-| **M3 Run UI** ✅ | Artifact cartridges (drag to reorder, live re-preview), ability chips, market scene, node map and migration, run summary |
+| **M2 Engine port** ✅ | All 19 dice, 27 artifacts (v1 had 27; its README said 26), 15 abilities, 8 bosses, editions, threat levels, servers, market, save; parity tests against v1 numbers; boss beats raised by the engine |
+| **M3 Run UI** ✅ | Artifacts on the rig dock (drag to reorder, live BITS/MULT re-preview), hidden damage until EXECUTE, counter fire, ability chips, market scene, node map and migration, run summary |
 | **M3b Boss characters** ✅ | Terminal session with replies, dialogue director with temperaments and story arcs, machine-screen faces, intro/outro scenes, boss memory, voice blips, corp chatter, unpaid-fee lines |
 | **M4 Art pass** ✅ | Polyhedral and junk dice, boss and node machines, the bench and its wiring, corp identities, VFX, artifacts as desk objects, firewall screen clearance, upright battery numerals |
 | **M5 Boot Camp** ✅ | Scripted tutorial, GHOST comm panel, terminal scrollback mirror, contextual one-time hints |
-| **M6 Audio** ✅ (voice render pending key) | Synth SFX (clacks from impact velocity, lock, payout ticks, hits), adaptive music, ElevenLabs & Gemini 3.8 expressive TTS pipelines and casting |
+| **M6 Audio** ✅ | Synth SFX (clacks from impact velocity, lock, payout ticks, hits), adaptive music, ElevenLabs & Gemini 3.8 expressive TTS pipelines and casting, plus a free local GPU pipeline (Chatterbox) cloned from the Gemini cast |
 | **M7 Meta** ✅ | Leaderboards and tournaments against the existing Worker, seeds, archive, achievements, settings, PWA, portrait layout |
 | **M8 Story** ✅ | Six corporate contracts with briefings, intercepts and debriefs |
-| **Cutover** | v2 becomes the root site; v1 moves to `/classic/` |
+| **Cutover** (ready, not flipped) | Deploys build and test v2 before publishing. Repository variable `V2_STAGE`: unset or `preview` keeps v1 at the root with v2 at `/v2/`; `cutover` puts v2 at the root and v1 at `/classic/`. Both stages rehearsed locally: every entry point loads with no errors or missing files |

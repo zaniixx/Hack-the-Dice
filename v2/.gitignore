@@ -3,3 +3,8 @@ dist
 tests/e2e/out
 .env
 public/voice/**/*.mp3.tmp
+tools/local-tts/local.json
+tools/local-tts/.cache
+tools/local-tts/review
+tools/local-tts/.env-root
+tools/local-tts/__pycache__

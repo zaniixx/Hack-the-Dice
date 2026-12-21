@@ -19,7 +19,9 @@ import { ambience } from '../audio/ambience';
 import { preloadVoice } from '../audio/voice';
 import { drawText, measure, wrap } from '../ui/pixel-font';
 import { MarketView } from '../ui/market-view';
-import { RigView, drawTooltip } from '../ui/rig-view';
+import { RigView, drawTooltip, type RigGeometry } from '../ui/rig-view';
+import { ArtifactIcons } from '../render/artifact-icons';
+import { CounterFire, heatOf } from '../ui/heat';
 import { infoFor } from '../ui/catalog-info';
 import { Button, Counter, Fx, fmt, fmtMult, inRect, panel, type Rect } from '../ui/kit';
 import { Dialogue, type DieView } from '../ui/dialogue';
@@ -34,7 +36,8 @@ import { UpdatesView } from '../ui/updates-view';
 import { drawTitleLogo } from '../ui/logo';
 import { LATEST_VERSION } from '../content/changelog';
 import { generateOffers } from '../engine/market';
-import { DevMenu, type DevHost, type DevRunOptions } from '../devtools';
+// Type-only: the dev tools load on demand (see the constructor), so players never download them.
+import type { DevMenu, DevHost, DevRunOptions } from '../devtools';
 import { HintTracker } from './hints';
 import { StoryRunner } from './story';
 import type { StoryContract } from '../content/contracts';
@@ -67,6 +70,8 @@ const DIFF_COLORS: Record<string, string> = {
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
 const SAVE_KEY = 'htd.v2.run';
+/** Set while the saved run has been edited with the dev tools (it can never be ranked). */
+const CHEAT_KEY = 'htd.v2.run.cheated';
 
 function loadSave(): SavedRun | null {
   try {
@@ -89,6 +94,9 @@ export class Game {
   private bits = new Counter();
   private mult = new Counter();
   private dmg = new Counter();
+  /** BITS and MULT catch fire when they get big for the server (ui/heat.ts). */
+  private bitsFire = new CounterFire(PAL.cyan);
+  private multFire = new CounterFire(PAL.magenta);
   private hp = new Counter();
   private hpGhost = 1;
   private preview: Preview | null = null;
@@ -108,19 +116,37 @@ export class Game {
     onReorder: () => {
       sfx.click(); this.updatePreview(); this.persist(); this.boot?.event({ t: 'reordered' });
       if (this.run) {
-        this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+        this.syncRig();
         this.dialogue.observe({ kind: 'artifacts', order: [...this.run.state.artifacts] });
       }
     },
     onAbility: id => this.useAbility(id),
-  });
+    onLocked: () => { sfx.deny(); this.toast('RIG LOCKED · REORDER BEFORE THE FIRST ROLL OR IN THE MARKET'); },
+  }, this.rigGeometry());
   private market = new MarketView(() => this.run, {
     onBuy: i => this.buy(i),
     onRefresh: () => this.refreshShop(),
     onSell: (kind, id) => this.sell(kind, id),
     onLeave: () => this.leaveMarket(),
-    onReorder: () => { sfx.click(); this.persist(); },
-  });
+    onReorder: () => { sfx.click(); this.persist(); this.syncRig(); },
+  }, this.rigGeometry(), () => this.world.rigDockRect(this.pipe.vp.w, this.pipe.vp.h, true),
+  (id, edition) => (this.icons ??= new ArtifactIcons(this.pipe.renderer)).get(id, edition));
+  private icons: ArtifactIcons | null = null;
+  /** The rig dock's screen geometry, for the views that take input on it. */
+  private rigGeometry(): RigGeometry {
+    return {
+      items: () => this.world.rigItemRects(this.pipe.vp.w, this.pipe.vp.h),
+      bays: () => this.world.rigBayCentres(this.pipe.vp.w, this.pipe.vp.h),
+      dock: () => this.world.rigDockRect(this.pipe.vp.w, this.pipe.vp.h),
+    };
+  }
+
+  /** Put the run's artifacts on the dock, with a bay for every slot it has. */
+  private syncRig(run: Run | null = this.run): void {
+    if (!run) { this.world.setArtifacts([], {}, 5); return; }
+    this.world.setArtifacts(run.state.artifacts, run.state.editions, run.artifactSlots);
+  }
+
   private get inMarket(): boolean { return this.screen === 'run' && this.run?.state.phase === 'shop' && !this.overlay; }
 
   // Buttons
@@ -244,8 +270,11 @@ export class Game {
       devOpen: this.devMenu?.open ?? false,
       devTab: this.devMenu?.tab ?? null,
       timeScale: this.timeScale,
+      /** Would this run be allowed onto the global board? */
+      ranked: this.run ? !this.isScoreBlocked() : null,
       order: this.world.payoutOrder(),
-      rail: this.rig.rail,
+      rig: this.world.rigItemRects(this.pipe.vp.w, this.pipe.vp.h),
+      bays: this.world.rigBayCentres(this.pipe.vp.w, this.pipe.vp.h),
       scale: this.pipe.vp.scale / (devicePixelRatio || 1),
     };
   }
@@ -264,7 +293,9 @@ export class Game {
     this.bindInput(canvas);
     this.dialogue.bindFace(this.monitor.actor);
     this.pipe.setVignette(getSettings().vignette);
-    if (this.devEnabled) this.devMenu = new DevMenu(this.makeDevHost());
+    if (this.devEnabled) {
+      void import('../devtools').then(m => { this.devMenu = new m.DevMenu(this.makeDevHost()); });
+    }
     const t = DIFF_ORDER.indexOf(this.sandbox.threat ?? getSettings().threat);
     if (t >= 0) this.diffIndex = t;
     this.toTitle();
@@ -338,7 +369,7 @@ export class Game {
         self.busy = false;
         self.world.drift = 0;
         self.world.syncPool(run.state.dice);
-        self.world.setArtifacts(run.state.artifacts, run.state.editions);
+        self.syncRig(run);
         if (run.state.phase === 'shop') {
           self.dialogue.setBoss(null);
           self.monitor.setBoss(null);
@@ -358,7 +389,7 @@ export class Game {
     this.devCheated = true;
     const s = run.state;
     this.world.syncPool(s.dice);
-    this.world.setArtifacts(s.artifacts, s.editions);
+    this.syncRig();
     this.world.refreshFaces(s.dice);
     this.hp.set(s.enemy.hp, true);
     this.world.setIntegrity(s.enemy.hp / Math.max(1, s.enemy.max));
@@ -438,7 +469,7 @@ export class Game {
       { kind: 'header', label: 'THIS RUN WILL BE LOST' },
       { kind: 'action', label: 'NO, KEEP PLAYING', run: () => this.openPause() },
       { kind: 'action', label: 'YES, ABANDON', color: PAL.red, run: () => {
-        if (!this.boot && !isSandboxed(this.sandbox)) localStorage.removeItem(SAVE_KEY);
+        if (!this.boot && !isSandboxed(this.sandbox)) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(CHEAT_KEY); }
         this.modal = null;
         this.boot = null;
         this.toTitle();
@@ -517,7 +548,7 @@ export class Game {
       reason: 'traced',
       handle,
       tournament: this.activeTournament,
-      sandboxed: isSandboxed(this.sandbox) || this.devCheated,
+      sandboxed: this.isScoreBlocked(),
     });
     const banked = await apiSubmitScore(entry);
     if (!banked) {
@@ -555,7 +586,7 @@ export class Game {
     this.lastCorpId = '';
     this.world.drift = 0;
     this.world.syncPool(this.run.state.dice);
-    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    this.syncRig();
     this.beginNodePresentation();
     this.story.playBriefing(this.dialogue);
   }
@@ -620,7 +651,7 @@ export class Game {
     this.lastCorpId = '';
     this.world.drift = 0;
     this.world.syncPool(this.run.state.dice);
-    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    this.syncRig();
     this.boot = new BootCamp(this.run, {
       firewallChanged: () => {
         const e = this.run!.state.enemy;
@@ -630,7 +661,7 @@ export class Game {
       },
       poolChanged: () => {
         this.world.syncPool(this.run!.state.dice);
-        this.world.setArtifacts(this.run!.state.artifacts, this.run!.state.editions);
+        this.syncRig();
       },
       skipMarket: () => setTimeout(() => this.leaveMarket(true), 0),
       finish: () => { this.boot = null; this.toTitle(); },
@@ -674,7 +705,7 @@ export class Game {
     this.busy = false;
     this.world.drift = 0;
     this.world.syncPool(this.run.state.dice);
-    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    this.syncRig();
     if (!isSandboxed(this.sandbox) && !this.devCheated) recordRunStart(this.run);
     this.beginNodePresentation();
   }
@@ -691,6 +722,7 @@ export class Game {
       localStorage.removeItem(SAVE_KEY);
       return;
     }
+    const wasCheated = localStorage.getItem(CHEAT_KEY) === '1';
     const s = this.run.state;
     if (s.phase === 'traced') {
       localStorage.removeItem(SAVE_KEY);
@@ -698,13 +730,13 @@ export class Game {
       return;
     }
     this.story = null;
-    this.devCheated = false;
+    this.devCheated = wasCheated;
     this.screen = 'run';
     this.overlay = null;
     this.busy = false;
     this.world.drift = 0;
     this.world.syncPool(s.dice);
-    this.world.setArtifacts(s.artifacts, s.editions);
+    this.syncRig();
     this.world.setCorpTheme(this.run.corp.id);
     this.lastCorpId = this.run.corp.id;
     if (s.phase === 'shop') {
@@ -740,8 +772,13 @@ export class Game {
   private persist(): void {
     const run = this.run;
     if (!run || isSandboxed(this.sandbox) || this.boot || this.story) return;
-    if (run.state.phase === 'traced') { localStorage.removeItem(SAVE_KEY); return; }
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(run.serialize())); } catch { /* storage full or blocked */ }
+    if (run.state.phase === 'traced') { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(CHEAT_KEY); return; }
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(run.serialize()));
+      // A run touched by the dev tools stays unranked across a reload: without
+      // this, save → CONTINUE → post would launder it onto the global board.
+      if (this.devCheated) localStorage.setItem(CHEAT_KEY, '1'); else localStorage.removeItem(CHEAT_KEY);
+    } catch { /* storage full or blocked */ }
   }
 
   private beginNodePresentation(opts: { resumed?: boolean; skipIntro?: boolean } = {}): void {
@@ -749,7 +786,7 @@ export class Game {
     const s = run.state;
     const corpId = run.corp.id;
     this.world.setCorpTheme(corpId);
-    this.world.setArtifacts(s.artifacts, s.editions);
+    this.syncRig();
     this.world.resetNode(!!s.enemy.boss, s.enemy.boss);
     this.world.setIntegrity(s.enemy.hp / Math.max(1, s.enemy.max));
     for (const d of s.dice) this.world.setRefused(d.id, null);
@@ -925,12 +962,12 @@ export class Game {
 
   private updatePreview(): void {
     if (!this.run || this.run.state.phase !== 'manip') { this.preview = null; return; }
+    // Bits and Mult show live; the damage stays hidden until EXECUTE (that is the suspense),
+    // so nothing here, the bosses included, reads the total out before the hit.
     this.preview = this.run.preview(this.world.payoutOrder());
     this.bits.set(this.preview.bits);
     this.mult.set(this.preview.mult);
-    this.dmg.set(this.preview.total);
-    const e = this.run.state.enemy;
-    this.dialogue.observe({ kind: 'preview', total: this.preview.total, hp: e.hp, max: e.max });
+    this.dmg.set(0, true);
   }
 
   /** The dice as the director sees them: in payout order, with what they score. */
@@ -1031,7 +1068,7 @@ export class Game {
         const srcKind = e.source.kind;
         let src: { x: number; y: number } | null = null;
         if (e.source.kind === 'die') src = this.world.dieScreenPos(e.source.dieId, vw, vh);
-        else if (e.source.kind === 'artifact') { src = this.rig.cartridgeCenter(e.source.id); this.rig.flash(e.source.id); }
+        else if (e.source.kind === 'artifact') { src = this.world.artifactScreenPos(e.source.id, vw, vh); this.world.pulseArtifact(e.source.id); }
         else if (srcKind === 'boss') src = this.world.coreScreenPos(vw, vh);
         const from = src ?? this.center(this.boxes.mult);
         const isBits = e.effect.type === 'bits';
@@ -1243,7 +1280,7 @@ export class Game {
     this.market.say(`INSTALLED ${infoFor(res.offer.kind, res.offer.id).name}`, PAL.lime);
     this.boot?.event({ t: 'bought' });
     this.world.syncPool(run.state.dice);
-    this.world.setArtifacts(run.state.artifacts, run.state.editions);
+    this.syncRig(run);
     if (!this.boot && !isSandboxed(this.sandbox)) {
       recordItem(res.offer.kind, res.offer.id);
       if (res.offer.edition) recordItem('edition', res.offer.edition);
@@ -1259,7 +1296,7 @@ export class Game {
     sfx.click();
     this.market.say(`SOLD FOR ◆ ${res.value}`, PAL.amber);
     this.world.syncPool(run.state.dice);
-    this.world.setArtifacts(run.state.artifacts, run.state.editions);
+    this.syncRig(run);
     this.persist();
   }
 
@@ -1282,7 +1319,7 @@ export class Game {
     if (this.story) this.story.advanceNode(run);
     this.boot?.event({ t: 'node' });
     this.world.syncPool(run.state.dice);
-    this.world.setArtifacts(run.state.artifacts, run.state.editions);
+    this.syncRig(run);
     this.beginNodePresentation();
     if (this.lastMigrated && !this.story) {
       if (!this.isScoreBlocked()) {
@@ -1309,7 +1346,7 @@ export class Game {
     if (!this.run) return; // Boot Camp ended and went back to the title
     this.overlay = null;
     this.world.syncPool(this.run.state.dice);
-    this.world.setArtifacts(this.run.state.artifacts, this.run.state.editions);
+    this.syncRig();
     this.dialogue.setBoss(null);
     this.monitor.setBoss(null);
     this.market.open();
@@ -1577,6 +1614,18 @@ export class Game {
     for (const c of [this.bits, this.mult, this.dmg, this.hp]) c.update(dt);
     this.rig.update(dt);
     this.rig.locked = this.busy;
+    // Counter fire: each counter on its own, against this server's scale.
+    const burning = this.screen === 'run' && !!this.run && !this.inMarket && this.showHud;
+    const server = this.run?.state.server ?? 1;
+    const upB = this.bitsFire.update(dt, this.boxes.bits, burning ? heatOf('bits', this.bits.shown, server) : 0);
+    const upM = this.multFire.update(dt, this.boxes.mult, burning ? heatOf('mult', this.mult.shown, server) : 0);
+    if (upB || upM) sfx.ignite(Math.max(upB, upM));
+    // The dock follows whichever rig view has the pointer: hover lifts, drags preview the new order.
+    const rigIn = this.inMarket ? this.market.rig : this.screen === 'run' && !this.overlay ? this.rig : null;
+    this.world.setRigHover(rigIn?.hoveredArtifact ?? null);
+    this.world.setRigDrag(rigIn?.dragPreview ?? null, this.pipe.vp.w, this.pipe.vp.h);
+    this.world.setMarketView(this.inMarket);
+    this.world.setRigLocked(!!this.run && this.screen === 'run' && !this.run.canReorder);
     if (this.inMarket) {
       this.market.update(dt);
       if (this.run && !this.modal) this.hints.tickMarket(dt, this.run, this.dialogue);
@@ -1616,7 +1665,6 @@ export class Game {
     const hoverDie = canPick && !overButton ? this.world.pick(this.pointer.x, this.pointer.y, this.pipe.vp.w, this.pipe.vp.h) : null;
     this.world.setHover(hoverDie);
     this.hoverDie = hoverDie;
-    this.rig.showLabels = getSettings().hints;
     const overRig = !overDev && !!this.rig.hover;
     this.pipe.canvas.style.cursor = overDev ? 'default' : this.rig.dragging ? 'grabbing' : overButton || hoverDie !== null || overRig ? 'pointer' : 'default';
   }
@@ -1633,9 +1681,6 @@ export class Game {
     if (this.inMarket) {
       this.market.draw(ctx, w, h, this.time);
       this.market.drawOfferTooltip(ctx, w, h);
-    } else if (this.screen === 'run' && !this.overlay && this.rig.hover) {
-      const tip = this.rig.tooltipLines();
-      if (tip) drawTooltip(ctx, this.rig.hover.rect, w, h, tip, (t, width) => wrap(t, width));
     }
     this.fx.draw(ctx);
     if (this.overlay) this.drawOverlay(ctx, w, h);
@@ -1648,9 +1693,14 @@ export class Game {
         drawText(ctx, 'TAB / ESC CLOSE · WHEEL SCROLLS · 1-3 REPLY', w / 2, h - 58, { color: PAL.dust, align: 'center' });
       } else this.drawCaption(ctx, w, h);
     }
+    // Rig tooltips over the caption: artifacts open downward, over the tray; ability chips upward.
+    if (this.screen === 'run' && !this.overlay && !this.inMarket && !this.termOpen && !this.dialogue.inScene && this.rig.hover) {
+      const tip = this.rig.tooltipLines();
+      if (tip) drawTooltip(ctx, this.rig.hover.rect, w, h, tip, (t, width) => wrap(t, width), this.rig.hover.kind === 'artifact');
+    }
     // Boot Camp's channel sits over everything, the market included.
     if (this.boot && this.screen === 'run') {
-      this.boot.draw(ctx, w, this.inMarket ? h - 104 : 46, h, this.inMarket);
+      this.boot.draw(ctx, w, this.inMarket ? this.market.dockBottom + 6 : 46, h, this.inMarket);
       this.bSkipBoot.label = "I'VE PLAYED BEFORE";
       this.bSkipBoot.layout(w / 2 - 50, this.inMarket ? 4 : 44, 100, 14).draw(ctx, this.time);
     }
@@ -1836,7 +1886,7 @@ export class Game {
     this.bPrimary.label = ready ? 'ROLL' : 'EXECUTE';
     this.bPrimary.color = ready ? PAL.cyan : PAL.amber;
     this.bPrimary.enabled = !this.busy && (ready || manip) && !this.overlay;
-    this.bPrimary.pulse = this.bPrimary.enabled && (ready || (this.preview?.total ?? 0) >= s.enemy.hp) ? 1 : 0;
+    this.bPrimary.pulse = this.bPrimary.enabled && ready ? 1 : 0;
     this.bReroll.enabled = !this.busy && manip && s.rerolls > 0 && s.dice.some(d => !d.locked);
     this.bReroll.label = manip ? `REROLL ${s.rerolls}` : 'REROLL';
 
@@ -1880,11 +1930,9 @@ export class Game {
       drawText(ctx, '×', px + boxW + gap / 2, py + 11, { color: PAL.dust, align: 'center' });
       this.drawBox(ctx, this.boxes.mult, 'MULT', fmtMult(Math.round(this.mult.shown * 100) / 100), PAL.magenta, this.mult.bump);
       drawText(ctx, '=', px + boxW * 2 + gap * 1.5, py + 11, { color: PAL.dust, align: 'center' });
-      this.drawBox(ctx, this.boxes.dmg, projecting ? 'PREVIEW' : 'DAMAGE', fmt(this.dmg.shown), PAL.amber, this.dmg.bump);
+      this.drawBox(ctx, this.boxes.dmg, 'DAMAGE', projecting ? '???' : fmt(this.dmg.shown), PAL.amber, this.dmg.bump);
 
       if (!this.inMarket) {
-        const railW = this.rig.railWidth;
-        this.rig.rail = { x: Math.round((w - railW) / 2), y: py - 34 };
         this.rig.chips = { x: m, y: py - 34 };
         this.rig.draw(ctx, this.time);
       }
@@ -1918,10 +1966,9 @@ export class Game {
       drawText(ctx, '×', px + boxW + gap / 2, py + 11, { color: PAL.dust, align: 'center' });
       this.drawBox(ctx, this.boxes.mult, 'MULT', fmtMult(Math.round(this.mult.shown * 100) / 100), PAL.magenta, this.mult.bump);
       drawText(ctx, '=', px + boxW * 2 + gap * 1.5, py + 11, { color: PAL.dust, align: 'center' });
-      this.drawBox(ctx, this.boxes.dmg, projecting ? 'PREVIEW' : 'DAMAGE', fmt(this.dmg.shown), PAL.amber, this.dmg.bump);
+      this.drawBox(ctx, this.boxes.dmg, 'DAMAGE', projecting ? '???' : fmt(this.dmg.shown), PAL.amber, this.dmg.bump);
 
       if (!this.inMarket) {
-        this.rig.rail = { x: Math.round(px + plateW / 2 - this.rig.railWidth / 2), y: py - 36 };
         this.rig.chips = { x: m, y: py - 36 };
         this.rig.draw(ctx, this.time);
       }
@@ -1931,12 +1978,11 @@ export class Game {
       this.bReroll.layout(w - m - pw - 6 - rw, h - m - 30, rw, 30).draw(ctx, this.time);
     }
 
+    // Fire first, so the combo tags stay readable over the flames.
+    this.bitsFire.draw(ctx);
+    this.multFire.draw(ctx);
     if (this.preview?.tags.length && !this.scoring) {
       drawText(ctx, this.preview.tags.join(' · '), px + plateW / 2, py - 11, { color: PAL.lime, align: 'center' });
-    }
-    if (projecting && this.preview && this.preview.total >= s.enemy.hp) {
-      const blink = Math.sin(this.time * 8) > 0;
-      if (blink) drawText(ctx, 'LETHAL', this.boxes.dmg.x + dmgW / 2, py - 11, { color: PAL.amber, align: 'center' });
     }
 
     // Contextual hint, quiet, until the player has shown they know.
@@ -2057,7 +2103,10 @@ export class Game {
 
   private drawBox(ctx: CanvasRenderingContext2D, r: Rect, label: string, value: string, color: string, bump: number): void {
     const projecting = !!this.preview && !this.scoring;
-    panel(ctx, r, { fill: mix(PAL.void, color, 0.1), edge: projecting ? mix(color, PAL.void, 0.45) : color });
+    const fire = r === this.boxes.bits ? this.bitsFire : r === this.boxes.mult ? this.multFire : null;
+    const glow = fire?.glow ?? 0;
+    const edge = projecting ? mix(color, PAL.void, 0.45) : color;
+    panel(ctx, r, { fill: mix(mix(PAL.void, color, 0.1), '#3a1408', glow * 0.6), edge: glow > 0 ? mix(edge, fire!.edge, glow) : edge });
     drawText(ctx, label, r.x + 4, r.y + 3, { color: mix(color, PAL.void, 0.2), shadow: null });
     const scale = measure(value, 2) <= r.w - 8 ? 2 : 1;
     const y = r.y + 14 - Math.round(bump * 3);
@@ -2071,7 +2120,9 @@ export class Game {
     const inK = Math.min(1, b.t * 5);
     const outK = k > 0.8 ? (k - 0.8) / 0.2 : 0;
     const a = inK * (1 - outK);
-    const y = Math.round(h * 0.34);
+    // Over the empty middle of the tray, below the rig dock and its labels.
+    const dock = this.world.rigDockRect(w, h);
+    const y = Math.round(Math.max(h * 0.34, dock.y + dock.h + 18));
     ctx.fillStyle = `rgba(11,10,18,${(0.75 * a).toFixed(2)})`;
     const bandH = 44;
     ctx.fillRect(0, y - 6, w, bandH);
