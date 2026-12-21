@@ -110,6 +110,8 @@ export class Game {
   private overlay: Overlay | null = null;
   private time = 0;
   private titleThrowAt = 1.2;
+  /** Dev only: a title logo concept to preview instead of the shipped one (?logo=1..5). */
+  private logoOverride: ((ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void) | null = null;
   private idle = 0;
   private pointer = { x: -1, y: -1 };
   private pressedButton: Button | null = null;
@@ -293,6 +295,11 @@ export class Game {
   private get devEnabled(): boolean { return import.meta.env.DEV || this.sandbox.dev; }
 
   constructor(canvas: HTMLCanvasElement) {
+    // Dev only: preview a logo concept on the title (src/dev/logo-concepts.ts). Not in production builds.
+    if (import.meta.env.DEV) {
+      const which = new URLSearchParams(location.search).get('logo');
+      if (which) void import('../dev/logo-concepts').then(m => { this.logoOverride = m.conceptDrawer(which); });
+    }
     this.pipe = new PixelPipeline(canvas);
     this.world.setAspect(this.pipe.vp.w, this.pipe.vp.h);
     this.bindInput(canvas);
@@ -1425,6 +1432,7 @@ export class Game {
         if (this.modal.kind === 'menu') this.modal.menu.pointerDown(this.pointer.x, this.pointer.y);
         else if (this.modal.kind === 'story') this.storyView.pointerDown(this.pointer.x, this.pointer.y);
         else if (this.modal.kind === 'meta') this.modal.view.pointerDown(this.pointer.x, this.pointer.y);
+        else if (this.modal.kind === 'updates') this.updates.pointerDown(this.pointer.x, this.pointer.y);
         return;
       }
       if (this.screen === 'run' && this.termOpen) {
@@ -1777,7 +1785,7 @@ export class Game {
 
     const cx = w / 2;
     const portrait = w < h;
-    drawTitleLogo(ctx, w, h, this.time);
+    (this.logoOverride ?? drawTitleLogo)(ctx, w, h, this.time);
 
     // Threat level selector + start.
     const diff = DIFFICULTIES[DIFF_ORDER[this.diffIndex]];

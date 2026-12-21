@@ -5,13 +5,14 @@
 import { CHANGELOG, DEV_NOTES } from '../content/changelog';
 import { PAL } from '../render/palette';
 import { drawText, wrap } from './pixel-font';
-import { panel } from './kit';
+import { inRect, panel, type Rect } from './kit';
 
 interface Line { text: string; color: string; scale?: number; indent?: number; gap?: number; }
 
 export class UpdatesView {
   private scroll = 0;
   private maxScroll = 0;
+  private panelRect: Rect = { x: 0, y: 0, w: 0, h: 0 };
 
   constructor(public onBack: () => void) {}
 
@@ -43,7 +44,8 @@ export class UpdatesView {
     const x = Math.round((vw - w) / 2);
     const y = 10;
     const h = vh - 20;
-    panel(ctx, { x, y, w, h }, { fill: PAL.gun1, edge: PAL.gun3 });
+    this.panelRect = { x, y, w, h };
+    panel(ctx, this.panelRect, { fill: PAL.gun1, edge: PAL.gun3 });
     drawText(ctx, 'UPDATES & DEV NOTES', x + w / 2, y + 8, { color: PAL.amber, scale: 2, align: 'center' });
     const body = { x: x + 12, y: y + 30, w: w - 24, h: h - 52 };
     const lines = this.lines(body.w);
@@ -69,10 +71,16 @@ export class UpdatesView {
       ctx.fillStyle = PAL.dust;
       ctx.fillRect(x + w - 6, body.y + Math.round(t * (body.h - 16)), 2, 16);
     }
-    drawText(ctx, 'WHEEL OR ARROWS SCROLL · ESC BACK', x + w / 2, y + h - 12, { color: PAL.gun4, align: 'center', shadow: null });
+    drawText(ctx, 'WHEEL OR ARROWS SCROLL · ESC OR CLICK OUTSIDE TO CLOSE', x + w / 2, y + h - 12, { color: PAL.gun4, align: 'center', shadow: null });
   }
 
   wheel(dy: number): void { this.scroll -= dy * 0.5; }
+
+  /** A click outside the panel backs out, like Esc. */
+  pointerDown(x: number, y: number): boolean {
+    if (this.panelRect.w > 0 && !inRect(this.panelRect, x, y)) { this.onBack(); return true; }
+    return true;
+  }
 
   key(k: string): boolean {
     if (k === 'ArrowDown' || k === 's') this.scroll += 18;

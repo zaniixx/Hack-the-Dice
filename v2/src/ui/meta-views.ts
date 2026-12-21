@@ -14,7 +14,7 @@ import { ABILITIES } from '../engine/abilities';
 import { ARTIFACTS, EDITIONS } from '../engine/artifacts';
 import { BOSSES } from '../engine/bosses';
 import { DICE } from '../engine/dice';
-import { BOSS_NODE, DIFFICULTIES, NODES_PER_SERVER, difficultyOf, nodeHP } from '../engine/difficulty';
+import { BOSS_NODE, DIFFICULTIES, NODES_PER_SERVER, curveFor, difficultyOf, nodeHP } from '../engine/difficulty';
 import { randomSeed } from '../engine/rng';
 import type { Run } from '../engine/run';
 import type { RunState } from '../engine/types';
@@ -2170,7 +2170,7 @@ export class NodeMapView implements MetaView {
         shadow: null,
       });
 
-      const hpVal = isCurrent ? `${fmt(s.enemy.hp)}/${fmt(s.enemy.max)}` : fmt(nodeHP(s.server, i, s.difficulty));
+      const hpVal = isCurrent ? `${fmt(s.enemy.hp)}/${fmt(s.enemy.max)}` : fmt(nodeHP(s.server, i, s.difficulty, curveFor(s)));
       drawText(ctx, fit(hpVal, nr.w - 6), nr.x + nr.w / 2, nr.y + 34, {
         color: isBreached ? PAL.gun4 : PAL.boneDim,
         align: 'center',

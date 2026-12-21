@@ -4319,6 +4319,86 @@
       "flagged": false,
       "heard": "That pattern took the node down so it matures. More malt every time it lands a breach. Press P to see where you stand.",
       "exaggeration": 0.42
+    },
+    "0ppki30": {
+      "engine": "chatterbox",
+      "wer": 0.095,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Every number on those dice is bits. And look at the shape, two sixes, a pair, shapes or patterns, and patterns pay malt.",
+      "exaggeration": 0.42
+    },
+    "0ytdjg3": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.926,
+      "flagged": false,
+      "heard": "Lock the two sixes. A third six makes three of a kind, and that pays more than a pair.",
+      "exaggeration": 0.37
+    },
+    "14hz30b": {
+      "engine": "chatterbox",
+      "wer": 0.067,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "Close. The damage only shows when it lands. Bits times malt, that's the whole job.",
+      "exaggeration": 0.42
+    },
+    "0v2mj8x": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.906,
+      "flagged": false,
+      "heard": "Roll again. Same deal. Read the shape first.",
+      "exaggeration": 0.37
+    },
+    "1cm90st": {
+      "engine": "chatterbox",
+      "wer": 0.053,
+      "sim": 0.903,
+      "flagged": false,
+      "heard": "Three of a kind again, but look scene. This node already took that hit so it only pays half.",
+      "exaggeration": 0.42
+    },
+    "0zznkyr": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.937,
+      "flagged": false,
+      "heard": "Break it up. Lock one four, the five and the six, then reroll the rest. You're chasing a straight.",
+      "exaggeration": 0.37
+    },
+    "1pmstpj": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.931,
+      "flagged": false,
+      "heard": "1, 4, the 5, the 6. Lock those three and reroll. A straight doesn't care about the other fours.",
+      "exaggeration": 0.37
+    },
+    "12vldey": {
+      "engine": "chatterbox",
+      "wer": 0.062,
+      "sim": 0.918,
+      "flagged": false,
+      "heard": "Large straight. Fresh pattern, full malt. Five of those nodes and you meet whatever runs the server.",
+      "exaggeration": 0.42
+    },
+    "18wnqum": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "And it took the node down, so it matures. That pattern pays more for the rest of the run.",
+      "exaggeration": 0.42
+    },
+    "1hxuxnl": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.941,
+      "flagged": false,
+      "heard": "That's the job. Aim for shapes, change them up, keep the rig in order. Pick a threat level and go find a real server.",
+      "exaggeration": 0.37
     }
   },
   "omnidyne": {

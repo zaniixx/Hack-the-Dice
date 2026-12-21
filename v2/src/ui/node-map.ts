@@ -9,7 +9,7 @@
  *   trace hops across a segmented backbone cable into the next corporation.
  */
 import type { Run } from '../engine/run';
-import { BOSS_NODE, NODES_PER_SERVER, nodeHP } from '../engine/difficulty';
+import { BOSS_NODE, NODES_PER_SERVER, curveFor, nodeHP } from '../engine/difficulty';
 import { Rng } from '../engine/rng';
 import { BOSS_NAMES, bossFor, corpFor, corpName } from '../engine/world';
 import { BOSS_VOICES } from '../content/boss-voices';
@@ -103,7 +103,7 @@ export function buildServerTopology(run: Run): ServerTopology {
       name,
       isBoss,
       status,
-      hp: nodeHP(server, index, s.difficulty),
+      hp: nodeHP(server, index, s.difficulty, curveFor(s)),
     });
   }
 

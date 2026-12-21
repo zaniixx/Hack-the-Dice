@@ -18,6 +18,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.1.0-alpha.2',
+    date: '2026-12-21',
+    title: 'Rebalanced, and a new Boot Camp',
+    changes: [
+      'Every threat level was rebalanced with a simulator that plays thousands of runs: nodes usually take two executes now instead of one, the first server\'s boss is beatable most of the time on PEN TESTER, and each server after that is a real step up.',
+      'Firewalls start taller and bosses are less of a cliff. NATION STATE is finally winnable: fewer executes and rerolls already make it hard, so its firewalls are lower.',
+      'Boot Camp teaches the new loop: aim for a pattern, see the node remember it, break it to chase a straight, and watch the pattern that took the node down mature.',
+      'BITS and MULT catch fire at the right size for the new numbers.',
+      'A new title logo: the letters of DICE stamped into four thrown dice, the I locked like in play.',
+      'Pause, Settings and Updates now close when you click outside them.',
+    ],
+  },
+  {
     version: '2.1.0-alpha.1',
     date: '2026-12-21',
     title: 'Dice patterns',

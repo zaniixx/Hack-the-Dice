@@ -1,7 +1,7 @@
 {
   "name": "hack-the-dice-v2",
   "private": true,
-  "version": "2.1.0-alpha.1",
+  "version": "2.1.0-alpha.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,8 @@
     "e2e": "node tests/e2e/smoke.mjs",
     "voices": "node --env-file-if-exists=.env tools/voices.ts",
     "voices:gemini": "node --env-file-if-exists=.env tools/voices-gemini.ts",
-    "voices:local": "node tools/voices-local.ts"
+    "voices:local": "node tools/voices-local.ts",
+    "balance": "node tools/balance.ts"
   },
   "dependencies": {
     "cannon-es": "^0.20.0",

@@ -8,16 +8,17 @@
  * node you are on), so a blazing MULT says "this is big", never "this is
  * lethal". Damage itself stays hidden until EXECUTE.
  */
-import { baseNodeHP } from '../engine/difficulty';
+import { PATTERN_CURVE, baseNodeHP } from '../engine/difficulty';
 import type { Rect } from './kit';
 
 export type CounterKind = 'bits' | 'mult';
 
 /** What a counter has to reach to count as big on this server. */
 export function heatReference(kind: CounterKind, server: number): number {
-  const root = Math.sqrt(baseNodeHP(Math.max(1, Math.floor(server)), 3));
-  // MULT runs hotter since v2.1: a pattern adds +1..+15 to nearly every hand.
-  return root * (kind === 'bits' ? 3 : 0.9);
+  const root = Math.sqrt(baseNodeHP(Math.max(1, Math.floor(server)), 3, PATTERN_CURVE));
+  // Calibrated on the v2.1 curve, where a node takes about two executes: on
+  // server 1 BITS starts to burn around 40 and MULT around 15.
+  return root * (kind === 'bits' ? 1.4 : 0.5);
 }
 
 /** The value/reference ratios where a counter smoulders (1), blazes (2), roars (3). */

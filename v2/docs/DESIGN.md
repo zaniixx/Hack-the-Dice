@@ -251,17 +251,17 @@ the rigging needs.
 
 | Step | Situation (rigged) | Player learns |
 | --- | --- | --- |
-| 1. Throw | Only ROLL is shown. Lands `6 6 2 1 5`. | Dice are thrown; numbers are Bits |
-| 2. Keep | "Those sixes are good. Tap them." Only locking is possible until both are locked. | Locking |
-| 3. Reroll | REROLL appears. Unlocked dice land `6 3 6`. | Rerolling keeps what is locked; pairs show up as combos |
-| 4. Execute | EXECUTE appears; payout plays slowly with labels. Firewall nearly falls. | Bits pay out left to right; damage = Bits × Mult |
-| 5. The clock | Second execute finishes it. Pips are pointed at once. | Limited executes |
-| 6. Mult | Node 2 gives a VIRUS die. It scores +3 Mult. | Mult multiplies everything |
-| 7. Order | Two artifacts installed in the *wrong* order on the rig dock: BOTNET right of QUANTUM CORE. "They fire left to right, bay by bay. Drag BOTNET left." MULT jumps. | Artifact order matters, the dock reads left to right, and MULT tells you |
-| 8a. (market) | "An artifact needs an empty bay on your dock. Count the bays." | The dock's bays are your artifact slots |
-| 8. Market | Scrap granted, three curated offers: a die, an ability, an artifact. | The three kinds of gear |
-| 9. Boss | Mini AI WATCHDOG (eats ≤3). Intro card, then the rule fires visibly on the first roll. | Bosses break one rule; read the card |
-| 10. Graduate | "You're ready." Threat level pick. | — |
+| 1. Throw | Only ROLL is shown. Lands `6 6 2 1 5`. | Dice are thrown; numbers are Bits; two sixes are a PAIR, and patterns pay Mult |
+| 2. Keep | "Lock the two sixes. A third makes THREE OF A KIND." Only locking is possible until both are locked. | Locking toward a pattern |
+| 3. Reroll | REROLL appears. Unlocked dice land `6 3 2`: THREE OF A KIND, its +Mult called out over the score plate. "Press P for the list." | Rerolling keeps what is locked; only the best pattern counts |
+| 4. Execute | EXECUTE appears; DAMAGE reads ??? until the hit lands (92 against 150). | Damage = Bits × Mult, revealed on the hit |
+| 5. The clock | Pips are pointed at. The second roll lands `4 4 4 5 6`: THREE OF A KIND again, marked SEEN (half pay). | Limited executes; the node remembers a pattern |
+| 6. Chase | Execute is refused until exactly one 4, the 5 and the 6 are locked; the reroll lands `3 2`: LARGE STRAIGHT, 160, breach. It matures to LV 2. | Break a pattern to chase a better one; change it up; exploits mature on a breach |
+| 7. Mult | Node 2 gives a VIRUS die. It scores +3 Mult on a SMALL STRAIGHT. | Mult multiplies everything |
+| 8. Order | Two artifacts installed in the *wrong* order on the rig dock: BOTNET right of QUANTUM CORE. Rolling is refused until BOTNET is dragged left: "Order first, dice second; the dock locks once you roll." | Artifact order matters, the dock reads left to right, and it is set before the roll |
+| 9. Market | Scrap granted, three curated offers: a die, an ability, an artifact. "An artifact needs an empty bay on your dock. Count the bays." | The three kinds of gear; the bays are your artifact slots |
+| 10. Boss | Mini AI WATCHDOG (eats ≤3). Intro card, then the rule fires visibly on the first roll. | Bosses break one rule; read the card |
+| 11. Graduate | "Aim for shapes, change them up, keep the rig in order." Threat level pick. | — |
 
 Rules: never more than one line on screen; every step completes on the action,
 not on a timer; **"I've played before"** on the first screen skips it entirely;
@@ -418,6 +418,32 @@ built so a contract is just a run with a scripted node list.
 The boss characters are the story's backbone: each corp's arc builds to its
 boss, who taunts the player across the contracts leading up to it (intercepted
 messages, voicemails, threats in the market) before the fight itself.
+
+## 9b. Balance: measured, not guessed
+
+The curve is tuned with a simulator (`npm run balance`, `src/sim/`): a bot
+plays whole runs through the real engine like a decent player (it weighs
+pattern targets by rolling them out through the real scoring, shops for the
+strongest artifacts, orders +Mult before ×Mult, never uses abilities), over
+the same seeds every time.
+
+**The sweet spot** (`src/sim/report.ts`), on the default threat level: a
+decent player usually beats the first server's boss (60–78%), often dies on
+the second (22–40% get past it), rarely sees past the third (6–18%); almost
+nobody dies in the first two nodes (≤ 6%); a node takes about two of its
+executes; one-shots happen but are not the norm. Other threat levels shift it.
+
+**What it found.** v1's curve with v1 scoring: almost every node falls to its
+first execute, the first two servers are near-certain and the third server's
+boss is a cliff, and NATION STATE is unwinnable (its three executes cannot
+clear the first firewall). Patterns make every hand stronger, so v2.1 has its
+own curve (`PATTERN_CURVE` in engine/difficulty.ts): taller walls from the
+first node (base 211, was 40), a smaller boss bonus (×1.85, was ×2.2), and a
+firewall scale per threat level fitted by the simulator: with patterns, fewer
+executes and rerolls separate the levels on their own, so BLACK HAT needs no
+taller walls and NATION STATE needs them halved. Classic runs keep v1's curve.
+Patterns land evenly (no single pattern carries the game). The latest
+numbers are in `docs/balance.md`.
 
 ## 10. Architecture
 

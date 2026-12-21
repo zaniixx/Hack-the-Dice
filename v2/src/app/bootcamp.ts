@@ -130,9 +130,9 @@ export class BootCamp {
 
   constructor(private run: Run, private hooks: BootCampHooks, dialogue?: Dialogue) {
     this.dialogue = dialogue ?? hooks.dialogue ?? null;
-    // Node 1: five plain dice. The rigged first execute (three sixes and a
-    // pair) deals 27 against 45: nearly, not quite, so the clock step matters.
-    // Patterns pay (v2.1): THREE OF A KIND deals 92 and leaves it standing; the SMALL STRAIGHT next (120) breaches.
+    // Node 1: five plain dice. Patterns pay (v2.1): THREE OF A KIND deals 92 and leaves it standing. The
+    // second roll is THREE OF A KIND again (seen: half pay); breaking it for the
+    // LARGE STRAIGHT deals 160 and breaches, and the straight matures.
     this.setFirewall(150);
     this.say('welcome');
     this.enter('throw');
@@ -158,7 +158,7 @@ export class BootCamp {
     this.step = step;
     this.idle = 0;
     this.say(step);
-    this.hooks.point(({ throw: 'roll', keep: 'dice', reroll: 'reroll', execute: 'execute', clock: 'pips', mult: 'roll', order: 'rig', market: 'market', boss: 'roll', graduate: null } as Record<BootCampStep, string | null>)[step]);
+    this.hooks.point(({ throw: 'roll', keep: 'dice', reroll: 'reroll', execute: 'execute', clock: 'pips', chase: 'dice', mult: 'roll', order: 'rig', market: 'market', boss: 'roll', graduate: null } as Record<BootCampStep, string | null>)[step]);
   }
 
   private complete(next: BootCampStep | null): void {
@@ -176,6 +176,12 @@ export class BootCamp {
     this.hooks.firewallChanged();
   }
 
+  /** Exactly one 4, the 5 and the 6 locked: the straight draw. */
+  private chaseReady(): boolean {
+    const locked = this.run.state.dice.filter(d => d.locked).map(d => d.value).sort((a, b) => a - b);
+    return locked.join() === '4,5,6';
+  }
+
   // ---- gating --------------------------------------------------------------
 
   /** May the player do this right now? If not, GHOST nudges them. */
@@ -188,6 +194,9 @@ export class BootCamp {
       case 'keep': ok = action === 'lock'; break;
       case 'reroll': ok = action === 'reroll' || action === 'lock'; break;
       case 'execute': ok = action === 'execute' || action === 'lock'; break;
+      case 'clock': ok = action === 'roll'; break;
+      // Break the seen THREE OF A KIND: one 4, the 5, the 6 locked, then reroll for the straight.
+      case 'chase': ok = action === 'lock' || (action === 'reroll' && this.chaseReady()) || (action === 'execute' && s.rerollsSpent > 0); break;
       // The rig locks at the first roll, so the order has to be fixed before rolling.
       case 'order': ok = action === 'reorder' || (s.artifacts[0] === 'botnet' && action !== 'sell' && action !== 'refresh'); break;
       case 'market': ok = action === 'buy' || (action === 'leave' && s.shop.some(o => o.sold)); break;
@@ -205,7 +214,9 @@ export class BootCamp {
     switch (this.step) {
       case 'throw': return kind === 'roll' ? [6, 6, 2, 1, 5] : null;
       case 'reroll': return kind === 'reroll' ? pad([6, 3, 2]) : null;
-      case 'clock': return kind === 'roll' ? [5, 6, 6, 4, 3] : null;
+      // THREE OF A KIND again (seen: half pay); the 4-5-6 inside it chases a straight.
+      case 'clock': return kind === 'roll' ? [4, 4, 4, 5, 6] : null;
+      case 'chase': return kind === 'reroll' ? pad([3, 2]) : null;
       case 'mult': return kind === 'roll' ? pad([2, 3, 1, 4, 2, 6]) : null;
       case 'order': return kind === 'roll' ? pad([4, 4, 4, 5, 5, 2]) : null;
       case 'boss': return kind === 'roll' ? pad([6, 2, 5, 3, 6, 1, 5]) : null;
@@ -233,6 +244,9 @@ export class BootCamp {
         if (e.t === 'executed') this.complete('clock');
         break;
       case 'clock':
+        if (e.t === 'settled') this.complete('chase');
+        break;
+      case 'chase':
         if (e.t === 'executed' && e.outcome === 'breached') this.complete(null);
         if (e.t === 'market') this.hooks.skipMarket();
         if (e.t === 'node') {

@@ -27,7 +27,7 @@ import { BOSSES, onNodeStart, onSettled, afterHit, refusalsFor, survivesBreach, 
 import { comboTags } from './combos';
 import { MAX_PATTERN_LEVEL, type PatternPick } from './patterns';
 import { DICE, STARTING_DICE, applyScoringValues, faceCap, paysBits } from './dice';
-import { BOSS_NODE, DEFAULT_DIFFICULTY, NODES_PER_SERVER, difficultyOf, nodeHP } from './difficulty';
+import { BOSS_NODE, DEFAULT_DIFFICULTY, NODES_PER_SERVER, curveFor, difficultyOf, nodeHP } from './difficulty';
 import { artifactSlots, generateOffers, refreshCost, sellValueOf } from './market';
 import { Rng, randomSeed } from './rng';
 import {
@@ -252,7 +252,7 @@ export class Run {
     const boss = s.node === BOSS_NODE ? bossFor(s.server, s.seed) : null;
     // Somebody left the password on the monitor. Only works on the way in.
     const shortcut = this.has('stickynote') && s.node === 1 ? STICKY_NOTE_SCALE : 1;
-    const max = Math.max(1, Math.round(nodeHP(s.server, s.node, s.difficulty) * shortcut));
+    const max = Math.max(1, Math.round(nodeHP(s.server, s.node, s.difficulty, curveFor(s)) * shortcut));
     s.enemy = { name: boss ? BOSS_NAMES[boss] : this.names.pick(this.corp.nodes), hp: max, max, boss, restored: false };
     // GHOST PROTOCOL adds one, a MECHANICAL KEYBOARD takes one, a crashed ENERGY DRINK takes one
     // (-1 means spent on an earlier server, so neither boost nor crash applies). Never below one.

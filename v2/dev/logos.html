@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hack the Dice · logo concepts</title>
+<style>
+  html, body { margin: 0; background: #0b0a12; color: #e8e2d0; font: 12px ui-monospace, monospace; }
+  main { max-width: 1400px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(640px, 1fr)); gap: 18px; }
+  figure { margin: 0; background: #16151f; border: 1px solid #3a3747; padding: 10px; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; background: linear-gradient(#0b0a12, #24222f); }
+  figcaption b { color: #ffb63d; } figcaption a { color: #47e5ff; }
+  header { padding: 16px 16px 0; color: #8f8aa0; }
+</style>
+</head>
+<body>
+<header>Title logo concepts (dev only). Each one on the real title screen: <code>/?logo=1</code> … <code>/?logo=5</code>. The shipped logo is unchanged.</header>
+<main id="grid"></main>
+<script type="module" src="/src/dev/logo-gallery.ts"></script>
+</body>
+</html>

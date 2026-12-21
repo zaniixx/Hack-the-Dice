@@ -16,7 +16,7 @@
  */
 
 export const BOOT_CAMP_STEPS = [
-  'throw', 'keep', 'reroll', 'execute', 'clock', 'mult', 'order', 'market', 'boss', 'graduate',
+  'throw', 'keep', 'reroll', 'execute', 'clock', 'chase', 'mult', 'order', 'market', 'boss', 'graduate',
 ] as const;
 export type BootCampStep = typeof BOOT_CAMP_STEPS[number];
 
@@ -54,9 +54,9 @@ export const GHOST: GhostVoice = {
       'Hit ROLL. Throw the dice at the wall.',
     ],
     'throw.nudge': ['ROLL. Bottom right. The big one. I\'ll wait. I\'m very good at waiting.'],
-    'throw.done': ['Every number on those dice is Bits. Bits are what you hit with.'],
+    'throw.done': ['Every number on those dice is Bits. And look at the shape: two sixes, a PAIR. Shapes are patterns, and patterns pay Mult.'],
 
-    keep: ['Those two sixes are the best thing on the table. Click them to lock them.'],
+    keep: ['Lock the two sixes. A third six makes THREE OF A KIND, and that pays more than a pair.'],
     'keep.nudge': [
       'The sixes. Click both. Locked dice stay put.',
       'Not that one. The sixes. The big numbers. Yes. Those.',
@@ -69,14 +69,21 @@ export const GHOST: GhostVoice = {
 
     execute: ['EXECUTE. Dice pay out left to right, Bits stack up, then Bits times Mult hits the wall. You only see the damage when it lands.'],
     'execute.nudge': ['EXECUTE. Big button. Then just watch.'],
-    'execute.done': ['Bits times Mult. That\'s the whole job. Hit the same pattern twice on one node and they spot it: half Mult. Mix it up.'],
+    'execute.done': ['Close. The damage only shows when it lands. Bits times Mult: that\'s the whole job.'],
 
     clock: [
       'See the pips on the left? Executes. Run out before the wall does and they trace you.',
-      'One more should do it. Roll, keep the good ones, execute.',
+      'Roll again. Same deal: read the shape first.',
     ],
     'clock.nudge': ['Roll again. You\'ve got executes left. Not many. That\'s the point.'],
-    'clock.done': ['Breached. That\'s a node. Five of those and you meet whatever runs the server.'],
+    'clock.done': ['THREE OF A KIND again, but look: SEEN. This node already took that hit, so it only pays half.'],
+
+    chase: ['Break it up. Lock one 4, the 5 and the 6, then reroll the rest. You\'re chasing a straight.'],
+    'chase.nudge': ['One 4, the 5, the 6. Lock those three and reroll. A straight doesn\'t care about the other fours.'],
+    'chase.done': [
+      'LARGE STRAIGHT. Fresh pattern, full Mult. Five of those nodes and you meet whatever runs the server.',
+      'And it took the node down, so it matures: that pattern pays more for the rest of the run.',
+    ],
 
     mult: ['New die for you: VIRUS. It pays Mult instead of Bits. Mult multiplies everything.'],
     'mult.nudge': ['Keep the VIRUS die. Mult is where the real numbers live.'],
@@ -104,7 +111,7 @@ export const GHOST: GhostVoice = {
     'boss.done': ['Protocol down. The real ones don\'t go that quietly. They talk. A lot.'],
 
     graduate: [
-      'That\'s the job. Pick a threat level and go find a real server.',
+      'That\'s the job. Aim for shapes, change them up, keep the rig in order. Pick a threat level and go find a real server.',
       'I\'ll be on this channel. Try not to make me listen to you get traced.',
     ],
     'graduate.done': ['Go. I\'ll put the kettle on.'],

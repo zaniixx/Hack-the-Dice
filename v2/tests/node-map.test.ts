@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Run } from '../src/engine/run';
-import { BOSS_NODE, NODES_PER_SERVER, nodeHP } from '../src/engine/difficulty';
+import { BOSS_NODE, NODES_PER_SERVER, curveFor, nodeHP } from '../src/engine/difficulty';
 import { BOSS_NAMES, bossFor, corpFor, corpName, corpOrder } from '../src/engine/world';
 import { BOSS_VOICES } from '../src/content/boss-voices';
 import { NodeMapView, buildServerTopology } from '../src/ui/node-map';
@@ -36,7 +36,7 @@ describe('buildServerTopology', () => {
         const nodeIndex = idx + 1;
         expect(n.index).toBe(nodeIndex);
         expect(n.isBoss).toBe(nodeIndex === BOSS_NODE);
-        expect(n.hp).toBe(nodeHP(server, nodeIndex, 'black-hat'));
+        expect(n.hp).toBe(nodeHP(server, nodeIndex, 'black-hat', curveFor(run.state)));
         expect(n.name.length).toBeGreaterThan(0);
       });
 

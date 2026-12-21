@@ -295,9 +295,22 @@ try {
     await page.keyboard.press('Space');
     s = await until(page, x => x.phase === 'ready' && !x.busy); await at();
     check('boot camp: first execute leaves the node standing', s.hp > 0, `hp ${s.hp}`);
-    await page.keyboard.press('Space'); await until(page, x => x.phase === 'manip' && !x.busy);
+    // clock: roll again: THREE OF A KIND, but this node has seen it
+    await page.keyboard.press('Space'); s = await until(page, x => x.phase === 'manip' && !x.busy && x.boot === 'chase'); await at();
+    // chase: executing the seen pattern is refused; lock one 4, the 5, the 6 and reroll for the straight
+    await page.keyboard.press('Space'); await page.waitForTimeout(300);
+    check('boot camp: chase refuses to execute before breaking the pattern', (await dbg(page)).phase === 'manip');
+    const want = [4, 5, 6];
+    for (const v of want) {
+      const i = s.order.findIndex(id => s.dice.find(d => d.id === id)?.v === v);
+      await page.keyboard.press(String(i + 1));
+    }
+    await page.waitForTimeout(200);
+    await page.keyboard.press('r');
+    s = await settle(); await at();
     await page.keyboard.press('Space');
     s = await until(page, x => x.overlay === 'breach'); await at();
+    check('boot camp: the straight breaches the node', s.overlay === 'breach');
     await page.keyboard.press('Space');
     // node 2: mult (market is skipped), one roll and one execute breach it
     s = await until(page, x => x.node === 2 && x.phase === 'ready' && !x.overlay); await at();
@@ -379,15 +392,27 @@ try {
     s = await until(page, x => x.modal === 'updates', 3000);
     await page.screenshot({ path: join(out, '11-updates.png') });
     check('updates opens from the title', s.modal === 'updates');
-    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    // A click outside a menu's box closes it, like Esc (top-left corner is outside every panel).
+    await page.mouse.click(4, 4);
+    s = await until(page, x => !x.modal, 2000);
+    check('clicking outside closes UPDATES', !s.modal, `modal ${s.modal}`);
+    await page.keyboard.press('o');
+    await until(page, x => x.modal === 'SETTINGS', 3000);
+    await page.waitForTimeout(250); // let the menu draw once, so it knows where its box is
+    await page.mouse.click(4, 4);
+    s = await until(page, x => !x.modal, 2000);
+    check('clicking outside closes SETTINGS', !s.modal, `modal ${s.modal}`);
     await page.goto(base + '?play');
     await page.waitForFunction(() => window.__htd); await page.waitForTimeout(500);
     await page.keyboard.press('Escape');
     s = await until(page, x => x.modal === 'PAUSED', 3000);
     await page.screenshot({ path: join(out, '12-pause.png') });
     check('Esc pauses a run', s.modal === 'PAUSED');
-    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    await page.mouse.click(4, 4);
     s = await until(page, x => !x.modal, 3000);
+    check('clicking outside the pause menu resumes', !s.modal, `modal ${s.modal}`);
     await page.keyboard.press('Space');
     s = await until(page, x => x.phase === 'manip' && !x.busy);
     check('the run resumes after pause', s.phase === 'manip');

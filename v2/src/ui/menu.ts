@@ -86,7 +86,9 @@ export class Menu {
 
   pointerDown(x: number, y: number): boolean {
     const i = this.rects.findIndex((r, k) => this.selectable(k) && inRect(r, x, y));
-    if (i < 0) return inRect(this.panelRect, x, y);
+    // A click outside the box backs out, like Esc.
+    if (i < 0 && this.panelRect.w > 0 && !inRect(this.panelRect, x, y)) { this.feedback('back'); this.onBack(); return true; }
+    if (i < 0) return true;
     this.index = i;
     const r = this.rows[i];
     if (r.kind === 'slider') { this.dragging = i; this.setSliderFrom(i, x); } else this.activate();

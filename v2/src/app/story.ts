@@ -9,7 +9,7 @@
  */
 import { ABILITIES } from '../engine/abilities';
 import { onNodeStart } from '../engine/bosses';
-import { BOSS_NODE, nodeHP } from '../engine/difficulty';
+import { BOSS_NODE, PATTERN_CURVE, nodeHP } from '../engine/difficulty';
 import { STICKY_NOTE_SCALE } from '../engine/rules';
 import { Run } from '../engine/run';
 import { CANONICAL_CORPS, CORPS } from '../engine/world';
@@ -148,7 +148,7 @@ export function contractNodeHP(
   const clamped = Math.max(0, Math.min(contract.nodes.length - 1, nodeIndex));
   const spec = contract.nodes[clamped];
   const slot = spec.boss ? BOSS_NODE : Math.min(BOSS_NODE - 1, clamped + 1);
-  const base = nodeHP(1, slot, contract.difficulty);
+  const base = nodeHP(1, slot, contract.difficulty, PATTERN_CURVE);
   const shortcut = hasStickyNote && clamped === 0 ? STICKY_NOTE_SCALE : 1;
   return Math.max(1, Math.round(base * spec.hpScale * shortcut));
 }

@@ -16,7 +16,7 @@ import { ABILITIES } from '../engine/abilities';
 import { ARTIFACTS, EDITIONS } from '../engine/artifacts';
 import { BOSSES, onNodeStart } from '../engine/bosses';
 import { DICE, applyScoringValues, faceCap } from '../engine/dice';
-import { BOSS_NODE, DIFFICULTIES, NODES_PER_SERVER, nodeHP } from '../engine/difficulty';
+import { BOSS_NODE, DIFFICULTIES, NODES_PER_SERVER, curveFor, nodeHP } from '../engine/difficulty';
 import { artifactSlots, catalogOf, generateOffers, priceOf } from '../engine/market';
 import { MAX_ABILITIES, MAX_DICE, MIN_DICE } from '../engine/rules';
 import { Run, type SavedRun } from '../engine/run';
@@ -130,7 +130,7 @@ export function forceBoss(run: Run, bossId: string): { line: string; notices: No
   s.enemy.boss = bossId;
   s.enemy.name = BOSS_NAMES[bossId];
   s.enemy.restored = false;
-  s.enemy.max = s.enemy.hp = Math.max(1, nodeHP(s.server, s.node, s.difficulty));
+  s.enemy.max = s.enemy.hp = Math.max(1, nodeHP(s.server, s.node, s.difficulty, curveFor(s)));
   s.charges = Object.fromEntries(s.abilities.filter(id => ABILITIES[id]).map(id => [id, ABILITIES[id].charges]));
   const notices = onNodeStart(s);
   return { line: `BOSS ${BOSS_NAMES[bossId]} ON S${s.server}`, notices };

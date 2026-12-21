@@ -38,6 +38,20 @@ npm run e2e    # plays the real game in headless Chrome: throws, breach, boss,
 The most important e2e check: after every throw, the face showing on each die
 is the value the seeded engine decided.
 
+**Balance** (a bot plays thousands of whole runs through the real engine)
+
+```sh
+npm run balance                                   # every threat level, 400 runs each
+npm run balance -- --runs 1000 --classic --out docs/balance.md   # vs v1 scoring, saved
+npm run balance -- --tune --difficulty pen-tester # search the v2.1 firewall curve
+npm run balance -- --tune-threat                  # fit each threat level's firewall scale
+```
+
+It reports, per threat level, how often runs clear each node and beat each
+boss, executes spent per node, one-shots, early deaths and which patterns
+land, against the sweet spot in `src/sim/report.ts`. Same seeds every time, so
+only a code change moves the numbers. The latest report is `docs/balance.md`.
+
 **Sandbox: jump straight to any situation** (works on the dev server and in builds)
 
 | URL | What you get |
