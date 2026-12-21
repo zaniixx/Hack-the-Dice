@@ -4287,6 +4287,38 @@
       "flagged": false,
       "heard": "plus malt first, then times malt. Set the order before a node's first roll or in the market. After that, it's locked in.",
       "exaggeration": 0.42
+    },
+    "12v9xom": {
+      "engine": "chatterbox",
+      "wer": 0.05,
+      "sim": 0.92,
+      "flagged": false,
+      "heard": "Three sixes, three of a kind. Patterns pay extra malt and only your best one counts. Press P for the list.",
+      "exaggeration": 0.42
+    },
+    "0l52c7i": {
+      "engine": "chatterbox",
+      "wer": 0.087,
+      "sim": 0.934,
+      "flagged": false,
+      "heard": "Bits times malt. That's the whole job. Hit the same pattern twice on one node, and they spot it half malt. Mix it up.",
+      "exaggeration": 0.42
+    },
+    "1dg2iqf": {
+      "engine": "chatterbox",
+      "wer": 0,
+      "sim": 0.936,
+      "flagged": false,
+      "heard": "They've seen that pattern on this node. It pays half now. Change it up or hit it anyway if it's still your best.",
+      "exaggeration": 0.42
+    },
+    "17w8u2a": {
+      "engine": "chatterbox",
+      "wer": 0.042,
+      "sim": 0.935,
+      "flagged": false,
+      "heard": "That pattern took the node down so it matures. More malt every time it lands a breach. Press P to see where you stand.",
+      "exaggeration": 0.42
     }
   },
   "omnidyne": {

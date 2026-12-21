@@ -8,6 +8,7 @@
  *   2. perDie artifacts fire alongside each die
  *   2b. a die that scores twice (CHRONO) goes round again
  *   3. RECURSIVE LOOP retriggers the best die
+ *   3b. the best dice pattern pays +Mult (v2.1 rules; engine/patterns.ts)
  *   4. every artifact pays out in full, one slot at a time, left to right
  *   5. late ×Mult from dice (AMP, QUBIT, NOVA, DAEMON)
  *   6. OVERDRIVE / SUDO, then the boss's payout rule (cipher, ransom)
@@ -16,7 +17,8 @@
 import { ARTIFACTS, EDITIONS, type ScoreContext } from './artifacts';
 import { refusalsFor, bossPayout } from './bosses';
 import { applyScoringValues, contributes, DICE, paysBits } from './dice';
-import { bits, xMult, type Die, type Effect, type ExecuteResult, type RunState, type ScoreEvent, type Source } from './types';
+import { bestPattern } from './patterns';
+import { bits, mult, xMult, type Die, type Effect, type ExecuteResult, type RunState, type ScoreEvent, type Source } from './types';
 
 interface Tally {
   bits: number;
@@ -82,6 +84,12 @@ export function computeExecute(run: RunState, order: readonly number[]): Execute
     scoreDie(best, 'loop');
   }
 
+  // The best pattern among the dice that scored, before the rig: ×Mult artifacts multiply it.
+  const pattern = run.patterns
+    ? bestPattern(scored.map(d => d.scoringValue), run.patternLevels ?? {}, run.patternsUsed ?? [])
+    : null;
+  if (pattern) apply(t, mult(pattern.mult, pattern.name), { kind: 'pattern', id: pattern.id });
+
   run.artifacts.forEach((id, slot) => {
     const a = ARTIFACTS[id];
     if (!a) return;
@@ -122,5 +130,5 @@ export function computeExecute(run: RunState, order: readonly number[]): Execute
 
   const total = Math.floor(t.bits * t.mult);
   t.events.push({ t: 'land', bits: t.bits, mult: t.mult, total });
-  return { events: t.events, bits: t.bits, mult: t.mult, total, scored: scored.map(d => d.id), refused, fee: boss.fee, notices };
+  return { events: t.events, bits: t.bits, mult: t.mult, total, pattern, scored: scored.map(d => d.id), refused, fee: boss.fee, notices };
 }

@@ -6,6 +6,14 @@ import { countPairs, longestStraight } from '../src/engine/combos';
 import { baseNodeHP, nodeHP } from '../src/engine/difficulty';
 import { bossFor, BOSS_IDS } from '../src/engine/world';
 
+/**
+ * These suites pin v1's numbers, so they play the classic ruleset: no dice
+ * patterns (v2.1 adds those; tests/patterns.test.ts covers them).
+ */
+class ClassicRun extends Run {
+  constructor(opts: ConstructorParameters<typeof Run>[0] = {}) { super({ patterns: false, ...opts }); }
+}
+
 const ids = (run: Run) => run.state.dice.map(d => d.id);
 
 describe('rng', () => {
@@ -43,7 +51,7 @@ describe('firewall curve', () => {
 
 describe('scoring', () => {
   it('artifact order matters: BOTNET before QUANTUM CORE deals 240, after deals 140', () => {
-    const run = new Run({ seed: 'T', artifacts: ['botnet', 'quantum'] });
+    const run = new ClassicRun({ seed: 'T', artifacts: ['botnet', 'quantum'] });
     run.scriptRolls([4, 4, 4, 4, 4]);
     run.roll();
     expect(computeExecute(run.state, ids(run)).total).toBe(240);
@@ -52,7 +60,7 @@ describe('scoring', () => {
   });
 
   it('emits events in payout order and ends with land', () => {
-    const run = new Run({ seed: 'T', dice: ['d6', 'virus', 'amp'] });
+    const run = new ClassicRun({ seed: 'T', dice: ['d6', 'virus', 'amp'] });
     run.scriptRolls([2, 3, 6]);
     run.roll();
     const res = computeExecute(run.state, ids(run));
@@ -65,14 +73,14 @@ describe('scoring', () => {
   });
 
   it('mirror copies the highest ordinary die; chrono scores twice', () => {
-    const run = new Run({ seed: 'T', dice: ['d6', 'mirror', 'chrono'] });
+    const run = new ClassicRun({ seed: 'T', dice: ['d6', 'mirror', 'chrono'] });
     run.scriptRolls([5, 1, 2]);
     run.roll();
     expect(computeExecute(run.state, ids(run)).bits).toBe(5 + 5 + 2 + 2);
   });
 
   it('a dead lego brick pays nothing and triggers no perDie artifacts', () => {
-    const run = new Run({ seed: 'T', dice: ['lego'], artifacts: ['brute', 'sniffer'] });
+    const run = new ClassicRun({ seed: 'T', dice: ['lego'], artifacts: ['brute', 'sniffer'] });
     run.scriptRolls([3]);
     run.roll();
     const res = computeExecute(run.state, ids(run));
@@ -83,7 +91,7 @@ describe('scoring', () => {
 
 describe('run flow', () => {
   it('roll → lock → reroll keeps locked dice', () => {
-    const run = new Run({ seed: 'FLOW' });
+    const run = new ClassicRun({ seed: 'FLOW' });
     run.scriptRolls([6, 6, 2, 1, 5], [6, 3, 6]);
     run.roll();
     const [a, b] = run.state.dice;
@@ -96,7 +104,7 @@ describe('run flow', () => {
   });
 
   it('breaches, pays scrap, advances into the market', () => {
-    const run = new Run({ seed: 'FLOW', artifacts: ['quantum'] });
+    const run = new ClassicRun({ seed: 'FLOW', artifacts: ['quantum'] });
     run.scriptRolls([6, 6, 6, 6, 6]);
     run.roll();
     const out = run.execute(ids(run))!;
@@ -112,7 +120,7 @@ describe('run flow', () => {
   });
 
   it('traces when executes run out', () => {
-    const run = new Run({ seed: 'FLOW', dice: ['d6', 'd6', 'd6'] });
+    const run = new ClassicRun({ seed: 'FLOW', dice: ['d6', 'd6', 'd6'] });
     let out;
     for (let i = 0; i < 4; i++) {
       run.scriptRolls([1, 1, 1]);
@@ -124,8 +132,8 @@ describe('run flow', () => {
   });
 
   it('same seed, same dice', () => {
-    const a = new Run({ seed: 'SAME' });
-    const b = new Run({ seed: 'SAME' });
+    const a = new ClassicRun({ seed: 'SAME' });
+    const b = new ClassicRun({ seed: 'SAME' });
     a.roll(); b.roll();
     expect(a.state.dice.map(d => d.value)).toEqual(b.state.dice.map(d => d.value));
     expect(a.state.enemy.name).toBe(b.state.enemy.name);

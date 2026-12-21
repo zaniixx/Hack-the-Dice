@@ -153,7 +153,8 @@ describe('simulated runs', () => {
   it.each(BOSS_IDS.map(b => [b]))('the bot can fight %s to a finish', boss => {
     const seed = `BOT-${boss}`;
     const { run, steps, rules } = playBot(
-      { seed, difficulty: 'script-kiddie', abilities: ['ddos', 'bitshift'], scrap: 9 },
+      // Classic scoring: with pattern Mult the bot can one-shot a boss before its rule ever fires.
+      { seed, difficulty: 'script-kiddie', abilities: ['ddos', 'bitshift'], scrap: 9, patterns: false },
       0, atBoss(boss),
     );
     expect(steps).toBeLessThan(MAX_STEPS);

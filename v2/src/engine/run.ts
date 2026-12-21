@@ -25,6 +25,7 @@ import { ABILITIES, type AbilityEffect } from './abilities';
 import { ARTIFACTS, artifactsStackingOn, EDITIONS } from './artifacts';
 import { BOSSES, onNodeStart, onSettled, afterHit, refusalsFor, survivesBreach, type BossDef } from './bosses';
 import { comboTags } from './combos';
+import { MAX_PATTERN_LEVEL, type PatternPick } from './patterns';
 import { DICE, STARTING_DICE, applyScoringValues, faceCap, paysBits } from './dice';
 import { BOSS_NODE, DEFAULT_DIFFICULTY, NODES_PER_SERVER, difficultyOf, nodeHP } from './difficulty';
 import { artifactSlots, generateOffers, refreshCost, sellValueOf } from './market';
@@ -59,6 +60,8 @@ export interface ExecuteOutcome {
   regen: number;
   /** REVENANT's HP after its restore, or null if it did not restore. */
   restoredTo: number | null;
+  /** The pattern that landed the breach levelled up to this. */
+  levelUp: { id: string; level: number } | null;
 }
 
 export interface Preview {
@@ -73,6 +76,8 @@ export interface Preview {
   refused: { dieId: number; reason: RefusalReason }[];
   /** RANSOMWARE fee this execute would take. */
   fee: number;
+  /** The pattern that would pay. */
+  pattern: PatternPick | null;
 }
 
 export type AbilityRefusal = 'unknown' | 'not-owned' | 'phase' | 'no-charges' | 'contained' | 'bad-target' | 'cancelled';
@@ -137,6 +142,8 @@ export interface RunOptions {
   artifacts?: string[];
   abilities?: string[];
   scrap?: number;
+  /** v2.1 dice patterns (default true); false plays classic v1 scoring. */
+  patterns?: boolean;
 }
 
 /** What `serialize()` produces: plain JSON, nothing else. */
@@ -196,6 +203,7 @@ export class Run {
       executes: 0, maxExecutes: 0,
       rerolls: 0, rerollsSpent: 0,
       firstExecute: true, rolledOnce: false,
+      patterns: opts.patterns ?? true, patternLevels: {}, patternsUsed: [],
       overdrive: 1, overdriveLabel: '',
       shop: [], shopRefreshes: 0,
       leak: null,
@@ -259,6 +267,7 @@ export class Run {
     s.overdrive = 1;
     s.overdriveLabel = '';
     s.rolledOnce = false;
+    s.patternsUsed = [];
     s.shop = [];
     s.leak = null;
     s.phase = 'ready';
@@ -343,7 +352,7 @@ export class Run {
     const diceBits = eligible.filter(paysBits).reduce((n, d) => n + d.scoringValue, 0);
     return {
       bits: result.bits, diceBits, mult: result.mult, total: result.total,
-      tags: comboTags(eligible.map(d => d.scoringValue)), refused, fee: result.fee,
+      tags: s.patterns ? [] : comboTags(eligible.map(d => d.scoringValue)), refused, fee: result.fee, pattern: result.pattern,
     };
   }
 
@@ -388,9 +397,19 @@ export class Run {
     if (before > enemy.max * 0.2 && enemy.hp <= enemy.max * 0.2 && enemy.hp > 0) moments.push('critical');
     if (restore) moments.push('restored');
 
+    // The firewall remembers this pattern for the rest of the node.
+    if (result.pattern) s.patternsUsed.push(result.pattern.id);
+
     let outcome: ExecuteOutcome['outcome'] = 'continue';
+    let levelUp: ExecuteOutcome['levelUp'] = null;
     if (enemy.hp <= 0) {
       outcome = 'breached';
+      // The exploit that took the node down matures.
+      const p = result.pattern;
+      if (p && (s.patternLevels[p.id] ?? 1) < MAX_PATTERN_LEVEL) {
+        s.patternLevels[p.id] = (s.patternLevels[p.id] ?? 1) + 1;
+        levelUp = { id: p.id, level: s.patternLevels[p.id] };
+      }
       s.phase = 'breached';
       s.leak = null;
       moments.push('breach');
@@ -412,6 +431,7 @@ export class Run {
       result, damage, outcome, moments, leak,
       regen: regen[0]?.amount ?? 0,
       restoredTo: restore ? enemy.hp : null,
+      levelUp,
     };
   }
 
@@ -779,6 +799,10 @@ export class Run {
     st.artifacts = st.artifacts.filter(id => ARTIFACTS[id]);
     st.abilities = (st.abilities ?? []).filter(id => ABILITIES[id]);
     st.editions = Object.fromEntries(Object.entries(st.editions ?? {}).filter(([id, ed]) => st.artifacts.includes(id) && EDITIONS[ed]));
+    // Saves from before v2.1 keep the classic scoring they were playing.
+    if (typeof st.patterns !== 'boolean') st.patterns = false;
+    st.patternLevels = st.patternLevels ?? {};
+    st.patternsUsed = st.patternsUsed ?? [];
     // Saves from before the shuffle keep the catalog order they were playing.
     if (!Array.isArray(st.corps) || !st.corps.length) st.corps = [...CANONICAL_CORPS];
     st.shop = (st.shop ?? []).filter(o => !!(o.kind === 'artifact' ? ARTIFACTS : o.kind === 'die' ? DICE : ABILITIES)[o.id]);

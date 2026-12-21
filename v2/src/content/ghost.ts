@@ -23,7 +23,7 @@ export type BootCampStep = typeof BOOT_CAMP_STEPS[number];
 export type GhostKey =
   | BootCampStep | `${BootCampStep}.nudge` | `${BootCampStep}.done`
   | 'welcome' | 'skip' | 'breach' | 'bossDown' | 'traced' | 'market' | 'marketIdle' | 'lastExecute'
-  | 'firstBoss' | 'firstEdition' | 'firstJunk' | 'firstSpecial'
+  | 'firstBoss' | 'firstEdition' | 'firstJunk' | 'firstSpecial' | 'firstSeen' | 'firstLevelUp'
   | `boss.${string}`;
 
 export interface GhostVoice {
@@ -65,11 +65,11 @@ export const GHOST: GhostVoice = {
 
     reroll: ['Now REROLL. Locked dice stay, the rest get thrown again.'],
     'reroll.nudge': ['REROLL, next to the big button. You only get a few per execute, so they\'re worth something.'],
-    'reroll.done': ['Three sixes. That\'s a combo, the game tags it for you. Combos pay extra.'],
+    'reroll.done': ['Three sixes: THREE OF A KIND. Patterns pay extra Mult, and only your best one counts. Press P for the list.'],
 
     execute: ['EXECUTE. Dice pay out left to right, Bits stack up, then Bits times Mult hits the wall. You only see the damage when it lands.'],
     'execute.nudge': ['EXECUTE. Big button. Then just watch.'],
-    'execute.done': ['Bits times Mult. That\'s the whole job. Everything else is making those two numbers bigger.'],
+    'execute.done': ['Bits times Mult. That\'s the whole job. Hit the same pattern twice on one node and they spot it: half Mult. Mix it up.'],
 
     clock: [
       'See the pips on the left? Executes. Run out before the wall does and they trace you.',
@@ -113,6 +113,8 @@ export const GHOST: GhostVoice = {
     firstBoss: ['Boss protocol. One rule, broken on purpose. It\'s on the card. They will also tell you. Loudly.'],
     firstEdition: ['That die has an edition. Foil, holo, whatever it is, it changes what it pays. Hover it.'],
     firstJunk: ['Junk die. Coins, gum, batteries. They bend a rule instead of rolling big. Weird is good.'],
+    firstSeen: ['They\'ve seen that pattern on this node. It pays half now. Change it up, or hit it anyway if it\'s still your best.'],
+    firstLevelUp: ['That pattern took the node down, so it matures. More Mult every time it lands a breach. Press P to see where you stand.'],
     firstSpecial: ['Mirror, chrono, coin. The odd dice read the others. Order on the table matters with those.'],
 
     // ---- General ------------------------------------------------------------

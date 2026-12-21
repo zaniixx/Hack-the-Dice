@@ -21,13 +21,21 @@ import { HINT_STORAGE_KEY, HintTracker } from '../src/app/hints';
 import { BootCamp, bootHudLayout } from '../src/app/bootcamp';
 import type { ScoreEvent } from '../src/engine/types';
 
+/**
+ * These suites pin v1's numbers, so they play the classic ruleset: no dice
+ * patterns (v2.1 adds those; tests/patterns.test.ts covers them).
+ */
+class ClassicRun extends Run {
+  constructor(opts: ConstructorParameters<typeof Run>[0] = {}) { super({ patterns: false, ...opts }); }
+}
+
 const ids = (run: Run) => run.state.dice.map(d => d.id);
 const values = (run: Run) => run.state.dice.map(d => d.value);
 const total = (run: Run) => computeExecute(run.state, ids(run)).total;
 
 /** A run of d6s (unless opts.dice says otherwise) that has just rolled `faces`. */
 function rolled(faces: number[], opts: RunOptions = {}): Run {
-  const run = new Run({ seed: 'T', dice: faces.map(() => 'd6'), ...opts });
+  const run = new ClassicRun({ seed: 'T', dice: faces.map(() => 'd6'), ...opts });
   run.scriptRolls(faces);
   run.roll();
   return run;
@@ -43,7 +51,7 @@ function tough(run: Run, hp = 100000): Run {
 function onBoss(boss: string, opts: RunOptions = {}): Run {
   const seed = opts.seed ?? 'BOSS';
   const server = BOSS_IDS.map((_, i) => i + 1).find(s => bossFor(s, seed) === boss)!;
-  const run = new Run({ ...opts, seed });
+  const run = new ClassicRun({ ...opts, seed });
   run.state.server = server;
   run.state.node = BOSS_NODE;
   run.beginNode();
@@ -52,7 +60,7 @@ function onBoss(boss: string, opts: RunOptions = {}): Run {
 
 /** Breach the current node in one throw and advance into the market. */
 function toShop(opts: RunOptions = {}): Run {
-  const run = new Run({ seed: 'MKT', ...opts });
+  const run = new ClassicRun({ seed: 'MKT', ...opts });
   run.roll();
   run.state.enemy.hp = 1;
   run.execute(ids(run));
@@ -161,10 +169,10 @@ describe('artifacts (v1 data/artifacts.js)', () => {
   });
 
   it('ghost, keyboard and a crashed energy drink set executes (v1 session.js beginNode)', () => {
-    expect(new Run({ artifacts: ['ghost'] }).state.executes).toBe(5);
-    expect(new Run({ artifacts: ['keyboard'] }).state.executes).toBe(3);
-    expect(new Run({ artifacts: ['ghost', 'keyboard'] }).state.executes).toBe(4);
-    const run = new Run({ difficulty: 'nation-state', artifacts: ['keyboard', 'energydrink'] });
+    expect(new ClassicRun({ artifacts: ['ghost'] }).state.executes).toBe(5);
+    expect(new ClassicRun({ artifacts: ['keyboard'] }).state.executes).toBe(3);
+    expect(new ClassicRun({ artifacts: ['ghost', 'keyboard'] }).state.executes).toBe(4);
+    const run = new ClassicRun({ difficulty: 'nation-state', artifacts: ['keyboard', 'energydrink'] });
     run.state.stacks.energydrink = 3;
     run.beginNode();
     expect(run.state.executes).toBe(1);                   // 3 - 1 - 1, floored at 1
@@ -173,7 +181,7 @@ describe('artifacts (v1 data/artifacts.js)', () => {
   it('energy drink gives x3 for 3 nodes, crashes for the rest of the server, then clears on migration without restoring x3', () => {
     // Pick a seed whose server-1 boss (sandbox) does not alter dice payout or survive breach.
     const seed = Array.from({ length: 32 }, (_, i) => `ED${i}`).find(s => bossFor(1, s) === 'sandbox')!;
-    const run = new Run({ seed, artifacts: ['energydrink'] });
+    const run = new ClassicRun({ seed, artifacts: ['energydrink'] });
     const breachAndNext = () => {
       run.state.enemy.hp = 1;
       run.execute(ids(run));
@@ -230,7 +238,7 @@ describe('artifacts (v1 data/artifacts.js)', () => {
   });
 
   it('sticky note halves node 1 of every server only', () => {
-    const run = new Run({ artifacts: ['stickynote'] });
+    const run = new ClassicRun({ artifacts: ['stickynote'] });
     expect(run.state.enemy.max).toBe(20);
     run.state.node = 2;
     run.beginNode();
@@ -238,7 +246,7 @@ describe('artifacts (v1 data/artifacts.js)', () => {
   });
 
   it('cache overflow pays +50% on the breach reward (v1 session.js breachReward)', () => {
-    const run = new Run({ artifacts: ['cache'] });
+    const run = new ClassicRun({ artifacts: ['cache'] });
     run.roll();
     run.state.enemy.hp = 1;
     run.execute(ids(run));
@@ -260,7 +268,7 @@ describe('artifacts (v1 data/artifacts.js)', () => {
   it('memory leak can finish a node after the executes run out, or let the trace land', () => {
     /** Four executes of 3 damage with the firewall at `lastHp` before the last one. */
     const lastStand = (lastHp: number) => {
-      const run = new Run({ seed: 'L', dice: ['d6', 'd6', 'd6'], artifacts: ['memleak'] });
+      const run = new ClassicRun({ seed: 'L', dice: ['d6', 'd6', 'd6'], artifacts: ['memleak'] });
       let out;
       for (let i = 0; i < 4; i++) {
         run.scriptRolls([1, 1, 1]);
@@ -306,13 +314,13 @@ describe('editions (v1 data/editions.js)', () => {
   });
 
   it('price, sell value and slots', () => {
-    const pen = new Run({ difficulty: 'pen-tester' }).state;
-    const ns = new Run({ difficulty: 'nation-state' }).state;
+    const pen = new ClassicRun({ difficulty: 'pen-tester' }).state;
+    const ns = new ClassicRun({ difficulty: 'nation-state' }).state;
     expect(priceOf(pen, 'artifact', 'quantum', 'prismatic')).toBe(50);   // 18 × 2.8
     expect(priceOf(ns, 'artifact', 'quantum', 'prismatic')).toBe(66);    // × 1.3
     expect(sellValueOf(pen, 'artifact', 'quantum', 'prismatic')).toBe(25);
-    expect(priceOf(new Run({ difficulty: 'script-kiddie' }).state, 'artifact', 'paperclip')).toBe(1);
-    expect(priceOf(new Run({ difficulty: 'black-hat' }).state, 'die', 'd6')).toBe(5); // 4.6
+    expect(priceOf(new ClassicRun({ difficulty: 'script-kiddie' }).state, 'artifact', 'paperclip')).toBe(1);
+    expect(priceOf(new ClassicRun({ difficulty: 'black-hat' }).state, 'die', 'd6')).toBe(5); // 4.6
     expect(artifactSlots(ns)).toBe(4);
     ns.artifacts.push('paperclip');
     ns.editions.paperclip = 'negative';
@@ -467,7 +475,7 @@ describe('abilities (v1 data/abilities.js)', () => {
 
   it('ports all 15, none of which needs a target', () => {
     expect(Object.keys(ABILITIES)).toHaveLength(15);
-    const run = new Run();
+    const run = new ClassicRun();
     for (const id of Object.keys(ABILITIES)) expect(run.abilityTarget(id)).toBe('none');
   });
 
@@ -567,7 +575,7 @@ describe('abilities (v1 data/abilities.js)', () => {
   });
 
   it('charges: one per node, refused out of phase or when not owned', () => {
-    const run = new Run({ abilities: ['ddos'] });
+    const run = new ClassicRun({ abilities: ['ddos'] });
     expect(run.useAbility('ddos')).toMatchObject({ ok: false, reason: 'phase' });
     expect(run.useAbility('rootkit')).toMatchObject({ ok: false, reason: 'not-owned' });
     run.roll();
@@ -596,7 +604,7 @@ describe('market (v1 game/shop.js)', () => {
 
   it('offers replay from the seed, however the dice went', () => {
     const a = toShop({ seed: 'SAME' });
-    const b = new Run({ seed: 'SAME' });
+    const b = new ClassicRun({ seed: 'SAME' });
     b.roll(); b.reroll(); b.reroll();
     b.state.enemy.hp = 1;
     b.execute(ids(b));
@@ -660,7 +668,7 @@ describe('market (v1 game/shop.js)', () => {
   });
 
   it('moves artifacts in the row', () => {
-    const run = new Run({ artifacts: ['paperclip', 'quantum', 'botnet'] });
+    const run = new ClassicRun({ artifacts: ['paperclip', 'quantum', 'botnet'] });
     expect(run.moveArtifact(2, 0)).toBe(true);
     expect(run.state.artifacts).toEqual(['botnet', 'paperclip', 'quantum']);
     expect(run.moveArtifact(0, 9)).toBe(false);
@@ -669,7 +677,7 @@ describe('market (v1 game/shop.js)', () => {
   });
 
   it('breach reward and interest (v1 session.js breachReward)', () => {
-    const run = new Run();
+    const run = new ClassicRun();
     run.roll();
     run.state.enemy.hp = 1;
     run.execute(ids(run));
@@ -682,7 +690,7 @@ describe('market (v1 game/shop.js)', () => {
   });
 
   it('migrates after node 5, growing moore and blockchain', () => {
-    const run = new Run({ artifacts: ['moore', 'blockchain', 'energydrink'] });
+    const run = new ClassicRun({ artifacts: ['moore', 'blockchain', 'energydrink'] });
     run.state.node = 5;
     run.state.phase = 'breached';
     const res = run.advance();
@@ -692,7 +700,7 @@ describe('market (v1 game/shop.js)', () => {
   });
 
   it('AA BATTERY loses a face per breach and is thrown away when spent', () => {
-    const run = new Run({ dice: ['battery', 'd6', 'd6'] });
+    const run = new ClassicRun({ dice: ['battery', 'd6', 'd6'] });
     for (let i = 1; i <= 10; i++) {
       run.state.phase = 'breached';
       const res = run.advance();
@@ -721,7 +729,7 @@ describe('save and restore', () => {
   };
 
   it('resumes a node mid-fight exactly, RNG included', () => {
-    const run = new Run({ seed: 'SAVE', abilities: ['cartridge'], artifacts: ['memleak', 'coffee'] });
+    const run = new ClassicRun({ seed: 'SAVE', abilities: ['cartridge'], artifacts: ['memleak', 'coffee'] });
     run.roll();
     run.toggleLock(run.state.dice[0].id);
     const saved = JSON.parse(JSON.stringify(run.serialize()));
@@ -752,7 +760,7 @@ describe('save and restore', () => {
   });
 
   it('drops unknown ids and refuses non-saves', () => {
-    const saved = new Run({ artifacts: ['quantum'] }).serialize();
+    const saved = new ClassicRun({ artifacts: ['quantum'] }).serialize();
     saved.state.artifacts.push('nonsense');
     saved.state.editions.nonsense = 'prismatic';
     expect(Run.restore(saved).state.artifacts).toEqual(['quantum']);
@@ -892,7 +900,7 @@ describe('narrative, dialogue, hints & bootcamp', () => {
   it('BootCamp mirrors GHOST lines into Dialogue and adapts HUD box across narrow & portrait screens', () => {
     const dlg = new Dialogue();
     dlg.terminal.quiet = true;
-    const run = new Run({ difficulty: 'pen-tester', seed: 'BOOTCAMP' });
+    const run = new ClassicRun({ difficulty: 'pen-tester', seed: 'BOOTCAMP' });
     const boot = new BootCamp(run, {
       firewallChanged: () => {},
       poolChanged: () => {},
@@ -933,7 +941,7 @@ describe('narrative, dialogue, hints & bootcamp', () => {
   });
 
   it('save/restore mid-battle strictly preserves spent executes, rerolls, HP, breached, and leaking state', () => {
-    const run = new Run({ seed: 'NOFREEEXEC', difficulty: 'pen-tester' });
+    const run = new ClassicRun({ seed: 'NOFREEEXEC', difficulty: 'pen-tester' });
     const startExecutes = run.state.executes;
     const startHp = run.state.enemy.hp;
     run.scriptRolls([2, 2, 3, 4, 5], [1, 1, 1]);
@@ -958,7 +966,7 @@ describe('narrative, dialogue, hints & bootcamp', () => {
     expect(afterExec.state.phase).toBe('ready');
 
     // Leaking state persists without refunding executes.
-    const leakRun = new Run({ seed: 'LEAKSAVE', difficulty: 'pen-tester', artifacts: ['memleak'] });
+    const leakRun = new ClassicRun({ seed: 'LEAKSAVE', difficulty: 'pen-tester', artifacts: ['memleak'] });
     leakRun.state.enemy.hp = 500;
     leakRun.state.enemy.max = 500;
     leakRun.state.executes = 1;
@@ -972,7 +980,7 @@ describe('narrative, dialogue, hints & bootcamp', () => {
     expect(restoredLeak.state.leak).not.toBeNull();
 
     // Breached state persists without resetting node.
-    const breachRun = new Run({ seed: 'BREACHSAVE', difficulty: 'pen-tester' });
+    const breachRun = new ClassicRun({ seed: 'BREACHSAVE', difficulty: 'pen-tester' });
     breachRun.state.enemy.hp = 1;
     breachRun.scriptRolls([6, 6, 6, 6, 6]);
     breachRun.roll();

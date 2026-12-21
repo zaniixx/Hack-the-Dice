@@ -13,7 +13,8 @@ The loop is good and does not change:
 
 1. **Roll** a pool of dice at a firewall.
 2. **Lock** the dice worth keeping, **reroll** the rest (limited rerolls).
-3. **Execute.** Dice pay out left to right as **Bits**; the rig turns that into
+3. **Execute.** Dice pay out left to right as **Bits**; the best **dice
+   pattern** on the table adds **Mult** (v2.1); the rig turns that into more
    **Mult**; **Bits × Mult** lands on the firewall.
 4. A few executes per node. Breach it, shop, next node. Node 5 is a **boss
    protocol** that breaks one rule. Beat it and **migrate** to a deeper server.
@@ -26,6 +27,18 @@ What makes it more than a dice toy, all kept:
   It is the best decision in the game because it can be got wrong.
   The order is a commitment: it can change in the market or before a node's
   first roll, never with the dice already on the table (Run.canReorder).
+- **Dice patterns (v2.1).** After Yacht, the public-domain game that rolls,
+  keeps and rerolls exactly like this one: PAIR, TWO PAIR, THREE OF A KIND,
+  SMALL STRAIGHT, FULL HOUSE, LARGE STRAIGHT, FOUR OF A KIND, YACHT
+  (engine/patterns.ts). Only the best one pays, as +Mult before the rig, so
+  you aim for shapes instead of just high faces. Two twists keep it ours and
+  away from poker-hand roguelikes: **exploits mature** (a pattern levels up
+  only by landing a breach, nothing is bought) and **signatures** (a pattern
+  already hit on this node pays half again; the node's memory clears with
+  the next node), so a node rewards varying your attack. Dice faces still
+  pay Bits; patterns only add Mult. P opens the sheet. Classic v1 scoring
+  survives as a ruleset flag (RunState.patterns) for saves from before v2.1
+  and the v1 parity tests.
 - **Strange dice.** Mirror, Chrono, Coin, Lego, AA Battery, Chewed Gum — each
   bends a rule instead of being a bigger number.
 - **Bosses that break one rule each**, shuffled per seed.

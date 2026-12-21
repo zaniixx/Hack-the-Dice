@@ -132,7 +132,8 @@ export class BootCamp {
     this.dialogue = dialogue ?? hooks.dialogue ?? null;
     // Node 1: five plain dice. The rigged first execute (three sixes and a
     // pair) deals 27 against 45: nearly, not quite, so the clock step matters.
-    this.setFirewall(45);
+    // Patterns pay (v2.1): THREE OF A KIND deals 92 and leaves it standing; the SMALL STRAIGHT next (120) breaches.
+    this.setFirewall(150);
     this.say('welcome');
     this.enter('throw');
   }
@@ -203,10 +204,10 @@ export class BootCamp {
     const pad = (v: number[]) => Array.from({ length: n }, (_, i) => v[i] ?? 6);
     switch (this.step) {
       case 'throw': return kind === 'roll' ? [6, 6, 2, 1, 5] : null;
-      case 'reroll': return kind === 'reroll' ? pad([6, 3, 6]) : null;
+      case 'reroll': return kind === 'reroll' ? pad([6, 3, 2]) : null;
       case 'clock': return kind === 'roll' ? [5, 6, 6, 4, 3] : null;
       case 'mult': return kind === 'roll' ? pad([2, 3, 1, 4, 2, 6]) : null;
-      case 'order': return kind === 'roll' ? pad([4, 4, 4, 4, 4, 4]) : null;
+      case 'order': return kind === 'roll' ? pad([4, 4, 4, 5, 5, 2]) : null;
       case 'boss': return kind === 'roll' ? pad([6, 2, 5, 3, 6, 1, 5]) : null;
       default: return null;
     }
@@ -235,10 +236,10 @@ export class BootCamp {
         if (e.t === 'executed' && e.outcome === 'breached') this.complete(null);
         if (e.t === 'market') this.hooks.skipMarket();
         if (e.t === 'node') {
-          // Node 2: one VIRUS die. Its +3 Mult turns 18 Bits into 72.
+          // Node 2: one VIRUS die. Its +3 Mult, on a SMALL STRAIGHT, turns 18 Bits into 144.
           this.run.addDie('virus');
           this.hooks.poolChanged();
-          this.setFirewall(60);
+          this.setFirewall(120);
           this.enter('mult');
         }
         break;
@@ -246,10 +247,10 @@ export class BootCamp {
         if (e.t === 'executed' && e.outcome === 'breached') this.complete(null);
         if (e.t === 'market') this.hooks.skipMarket();
         if (e.t === 'node') {
-          // Node 3: the rig, installed wrong on purpose. Six fours and the
-          // VIRUS: QUANTUM then BOTNET deals 336, BOTNET then QUANTUM deals 480.
+          // Node 3: the rig, installed wrong on purpose. A FULL HOUSE and the
+          // VIRUS: QUANTUM then BOTNET deals 576, BOTNET then QUANTUM deals 720.
           s.artifacts = ['quantum', 'botnet'];
-          this.setFirewall(400);
+          this.setFirewall(650);
           this.enter('order');
         }
         break;

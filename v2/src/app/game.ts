@@ -22,6 +22,8 @@ import { MarketView } from '../ui/market-view';
 import { RigView, drawTooltip, type RigGeometry } from '../ui/rig-view';
 import { ArtifactIcons } from '../render/artifact-icons';
 import { CounterFire, heatOf } from '../ui/heat';
+import { drawPatternSheet, patternColor, patternLabel, sheetHeight, SHEET_W } from '../ui/pattern-sheet';
+import { PATTERN_BY_ID } from '../engine/patterns';
 import { infoFor } from '../ui/catalog-info';
 import { Button, Counter, Fx, fmt, fmtMult, inRect, panel, type Rect } from '../ui/kit';
 import { Dialogue, type DieView } from '../ui/dialogue';
@@ -97,6 +99,9 @@ export class Game {
   /** BITS and MULT catch fire when they get big for the server (ui/heat.ts). */
   private bitsFire = new CounterFire(PAL.cyan);
   private multFire = new CounterFire(PAL.magenta);
+  /** The pattern sheet, toggled with P (also shown while the call-out is hovered). */
+  private sheetOpen = false;
+  private patternTag: Rect | null = null;
   private hp = new Counter();
   private hpGhost = 1;
   private preview: Preview | null = null;
@@ -968,6 +973,7 @@ export class Game {
     this.bits.set(this.preview.bits);
     this.mult.set(this.preview.mult);
     this.dmg.set(0, true);
+    if (this.preview.pattern?.seen) this.hints.trigger('firstSeen', this.dialogue, !!this.boot);
   }
 
   /** The dice as the director sees them: in payout order, with what they score. */
@@ -1009,6 +1015,13 @@ export class Game {
   }
 
   private wait(ms: number): Promise<void> { return sleep(ms / this.animScale); }
+
+  /** Screen centre of the dice on the table (the pattern call-out rises from here). */
+  private diceCentre(vw: number, vh: number): { x: number; y: number } {
+    const pts = (this.run?.state.dice ?? []).map(d => this.world.dieScreenPos(d.id, vw, vh)).filter((p): p is { x: number; y: number } => !!p);
+    if (!pts.length) return this.center(this.boxes.mult);
+    return { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length };
+  }
 
   private center(r: Rect) { return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
 
@@ -1070,6 +1083,14 @@ export class Game {
         if (e.source.kind === 'die') src = this.world.dieScreenPos(e.source.dieId, vw, vh);
         else if (e.source.kind === 'artifact') { src = this.world.artifactScreenPos(e.source.id, vw, vh); this.world.pulseArtifact(e.source.id); }
         else if (srcKind === 'boss') src = this.world.coreScreenPos(vw, vh);
+        else if (e.source.kind === 'pattern') {
+          // The pattern calls itself out over the dice, then its Mult flies in.
+          src = this.diceCentre(vw, vh);
+          const big = ['large', 'four', 'yacht'].includes(e.source.id);
+          this.fx.float(e.effect.label ?? '', PAL.lime, src.x, src.y - 18, { scale: big ? 3 : 2, dur: 1.3, rise: 18 });
+          if (big) { sfx.ability(); this.fx.shake(0.12); }
+          if (e.source.id === 'yacht') { this.showBanner('YACHT', 'FIVE OF A KIND', PAL.lime, 1.4); this.pipe.flash = Math.max(this.pipe.flash, 0.35); }
+        }
         const from = src ?? this.center(this.boxes.mult);
         const isBits = e.effect.type === 'bits';
         const target = isBits ? this.boxes.bits : this.boxes.mult;
@@ -1102,6 +1123,11 @@ export class Game {
     const run = this.run!;
     const s = run.state;
     this.boot?.event({ t: 'executed', outcome: out.outcome });
+    if (out.levelUp) {
+      sfx.coin();
+      this.toast(`${PATTERN_BY_ID[out.levelUp.id]?.name ?? out.levelUp.id} MATURES · LV ${out.levelUp.level}`);
+      this.hints.trigger('firstLevelUp', this.dialogue, !!this.boot);
+    }
     const notices = run.takeNotices();
     // The hit first (flinch, damage beats, the next story turn), then the rules.
     this.dialogue.observe({ kind: 'hit', damage: out.damage, hp: s.enemy.hp, max: s.enemy.max, moments: out.moments, executesLeft: s.executes });
@@ -1517,6 +1543,7 @@ export class Game {
       if (this.devEnabled && this.devKey(k)) { e.preventDefault(); return; }
       if (k === ' ' || k === 'Enter') { e.preventDefault(); this.primary(); }
       else if (k === 'r' || k === 'R') this.reroll();
+      else if ((k === 'p' || k === 'P') && this.run?.state.patterns) this.sheetOpen = !this.sheetOpen;
       else if (this.rig.key(k)) { /* ability */ }
       else if (k === 'Escape') { if (!this.boot?.advance()) this.openPause(); }
       else if (/^[1-9]$/.test(k)) {
@@ -1692,6 +1719,12 @@ export class Game {
         this.dialogue.draw(ctx, w, h, { terminal: this.termRect(w, h) });
         drawText(ctx, 'TAB / ESC CLOSE · WHEEL SCROLLS · 1-3 REPLY', w / 2, h - 58, { color: PAL.dust, align: 'center' });
       } else this.drawCaption(ctx, w, h);
+    }
+    // The pattern sheet: P, or hovering the call-out. Sits above the score plate.
+    const tagHover = !!this.patternTag && inRect(this.patternTag, this.pointer.x, this.pointer.y);
+    if (this.screen === 'run' && this.run?.state.patterns && !this.overlay && !this.inMarket && !this.termOpen && !this.dialogue.inScene && (this.sheetOpen || tagHover)) {
+      const sy = Math.max(4, this.boxes.bits.y - 18 - sheetHeight());
+      drawPatternSheet(ctx, Math.round(w / 2 - SHEET_W / 2), sy, this.run.state, this.preview?.pattern?.id ?? null);
     }
     // Rig tooltips over the caption: artifacts open downward, over the tray; ability chips upward.
     if (this.screen === 'run' && !this.overlay && !this.inMarket && !this.termOpen && !this.dialogue.inScene && this.rig.hover) {
@@ -1981,7 +2014,14 @@ export class Game {
     // Fire first, so the combo tags stay readable over the flames.
     this.bitsFire.draw(ctx);
     this.multFire.draw(ctx);
-    if (this.preview?.tags.length && !this.scoring) {
+    this.patternTag = null;
+    if (this.preview?.pattern && !this.scoring) {
+      // The best pattern on the table, and what it pays: hover it (or press P) for the sheet.
+      const label = patternLabel(this.preview.pattern);
+      const tw = measure(label);
+      this.patternTag = { x: Math.round(px + plateW / 2 - tw / 2) - 2, y: py - 13, w: tw + 4, h: 11 };
+      drawText(ctx, label, px + plateW / 2, py - 11, { color: patternColor(this.preview.pattern), align: 'center' });
+    } else if (this.preview?.tags.length && !this.scoring) {
       drawText(ctx, this.preview.tags.join(' · '), px + plateW / 2, py - 11, { color: PAL.lime, align: 'center' });
     }
 

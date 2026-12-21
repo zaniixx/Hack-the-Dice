@@ -16,7 +16,8 @@ export type CounterKind = 'bits' | 'mult';
 /** What a counter has to reach to count as big on this server. */
 export function heatReference(kind: CounterKind, server: number): number {
   const root = Math.sqrt(baseNodeHP(Math.max(1, Math.floor(server)), 3));
-  return root * (kind === 'bits' ? 3 : 0.5);
+  // MULT runs hotter since v2.1: a pattern adds +1..+15 to nearly every hand.
+  return root * (kind === 'bits' ? 3 : 0.9);
 }
 
 /** The value/reference ratios where a counter smoulders (1), blazes (2), roars (3). */

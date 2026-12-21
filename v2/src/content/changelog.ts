@@ -18,6 +18,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.1.0-alpha.1',
+    date: '2026-12-21',
+    title: 'Dice patterns',
+    changes: [
+      'Your dice now make patterns, after the classic dice game Yacht: PAIR, TWO PAIR, THREE OF A KIND, SMALL STRAIGHT, FULL HOUSE, LARGE STRAIGHT, FOUR OF A KIND and YACHT (five of a kind).',
+      'Only your best pattern counts. It adds Mult before your artifacts fire, so ×Mult artifacts multiply it. Rarer patterns pay more: a PAIR +1, a FULL HOUSE +5, a YACHT +15.',
+      'Exploits mature: the pattern that lands the breach levels up, up to level 5, and pays more for the rest of the run.',
+      'Signatures: hit the same pattern twice on one node and the firewall has seen it. It pays half, then half again. The next node forgets.',
+      'Press P (or hover the pattern over the score plate) for the pattern sheet: what each pays, its level, and what this node has seen.',
+      'Runs saved before this update finish on the old scoring.',
+    ],
+    note: 'Patterns give you something to aim for besides high numbers. Lock the three fours and chase the full house, or break the pair for the straight.',
+  },
+  {
     version: '2.0.0-alpha.6',
     date: '2026-12-21',
     title: 'Your artifacts, on the desk',

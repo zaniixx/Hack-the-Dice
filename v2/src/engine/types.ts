@@ -1,3 +1,4 @@
+import type { PatternPick } from './patterns';
 /** Shared engine types. Nothing in engine/ imports from outside engine/. */
 
 export type EffectType = 'bits' | 'mult' | 'xmult';
@@ -97,6 +98,12 @@ export interface RunState {
   rerollsSpent: number;
   firstExecute: boolean;
   rolledOnce: boolean;
+  /** v2.1 rules: the best dice pattern pays +Mult. False for runs saved before them (classic v1 scoring). */
+  patterns: boolean;
+  /** Pattern levels, by pattern id (missing is level 1): a pattern levels up when it lands the breach. */
+  patternLevels: Record<string, number>;
+  /** Patterns already hit on this node, in order: the firewall's signature memory. */
+  patternsUsed: string[];
   /** ×Mult armed for the coming execute by OVERDRIVE / SUDO; 1 is none. */
   overdrive: number;
   overdriveLabel: string;
@@ -111,7 +118,9 @@ export type Source =
   | { kind: 'die'; dieId: number }
   | { kind: 'artifact'; id: string; slot: number }
   | { kind: 'boss'; boss?: string }
-  | { kind: 'ability'; id?: string };
+  | { kind: 'ability'; id?: string }
+  /** The best dice pattern on the table (engine/patterns.ts). */
+  | { kind: 'pattern'; id: string };
 
 export type RefusalReason = 'quarantined' | 'absorbed' | 'rate-limited';
 
@@ -170,6 +179,8 @@ export interface ExecuteResult {
   bits: number;
   mult: number;
   total: number;
+  /** The pattern that paid, if any. */
+  pattern: PatternPick | null;
   /** Scoring dice in payout order. */
   scored: number[];
   /** Dice the boss (or quarantine) refused, in payout order. */
