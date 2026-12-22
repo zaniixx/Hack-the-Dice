@@ -1,166 +1,199 @@
 # Hack the Dice
 
-**A cyberpunk dice roguelike. It runs in a browser tab. There is nothing to install.**
+The rebuild: same game loop, new everything else. Pixel-rendered 3D dice,
+a native-feeling single-canvas UI, and bosses with something to say.
 
-### ▶ [hackthedice.zanix.tech](https://hackthedice.zanix.tech)
+Read [docs/DESIGN.md](docs/DESIGN.md) first: it is the plan, the art bible
+and the roadmap.
 
-You are breaking into a corporation, and the only thing you have is dice.
+## Run it
 
-Roll a pool of them at a firewall. Keep the ones you like, throw the rest again,
-and when you are done, execute: everything you kept turns into **Bits**, your
-gear turns that into a **Mult**, and Bits × Mult is how hard the firewall gets
-hit. Breach five nodes and something is waiting at the fifth. Beat it and you
-move to a deeper server, keeping the rig you have built, against a firewall that
-has grown faster than you have.
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm test           # engine tests (headless, no browser)
+npm run build      # static bundle in dist/
+npm run api        # the score service, for a working leaderboard in dev
+```
 
-Then it traces you, because it always does. The only question is how far you got
-first.
+Without `npm run api` the game plays the same; the leaderboard says it is
+offline and finished runs wait on the device until a board answers.
 
----
+Controls: **Space** rolls / executes, **R** rerolls, **click a die** or press
+**1–9** (left to right) to lock it, **Q W E** fire abilities, drag artifact
+cartridges to reorder them, **Tab** opens the full terminal session, **M** opens
+the node map, **Esc** pauses. In the market: **1–5** buy, **R** refresh, **S**
+sell mode, **Space** jack in. On the title: **← →** picks the threat level,
+**B** Boot Camp, **S** Story Mode, **C** continue saved run, **L** Ranks,
+**A** Archive, **D** Seed, **U** Updates, **O** Settings, **N** your name. In dev builds (or with
+`?dev`), **F1** or **`** toggles the in-game Dev Tools drawer.
 
-## A run
+## Host it yourself (Docker)
 
-**Roll.** Five dice to start, up to eight if you buy them. You get a couple of
-rerolls, and locking a die keeps it out of the throw — the whole game is deciding
-which half of a bad roll is worth keeping.
+Two containers: `web` (the built game behind nginx) and `api` (the score
+service, reachable only through `web` at `/api/`).
 
-**Execute.** Your dice pay out one at a time, left to right, and so does your
-rig. The number at the end is what lands on the firewall. You only get a few
-executes per node, so a wasted one is real.
+```sh
+docker compose up -d --build            # http://<your server>:8080, or HTD_PORT=80 in front
+docker compose logs -f                  # what they are doing
+docker compose down                     # stop; scores are kept
+```
 
-**Shop.** Breach a node and the black market opens: new dice, one-shot
-abilities, and cyberartifacts that rewrite how scoring works. Scrap is tight and
-slots are tighter.
+After pulling new code, run the first line again to update. For a server that
+updates itself from GitHub, backs the scores up and sits behind a Cloudflare
+tunnel, see [deploy/README.md](deploy/README.md).
 
-**Repeat, four times.** Then node five, where a boss protocol is waiting.
+- **Scores** are one SQLite file in the `scores` volume. They survive rebuilds
+  and restarts; only `docker compose down -v` deletes them. To back them up:
+  `docker compose stop api`, `docker compose cp api:/data/board.sqlite .`,
+  `docker compose start api`.
+- **One board per version.** `BOARD_ID` in `src/meta/board.ts` names the board a
+  build plays for. Change it when a release changes the rules (scoring, dice,
+  artifacts, enemies, difficulty); old boards stay in the database.
+- **Names** are labels, not accounts. Each browser makes up a private key that
+  owns its scores, so renaming follows them, and two people may share a name.
+  Playing on another device, or clearing the browser's data, starts a new entry.
+- **No cheat protection.** The service checks the shape of a score, not that the
+  run happened, and limits each address to 60 writes a minute. Fine among people
+  you know; think twice before opening it to the internet.
+- **A build hosted elsewhere** (such as GitHub Pages) has no board unless it is
+  built with `VITE_API_BASE=https://your-server` and the server runs with
+  `HTD_ALLOW_ORIGIN=https://that-site`.
 
-**Migrate.** Beat it and the next server opens — better gear on sale, and
-firewalls that pulled ahead while you were shopping.
+The service is `server/`: plain Node, no dependencies. Its routes are listed at
+the top of `server/http.mjs`.
 
-Somewhere in there it catches you. Your score banks either way, so walking away
-from a good run counts the same as being dragged out of a bad one.
+## Testing
 
----
+**Automated**
 
-## What you are building with
+```sh
+npm test       # engine rules and the score service, headless (Vitest)
+npm run e2e    # plays the real game in headless Chrome: throws, breach, boss,
+               # trace, phone layout; fails on any page error. Screenshots go
+               # to tests/e2e/out/. Set CHROME_PATH if Chrome isn't found.
+npm run e2e -- 6h 6i   # only some parts (numbered in smoke.mjs)
+```
 
-**Nineteen dice.** The ordinary ones just get bigger, d6 up to a fifty-sided
-monster. The interesting ones do not. The **MIRROR DIE** rolls blank and copies
-the highest thing on the board. The **CHRONO DIE** scores twice. The **QUBIT**
-and the **NOVA** multiply instead of adding.
+The most important e2e check: after every throw, the face showing on each die
+is the value the seeded engine decided.
 
-And then there is the stuff off a desk, which is cheap and strange and usually
-worse in one way that matters: a **TOSSED COIN** that only ever lands on 1 or 6,
-an **AA BATTERY** that loses a face every node until it is spent, **CHEWED GUM**
-that a reroll can only ever improve, a **LEGO BRICK** that pays nothing at all
-unless it lands studs up.
+**Balance** (a bot plays thousands of whole runs through the real engine)
 
-**Twenty-six cyberartifacts**, and this is where runs are won or thrown away.
-They pay out left to right and each one finishes before the next starts — so an
-artifact that adds Mult is only multiplied by the ones sitting to its *right*.
-Put BOTNET before QUANTUM CORE and five dice deal 240; swap them and the same
-rig deals 140. You drag them into order yourself, and you can get it wrong.
+```sh
+npm run balance                                   # every threat level, 400 runs each
+npm run balance -- --runs 1000 --classic --out docs/balance.md   # vs v1 scoring, saved
+npm run balance -- --tune --difficulty pen-tester # search the v0.3.1 firewall curve
+npm run balance -- --tune-threat                  # fit each threat level's firewall scale
+```
 
-Slots are scarce on purpose — five, and only four at the top difficulty — so the
-market sweetens the deal by stamping some artifacts with an **edition**:
+It reports, per threat level, how often runs clear each node and beat each
+boss, executes spent per node, one-shots, early deaths and which patterns
+land, against the sweet spot in `src/sim/report.ts`. Same seeds every time, so
+only a code change moves the numbers. The latest report is `docs/balance.md`.
 
-| Edition | What it adds |
+**Sandbox: jump straight to any situation** (works on the dev server and in builds)
+
+| URL | What you get |
 | --- | --- |
-| ENCRYPTED | +30 Bits, every Execute |
-| OVERCLOCKED | +4 Mult, every Execute |
-| PRISMATIC | ×1.5 Mult, every Execute |
-| NEGATIVE | Brings its own slot |
+| `/?play` | Skip the title, start a run |
+| `/?play&node=5` | Straight to the boss (bark + intro) |
+| `/?play&dice=d6,virus,amp,mirror,chrono,d20` | A custom starting pool |
+| `/?play&artifacts=botnet,quantum` | Artifacts installed, in row order |
+| `/?play&abilities=bitshift,exploit` | Abilities owned (Q / W / E to fire) |
+| `/?play&threat=nation-state&seed=ABC123&scrap=99&server=3` | Any combination |
+| `/?dev` | Enable the in-game Dev Tools menu even in production builds |
 
-**Fifteen abilities**, fired between the roll and the execute — the moment you
-can see exactly how badly you need one.
+**In-game Dev Tools** (always on in `npm run dev`, or pass `?dev` in builds):
+press **F1** or **`** (or click the **DEV** button) to open the right-hand
+drawer without blocking the table. Nine tabs: **RUN** (breach/trace/market, HP,
+scrap, god mode, time scale, jump server/node), **DICE** (live face edits, lock
+all, scripted roll presets, add/remove any die), **RIG** (add/remove/reorder
+artifacts + editions, abilities + charges), **BOSS** (jump straight to any boss,
+force beats/scenes/faces/memory/GHOST), **SHOP** (free market, regenerate,
+inject custom offers), **WORLD** (HUD/terminal toggles, cycle 3D machines, cable
+pulse, hit/breach VFX, refusal markers), **AUDIO** (moods, boss variants,
+intensity, stingers, ambience, SFX), **SAVE** (3 RAM snapshot slots, export/import
+JSON, copy sandbox link, clear storage), and **LOG** (live engine-change watcher).
+Press **/** inside the drawer to type console commands (`scrap 999`, `hp 1`,
+`give quantum prismatic`, `boss lazarus`, `roll straight`, `time 0.25`, `help`).
 
----
+**Quick dev keys**: **F2** next execute is lethal, **F3** +50 scrap, **F4** jump
+to this server's boss, **F8** debug readout.
 
-## What is guarding it
+**Dev pages** (dev server): `/dev/dice.html` every die shape with a face
+check, `/dev/bosses.html` every boss's face, terminal beats, stories, replies,
+intro/outro scenes and rematch memory, `/dev/audio.html` music moods, SFX,
+ambience and voice lines, `/dev/artifacts.html` all 27 artifacts as desk
+objects in the rig dock, with every edition, bay count, payout pulse and the
+market camera.
 
-Eight boss protocols. Each one breaks a different rule of the game:
+**The terminal** runs live on the laptop on your bench; speech appears as
+captions over the table. Press **Tab** (or click **TERMINAL**) to open the full
+session, scroll with the wheel, and pick replies with **1–3**. **Esc** opens
+the pause menu (or skips a boss intro). **O** opens Settings, **U** opens
+Updates & Dev Notes, **F** toggles fullscreen.
 
-| Protocol | What it does to you |
+## Boss voices (ElevenLabs)
+
+Put your key in `.env` (gitignored) as `ELEVENLABS_API_KEY=...`. Casting is
+in `tools/voice-cast.json`. Clips render once, at build time, into
+`public/voice/`; the game plays them and falls back to synth blips for any
+line without a clip. Only new or edited lines are ever sent.
+
+```sh
+npm run voices -- --dry-run            # what would render, and its character cost
+npm run voices -- --sample             # first intro line per boss (~600 chars)
+npm run voices -- --speaker wraith     # one whole character
+```
+
+## Voices on your own GPU (free, local)
+
+`tools/voices-local.ts` renders the same lines on this computer with
+[Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT). Each speaker is
+cloned from the Gemini clip pinned in `tools/local-tts/refs.json`, and the
+cast's Gemini style words drive Chatterbox's emotion dial. Every line is
+rendered as several takes. Whisper transcribes each take, and the clearest take
+that sounds most like the reference is kept. Lines the check still doubts are
+flagged.
+
+One-time setup (about 12 GB; picks the PyTorch build for your GPU; tested on an
+RX 6800 with AMD's ROCm preview for Windows):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\local-tts\setup.ps1
+```
+
+```sh
+npm run voices:local -- --review --sample 2   # A/B page next to Gemini; game untouched
+npm run voices:local -- --speaker wraith      # one character into public/voice/
+npm run voices:local                          # every missing line (~2 h on an RX 6800)
+npm run voices:local -- --redo-flagged        # re-roll the clips the check flagged
+npm run voices:gemini -- --replace-local=flagged   # or send just those to Gemini
+npm run voices:local -- --remove              # undo: drop every local clip from the game
+```
+
+Gemini clips are never overwritten. Every local clip is listed with its scores
+in `tools/local-tts/rendered.json`, so `--replace-local` can hand any of them
+to Gemini later.
+
+## Layout
+
+| Folder | What lives there |
 | --- | --- |
-| **ANTIVIRUS** | Quarantines one die after every roll |
-| **ENCRYPTION KEY** | An Execute without a pair deals 10% damage |
-| **AI WATCHDOG** | Eats every die showing 3 or less |
-| **RATE LIMITER** | Only your three highest dice count |
-| **PROXY WRAITH** | Rebuilds 12% of its firewall after every Execute |
-| **RANSOMWARE VAULT** | Every Execute costs scrap; miss the fee and it halves the hit |
-| **SANDBOX** | Your abilities have no charges here |
-| **REVENANT** | Comes back at 40% the first time you kill it |
+| `src/engine` | The rules, pure TypeScript, seeded. No DOM, no three.js. |
+| `src/content` | Writing: boss characters and their lines. |
+| `src/physics` | Throws simulated ahead of time, played back, faces remapped to the engine's result. |
+| `src/render` | three.js scene, the pixel pipeline (low-res + outlines), procedural textures. |
+| `src/ui` | Pixel font, UI kit, boss barks. |
+| `src/audio` | Synthesized SFX. |
+| `src/devtools` | In-game dev menu drawer, console parser, and state mutations. |
+| `src/app` | The controller: screens, input, execute playback. |
 
-Which one guards which server is shuffled per run, so you cannot shop for the
-one you know is coming. You will meet all eight before you meet any of them
-twice.
+## Branches
 
-Behind them are six corporations, and they talk back. OMNIDYNE files your
-intrusion as a learning opportunity. HELIX CAPITAL calls your best hit a
-rounding error. NULLSEC ORBITAL cannot find anyone who cares. ARCHON AI has
-already simulated you losing.
-
----
-
-## How hard do you want it
-
-| | |
+| Branch | What it is |
 | --- | --- |
-| **SCRIPT KIDDIE** | Borrowed exploits, copied from a forum. Loud, lucky, mostly harmless. |
-| **PEN TESTER** | Authorised, methodical, and on the clock. The standard engagement. |
-| **BLACK HAT** | No authorisation, no safety net, and a market that smells desperation. |
-| **NATION STATE** | Advanced persistent threat. Unlimited budget, zero margin for error. |
-
-It is not only bigger numbers. A tier changes how many executes you get, how
-many rerolls, how many artifact slots, what the market charges, and how fast
-firewalls grow. By the deep servers the gap between the top and the bottom is
-about ten to one.
-
----
-
-## Playing against other people
-
-**Leaderboards.** Every run banks a score under your handle. Boards are split by
-threat level, so a NATION STATE run is not competing with a tourist.
-
-**Tournaments.** Set a threat level, optionally fix a seed so everyone rolls
-identical dice, and ban whatever you like — bosses, dice, artifacts, abilities.
-You get back a five-character code to read out, a QR code to hold up, and a link
-to paste. All three are the same tournament, because the rules travel inside the
-code itself. Scan it with a phone camera and you are in; nothing gets typed.
-
-**The lobby is a race.** A tournament run publishes itself while it is being
-played, so the board shows runs in progress next to finished ones, ranked by
-what they would score right now. Rows shuffle as people climb past each other.
-Everyone in the room watches the same board from their own phone.
-
-**Seeded runs.** Every run has a seed, shown in the top bar and copyable with a
-click. Paste one in to replay a run exactly — same dice, same nodes, same shop
-offers — or leave it blank and take what you are given.
-
----
-
-## It is still being built
-
-It is `v0.x` for a reason. Things are unbalanced, things are missing, and some
-of it is probably annoying in ways I cannot see any more, because I have played
-it a thousand times and you have not.
-
-**So play a run, then tell me what is wrong with it.** That is genuinely the
-most useful thing anyone can do with it right now.
-
-[Open an issue](https://github.com/zaniixx/Hack-the-Dice/issues/new), or say it
-however you like. Bugs, balance, "this bit is boring", "I had no idea what to do
-on the second screen" — all of it helps, and the vague ones often help most.
-
----
-
-<sub>Built by **zaniix** — Abdullah M Radhi. No engine, no assets, no
-dependencies: every sprite is painted pixel by pixel and every sound is
-synthesised as it plays. If you want to know how: the build notes are in
-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and the diagrams are in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).</sub>
-
-<sub>Copyright © 2026 zaniixx. All rights reserved — see [LICENSE](LICENSE). The
-repository is public so the game can be played and the code read, not so it can
-be reused.</sub>
+| `development` | Where the work happens. |
+| `deploy` | What is live. A push here is tested and released to the server; see [deploy/README.md](deploy/README.md). |
+| `legacy` | The first version of the game (0.2.x), kept as it was. Shares no files with this one. |
