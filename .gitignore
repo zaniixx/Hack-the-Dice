@@ -12,3 +12,8 @@
 worker/.wrangler/
 node_modules/
 
+
+# Left in the folder by the current game (branch development) when switching here.
+# This branch is published as it is, so keys and builds must never get in.
+.env
+/dist/

@@ -1,4 +1,4 @@
-# Publishes the game to GitHub Pages on every push to main.
+# Publishes the game to GitHub Pages on every push to legacy.
 #
 # The repository is the site: there is no build step, so the checkout is
 # uploaded as-is. CNAME points the deployment at hackthedice.zanix.tech and
@@ -7,7 +7,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [legacy]
   workflow_dispatch:
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
       # The release comes from the newest v-tag, which is the one part of this a
       # person decides: `git tag v0.4.0 && git push --tags` is what cuts a
       # release, and nothing else needs editing. Everything after that tag is
-      # counted, because every push to main deploys and most builds are some way
+      # counted, because every push to legacy deploys and most builds are some way
       # past the last release — "v0.4.0" and "eleven commits after v0.4.0" are
       # different things to get a bug report about.
       - name: Stamp the build
