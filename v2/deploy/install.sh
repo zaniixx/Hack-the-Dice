@@ -15,7 +15,7 @@ main() {
   if [ ! -f "$ROOT/settings" ]; then
     printf 'HTD_PORT=%s\nHTD_BRANCH=%s\n' "${HTD_PORT:-8090}" "${HTD_BRANCH:-deployment}" >"$ROOT/settings"
   fi
-  # shellcheck disable=SC1091
+  # shellcheck source=/dev/null
   . "$ROOT/settings"
   if [ ! -d "$ROOT/repo" ]; then
     # Only the newest commit, and only the compose files and these scripts.

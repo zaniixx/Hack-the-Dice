@@ -18,10 +18,17 @@ release() {
     && compose "$commit" pull -q
 }
 
+# Does this address answer with that text? (Not "curl | grep -q": grep leaving early
+# would make curl fail, and a good release look broken.)
+answers() {
+  local page
+  page="$(curl -fsS -m 5 "http://127.0.0.1:$HTD_PORT$1")" && [[ "$page" == *"$2"* ]]
+}
+
 start() {
   compose "$1" up -d --no-build --remove-orphans --wait --wait-timeout 90 \
-    && curl -fsS -m 5 "http://127.0.0.1:$HTD_PORT/" | grep -q '<title>Hack the Dice' \
-    && curl -fsS -m 5 "http://127.0.0.1:$HTD_PORT/api/health" | grep -q '"ok":true'
+    && answers / '<title>Hack the Dice' \
+    && answers /api/health '"ok":true'
 }
 
 # Everything in a function, so that bash has read it all before the checkout replaces this file.

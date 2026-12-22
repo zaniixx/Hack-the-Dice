@@ -9,7 +9,7 @@
 export HTD_ROOT="${HTD_ROOT:-/opt/hack-the-dice}"
 REPO="$HTD_ROOT/repo"
 STATE="$HTD_ROOT/state"
-# shellcheck disable=SC1091
+# shellcheck source=/dev/null
 set -a; . "$HTD_ROOT/settings"; set +a
 HTD_PORT="${HTD_PORT:-8090}"
 HTD_BRANCH="${HTD_BRANCH:-deployment}"
