@@ -142,7 +142,7 @@ export interface RunOptions {
   artifacts?: string[];
   abilities?: string[];
   scrap?: number;
-  /** v2.1 dice patterns (default true); false plays classic v1 scoring. */
+  /** v0.3.1 dice patterns (default true); false plays classic v1 scoring. */
   patterns?: boolean;
 }
 
@@ -799,7 +799,7 @@ export class Run {
     st.artifacts = st.artifacts.filter(id => ARTIFACTS[id]);
     st.abilities = (st.abilities ?? []).filter(id => ABILITIES[id]);
     st.editions = Object.fromEntries(Object.entries(st.editions ?? {}).filter(([id, ed]) => st.artifacts.includes(id) && EDITIONS[ed]));
-    // Saves from before v2.1 keep the classic scoring they were playing.
+    // Saves from before v0.3.1 keep the classic scoring they were playing.
     if (typeof st.patterns !== 'boolean') st.patterns = false;
     st.patternLevels = st.patternLevels ?? {};
     st.patternsUsed = st.patternsUsed ?? [];

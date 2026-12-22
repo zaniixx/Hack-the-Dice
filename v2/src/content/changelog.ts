@@ -4,6 +4,9 @@
  * player has opened the newest one.
  *
  * Written for players: what changed and why it matters, in plain words.
+ *
+ * Versions carry on from the original game on main (0.2.1): this rebuild is
+ * 0.3.x. "v1" and "v2" elsewhere in the code name the two codebases, not releases.
  */
 
 export interface ChangelogEntry {
@@ -18,7 +21,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '2.1.0-alpha.2',
+    version: '0.3.1',
     date: '2026-12-21',
     title: 'Rebalanced, and a new Boot Camp',
     changes: [
@@ -31,7 +34,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: '2.1.0-alpha.1',
+    version: '0.3.1-alpha.1',
     date: '2026-12-21',
     title: 'Dice patterns',
     changes: [
@@ -45,7 +48,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     note: 'Patterns give you something to aim for besides high numbers. Lock the three fours and chase the full house, or break the pair for the straight.',
   },
   {
-    version: '2.0.0-alpha.6',
+    version: '0.3.0-alpha.6',
     date: '2026-12-21',
     title: 'Your artifacts, on the desk',
     changes: [
@@ -62,7 +65,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: '2.0.0-alpha.5',
+    version: '0.3.0-alpha.5',
     date: '2026-12-20',
     title: 'Fixes from a full review',
     changes: [
@@ -73,7 +76,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: '2.0.0-alpha.4',
+    version: '0.3.0-alpha.4',
     date: '2026-12-20',
     title: 'Desk artifacts, meta, story mode and Gemini voices',
     changes: [
@@ -90,7 +93,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     note: 'v2 is now feature-complete ahead of final voice rendering and cutover from v1.',
   },
   {
-    version: '2.0.0-alpha.3',
+    version: '0.3.0-alpha.3',
     date: '2026-12-20',
     title: 'Settings, captions and a cleaner table',
     changes: [
@@ -105,7 +108,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     note: 'The docked terminal made the table feel cramped. The table is the game, so it gets the whole screen back.',
   },
   {
-    version: '2.0.0-alpha.2',
+    version: '0.3.0-alpha.2',
     date: '2026-12-20',
     title: 'The bench, the machines, the voices',
     changes: [
@@ -118,7 +121,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: '2.0.0-alpha.1',
+    version: '0.3.0-alpha.1',
     date: '2026-12-19',
     title: 'v2: a new game around the same loop',
     changes: [

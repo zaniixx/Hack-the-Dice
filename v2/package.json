@@ -1,7 +1,7 @@
 {
   "name": "hack-the-dice-v2",
   "private": true,
-  "version": "2.1.0-alpha.2",
+  "version": "0.3.1",
   "type": "module",
   "scripts": {
     "dev": "vite",

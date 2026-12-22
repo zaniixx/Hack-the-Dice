@@ -23,7 +23,7 @@ import type { ScoreEvent } from '../src/engine/types';
 
 /**
  * These suites pin v1's numbers, so they play the classic ruleset: no dice
- * patterns (v2.1 adds those; tests/patterns.test.ts covers them).
+ * patterns (v0.3.1 adds those; tests/patterns.test.ts covers them).
  */
 class ClassicRun extends Run {
   constructor(opts: ConstructorParameters<typeof Run>[0] = {}) { super({ patterns: false, ...opts }); }

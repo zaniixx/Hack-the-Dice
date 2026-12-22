@@ -130,7 +130,7 @@ export class BootCamp {
 
   constructor(private run: Run, private hooks: BootCampHooks, dialogue?: Dialogue) {
     this.dialogue = dialogue ?? hooks.dialogue ?? null;
-    // Node 1: five plain dice. Patterns pay (v2.1): THREE OF A KIND deals 92 and leaves it standing. The
+    // Node 1: five plain dice. Patterns pay (v0.3.1): THREE OF A KIND deals 92 and leaves it standing. The
     // second roll is THREE OF A KIND again (seen: half pay); breaking it for the
     // LARGE STRAIGHT deals 160 and breaches, and the straight matures.
     this.setFirewall(150);

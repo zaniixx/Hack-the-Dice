@@ -14,7 +14,7 @@ The loop is good and does not change:
 1. **Roll** a pool of dice at a firewall.
 2. **Lock** the dice worth keeping, **reroll** the rest (limited rerolls).
 3. **Execute.** Dice pay out left to right as **Bits**; the best **dice
-   pattern** on the table adds **Mult** (v2.1); the rig turns that into more
+   pattern** on the table adds **Mult** (v0.3.1); the rig turns that into more
    **Mult**; **Bits × Mult** lands on the firewall.
 4. A few executes per node. Breach it, shop, next node. Node 5 is a **boss
    protocol** that breaks one rule. Beat it and **migrate** to a deeper server.
@@ -27,7 +27,7 @@ What makes it more than a dice toy, all kept:
   It is the best decision in the game because it can be got wrong.
   The order is a commitment: it can change in the market or before a node's
   first roll, never with the dice already on the table (Run.canReorder).
-- **Dice patterns (v2.1).** After Yacht, the public-domain game that rolls,
+- **Dice patterns (v0.3.1).** After Yacht, the public-domain game that rolls,
   keeps and rerolls exactly like this one: PAIR, TWO PAIR, THREE OF A KIND,
   SMALL STRAIGHT, FULL HOUSE, LARGE STRAIGHT, FOUR OF A KIND, YACHT
   (engine/patterns.ts). Only the best one pays, as +Mult before the rig, so
@@ -37,7 +37,7 @@ What makes it more than a dice toy, all kept:
   already hit on this node pays half again; the node's memory clears with
   the next node), so a node rewards varying your attack. Dice faces still
   pay Bits; patterns only add Mult. P opens the sheet. Classic v1 scoring
-  survives as a ruleset flag (RunState.patterns) for saves from before v2.1
+  survives as a ruleset flag (RunState.patterns) for saves from before v0.3.1
   and the v1 parity tests.
 - **Strange dice.** Mirror, Chrono, Coin, Lego, AA Battery, Chewed Gum — each
   bends a rule instead of being a bigger number.
@@ -436,7 +436,7 @@ executes; one-shots happen but are not the norm. Other threat levels shift it.
 **What it found.** v1's curve with v1 scoring: almost every node falls to its
 first execute, the first two servers are near-certain and the third server's
 boss is a cliff, and NATION STATE is unwinnable (its three executes cannot
-clear the first firewall). Patterns make every hand stronger, so v2.1 has its
+clear the first firewall). Patterns make every hand stronger, so v0.3.1 has its
 own curve (`PATTERN_CURVE` in engine/difficulty.ts): taller walls from the
 first node (base 211, was 40), a smaller boss bonus (×1.85, was ×2.2), and a
 firewall scale per threat level fitted by the simulator: with patterns, fewer

@@ -16,7 +16,7 @@ export type CounterKind = 'bits' | 'mult';
 /** What a counter has to reach to count as big on this server. */
 export function heatReference(kind: CounterKind, server: number): number {
   const root = Math.sqrt(baseNodeHP(Math.max(1, Math.floor(server)), 3, PATTERN_CURVE));
-  // Calibrated on the v2.1 curve, where a node takes about two executes: on
+  // Calibrated on the v0.3.1 curve, where a node takes about two executes: on
   // server 1 BITS starts to burn around 40 and MULT around 15.
   return root * (kind === 'bits' ? 1.4 : 0.5);
 }

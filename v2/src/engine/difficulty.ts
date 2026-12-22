@@ -52,7 +52,7 @@ export const BOSS_NODE = 5;
  * server (and how that growth itself accelerates).
  *
  * CLASSIC is v1's curve, kept for runs on classic scoring (saves from before
- * v2.1) and the v1 parity tests. PATTERNS is v2.1's, tuned with the balance
+ * v0.3.1) and the v1 parity tests. PATTERNS is v0.3.1's, tuned with the balance
  * simulator (npm run balance) against the sweet spot in src/sim/report.ts:
  * pattern Mult makes every hand stronger, so the walls stand taller.
  */

@@ -3,14 +3,14 @@
  * the real engine, per threat level and ruleset, in parallel worker threads,
  * and reports where runs die against the sweet spot (src/sim/report.ts).
  *
- *   npm run balance                      every threat level, 400 runs each, v2.1 rules
+ *   npm run balance                      every threat level, 400 runs each, v0.3.1 rules
  *   npm run balance -- --runs 1000       more runs, tighter numbers
  *   npm run balance -- --difficulty pen-tester --classic   compare with v1 scoring
  *   npm run balance -- --out docs/balance.md               also write the report
- *   npm run balance -- --tune --runs 300                   search the v2.1 firewall curve
+ *   npm run balance -- --tune --runs 300                   search the v0.3.1 firewall curve
  *   npm run balance -- --tune-threat --runs 400            fit each threat level's firewall scale
  *
- * --tune walks the v2.1 curve (engine/difficulty.ts PATTERN_CURVE) one knob at
+ * --tune walks the v0.3.1 curve (engine/difficulty.ts PATTERN_CURVE) one knob at
  * a time, keeping a change only when the summed distance from the sweet spot
  * over the tuned threat levels drops, and prints the best curve to paste in.
  *
@@ -89,7 +89,7 @@ if (!wt.isMainThread) {
   };
 
   if (args.includes('--tune-threat')) {
-    // One knob per threat level: its firewall scale on the v2.1 curve, scanned then refined.
+    // One knob per threat level: its firewall scale on the v0.3.1 curve, scanned then refined.
     const result: Record<string, number> = { ...(diffMod.PATTERN_CURVE.threat ?? {}) };
     for (const difficulty of difficulties) {
       const at = async (scale: number) => {
@@ -115,7 +115,7 @@ if (!wt.isMainThread) {
     }
     console.log(`\nBEST THREAT SCALES:\n${JSON.stringify(result)}`);
   } else if (args.includes('--tune')) {
-    // Coordinate search on the v2.1 curve; same seeds every evaluation.
+    // Coordinate search on the v0.3.1 curve; same seeds every evaluation.
     const knobs: { key: keyof Curve; min: number; max: number; step: number }[] = [
       { key: 'base', min: 20, max: 400, step: 0.25 },
       { key: 'nodeRamp', min: 1.2, max: 2.2, step: 0.06 },

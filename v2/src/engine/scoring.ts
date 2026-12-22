@@ -8,7 +8,7 @@
  *   2. perDie artifacts fire alongside each die
  *   2b. a die that scores twice (CHRONO) goes round again
  *   3. RECURSIVE LOOP retriggers the best die
- *   3b. the best dice pattern pays +Mult (v2.1 rules; engine/patterns.ts)
+ *   3b. the best dice pattern pays +Mult (v0.3.1 rules; engine/patterns.ts)
  *   4. every artifact pays out in full, one slot at a time, left to right
  *   5. late ×Mult from dice (AMP, QUBIT, NOVA, DAEMON)
  *   6. OVERDRIVE / SUDO, then the boss's payout rule (cipher, ransom)

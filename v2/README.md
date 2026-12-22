@@ -43,7 +43,7 @@ is the value the seeded engine decided.
 ```sh
 npm run balance                                   # every threat level, 400 runs each
 npm run balance -- --runs 1000 --classic --out docs/balance.md   # vs v1 scoring, saved
-npm run balance -- --tune --difficulty pen-tester # search the v2.1 firewall curve
+npm run balance -- --tune --difficulty pen-tester # search the v0.3.1 firewall curve
 npm run balance -- --tune-threat                  # fit each threat level's firewall scale
 ```
 

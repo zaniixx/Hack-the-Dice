@@ -237,7 +237,7 @@ const circuit: LogoConcept = {
   },
   live(ctx, b, ox, oy, t) {
     drawText(ctx, 'HACK-THE', ox + b.anchors.word.x + 14, oy - 1, { color: PAL.bone, shadow: null });
-    drawText(ctx, 'REV 2.1', ox + b.w - 2, oy - 1, { color: '#8f8aa0', align: 'right', shadow: null });
+    drawText(ctx, 'REV 0.3.1', ox + b.w - 2, oy - 1, { color: '#8f8aa0', align: 'right', shadow: null });
     // Electrons along the bus.
     const a = b.anchors.bus, e = b.anchors.busEnd;
     for (let i = 0; i < 3; i++) {

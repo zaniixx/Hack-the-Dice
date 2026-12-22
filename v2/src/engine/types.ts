@@ -98,7 +98,7 @@ export interface RunState {
   rerollsSpent: number;
   firstExecute: boolean;
   rolledOnce: boolean;
-  /** v2.1 rules: the best dice pattern pays +Mult. False for runs saved before them (classic v1 scoring). */
+  /** v0.3.1 rules: the best dice pattern pays +Mult. False for runs saved before them (classic v1 scoring). */
   patterns: boolean;
   /** Pattern levels, by pattern id (missing is level 1): a pattern levels up when it lands the breach. */
   patternLevels: Record<string, number>;

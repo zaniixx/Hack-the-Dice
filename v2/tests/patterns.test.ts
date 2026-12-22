@@ -64,7 +64,7 @@ describe('patterns in a run', () => {
     expect(res.total).toBe(21 * 12);
   });
 
-  it('classic runs (and saves from before v2.1) score without patterns', () => {
+  it('classic runs (and saves from before v0.3.1) score without patterns', () => {
     const run = rolled([3, 3, 3, 6, 6], { patterns: false });
     expect(computeExecute(run.state, ids(run)).mult).toBe(1);
     const old = new Run({ seed: 'OLD' }).serialize();
