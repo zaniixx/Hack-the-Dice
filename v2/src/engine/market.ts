@@ -14,11 +14,11 @@
  */
 import { ABILITIES } from './abilities';
 import { ARTIFACTS, EDITIONS, editionChance, slotsFrom } from './artifacts';
-import { DICE } from './dice';
+import { DICE, faceCap } from './dice';
 import { difficultyOf } from './difficulty';
 import { Rng } from './rng';
 import { MAX_TIER, SHOP_REFRESH_BASE_COST } from './rules';
-import type { Offer, OfferKind, RunState } from './types';
+import type { Die, Offer, OfferKind, RunState } from './types';
 
 interface Priced { name: string; tier: number; cost: number }
 
@@ -37,8 +37,13 @@ export function priceOf(run: Pick<RunState, 'difficulty'>, kind: OfferKind, id: 
 }
 
 /** What selling returns: half the price here, rounded down. */
-export const sellValueOf = (run: Pick<RunState, 'difficulty'>, kind: OfferKind, id: string, edition: string | null = null): number =>
-  Math.floor(priceOf(run, kind, id, edition) / 2);
+export const sellValueOf = (run: Pick<RunState, 'difficulty'>, kind: OfferKind, id: string, edition: string | null = null, left = 1): number =>
+  Math.max(left < 1 ? 1 : 0, Math.floor((priceOf(run, kind, id, edition) / 2) * left));
+
+/** How much is left of an owned item that runs out (1 for everything that does not): it sells for that share. */
+export const artifactLife = (run: RunState, id: string): number => ARTIFACTS[id]?.life?.(run) ?? 1;
+export const dieLife = (die: Pick<Die, 'type' | 'wear'>): number =>
+  DICE[die.type]?.wearsOut ? faceCap(die) / DICE[die.type].faces : 1;
 
 /** Artifact slots: the threat level's, plus one per NEGATIVE installed. */
 export function artifactSlots(run: Pick<RunState, 'difficulty' | 'artifacts' | 'editions'>): number {
@@ -88,9 +93,7 @@ export function generateOffers(run: RunState, rng: Rng = marketStream(run)): Off
   const tier = topTier(run.server);
   const unlocked = (kind: OfferKind) => Object.keys(catalogOf(kind)).filter(id => catalogOf(kind)[id].tier <= tier);
   const artifactIds = unlocked('artifact').filter(id => !run.artifacts.includes(id));
-  // Battery wear is shared by the run (see Run.wearDown), so once the drawer is
-  // flat a new AA BATTERY would arrive spent. v1 sold it anyway; v2 stops stocking it.
-  const dieIds = unlocked('die').filter(id => !DICE[id].wearsOut || (run.stacks.wear ?? 0) < DICE[id].faces);
+  const dieIds = unlocked('die');
   const abilityIds = unlocked('ability').filter(id => !run.abilities.includes(id));
 
   const offer = (kind: OfferKind, id: string, edition: string | null = null): Offer =>

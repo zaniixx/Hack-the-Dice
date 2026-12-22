@@ -1,0 +1,29 @@
+# Hack the Dice on your own server: the game, and the service that keeps its scores.
+#
+#   docker compose up -d --build        start, or update to the current code
+#   HTD_PORT=80 docker compose up -d    on another port (default 8080)
+#
+# Scores live in the "scores" volume and survive rebuilds and restarts. Only
+# `docker compose down -v` deletes them.
+name: hack-the-dice
+
+services:
+  web:
+    build: { context: ., target: web }
+    ports: ["${HTD_PORT:-8080}:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  # Not published: the only way in is through web, at /api/.
+  api:
+    build: { context: ., target: api }
+    volumes: ["scores:/data"]
+    environment:
+      HTD_ALLOW_ORIGIN: ${HTD_ALLOW_ORIGIN:-}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  scores:

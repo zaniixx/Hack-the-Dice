@@ -183,7 +183,7 @@ export class Bench {
     desk.receiveShadow = true;
     g.add(desk);
     // Front edge of the bench, so wide/portrait screens see wood, not a cliff.
-    g.add(box(44, 0.5, 0.4, '#5e4330', [0, DESK_Y - 0.25, WALL_Z + 34]));
+    g.add(box(44, 0.5, 0.4, '#5e4330', [0, DESK_Y - 0.26, WALL_Z + 34]));
     this.wallMat = toon({ color: CORP_VISUALS.omnidyne.wall });
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(44, 20), this.wallMat);
     wall.position.set(0, DESK_Y + 10, WALL_Z);
@@ -326,7 +326,8 @@ export class Bench {
       emissive: new THREE.Color(CORP_VISUALS.omnidyne.glow),
       emissiveIntensity: 0.22,
     });
-    const swStripe = box(2.62, 0.06, 1.12, this.switchStripeMat, [0, 0.37, 0]);
+    // A hair above the case top (0.40): level with it, the whole lid flickered between the two.
+    const swStripe = box(2.62, 0.06, 1.12, this.switchStripeMat, [0, 0.38, 0]);
     swStripe.userData.live = true;
     sw.add(swStripe);
     this.switchGlowMat = lit(CORP_VISUALS.omnidyne.glow);

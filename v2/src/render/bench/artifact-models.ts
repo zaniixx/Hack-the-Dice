@@ -25,6 +25,8 @@ export type ArtifactAnim = (t: number, dt: number, pulse: number) => void;
 export interface ArtifactModel {
   group: THREE.Group;
   anim?: ArtifactAnim;
+  /** How much is left of one that runs out, 1 to 0: the mug empties, the can is crushed. */
+  setLife(left: number): void;
   dispose(): void;
 }
 
@@ -59,6 +61,8 @@ const TINTS: Record<string, Tint> = {
 class Kit {
   readonly group = new THREE.Group();
   readonly owned: Disposable[] = [];
+  /** What is left of an artifact that runs out, 1 to 0 (its animation reads it). */
+  life = 1;
   private mats = new Map<string, THREE.MeshToonMaterial>();
   private tint: Tint | null;
 
@@ -158,7 +162,7 @@ function build(k: Kit, id: string): ArtifactAnim | undefined {
       k.box(0.56, 0.04, 0.5, '#2f7a4a', [0, 0.02, 0]);
       k.box(0.3, 0.03, 0.3, '#cfd6ea', [0, 0.055, 0]);
       for (let i = 0; i < 6; i++) k.box(0.42, 0.4, 0.03, i % 2 ? '#c7365e' : PAL.amber, [0, 0.29, -0.17 + i * 0.062]);
-      k.box(0.44, 0.04, 0.38, PAL.gun3, [0, 0.505, -0.01]);
+      k.box(0.45, 0.04, 0.38, PAL.gun3, [0, 0.505, -0.01]);
       for (const x of [-0.13, 0.13]) k.cyl(0.018, 0.46, '#d9a74a', [x, 0.28, -0.2]);
       const fz = 0.2;
       k.box(0.44, 0.05, 0.06, PAL.gun2, [0, 0.485, fz]);
@@ -267,7 +271,7 @@ function build(k: Kit, id: string): ArtifactAnim | undefined {
     case 'memleak': {
       // A RAM stick in its slot, leaking a glowing drip into a puddle.
       k.box(0.6, 0.06, 0.1, PAL.gun1, [0, 0.03, 0]);
-      for (const x of [-0.31, 0.31]) k.box(0.03, 0.12, 0.1, '#cfd6ea', [x, 0.06, 0]);
+      for (const x of [-0.31, 0.31]) k.box(0.03, 0.12, 0.11, '#cfd6ea', [x, 0.06, 0]);
       k.box(0.56, 0.26, 0.03, '#2f7a4a', [0, 0.19, 0]);
       k.box(0.52, 0.03, 0.032, '#ffd27a', [0, 0.075, 0]);
       for (let i = 0; i < 4; i++) k.box(0.1, 0.1, 0.02, PAL.gun1, [-0.19 + i * 0.127, 0.2, 0.022]);
@@ -306,7 +310,8 @@ function build(k: Kit, id: string): ArtifactAnim | undefined {
       k.box(0.56, 0.05, 0.24, PAL.gun2, [0, 0.025, 0]);
       const glyph = (x: number, color: string, rz: number) => {
         k.box(0.05, 0.12, 0.05, PAL.gun3, [x, 0.1, 0]);
-        const g = k.node([x, 0.36, 0], [0, 0, rz]);
+        // One a hair in front of the other: they overlap where they crash.
+        const g = k.node([x, 0.36, x < 0 ? 0.004 : -0.004], [0, 0, rz]);
         for (const o of [-0.07, 0.07]) {
           k.box(0.05, 0.38, 0.07, color, [o, 0, 0], undefined, g);
           k.box(0.38, 0.05, 0.07, color, [0, o, 0], undefined, g);
@@ -384,11 +389,11 @@ function build(k: Kit, id: string): ArtifactAnim | undefined {
     }
     case 'zeroday': {
       // A desk flip calendar stuck on day 0.
-      k.box(0.4, 0.06, 0.24, PAL.gun2, [0, 0.03, 0]);
+      k.box(0.41, 0.06, 0.24, PAL.gun2, [0, 0.03, 0]);
       const cal = k.node([0, 0.06, 0.03], [-0.22, 0, 0]);
       k.box(0.4, 0.46, 0.03, PAL.gun3, [0, 0.23, -0.03], undefined, cal);
       k.box(0.36, 0.4, 0.02, PAL.bone, [0, 0.21, 0], undefined, cal);
-      k.box(0.36, 0.08, 0.025, PAL.red, [0, 0.37, 0.002], undefined, cal);
+      k.box(0.37, 0.08, 0.03, PAL.red, [0, 0.374, 0.002], undefined, cal);
       k.box(0.14, 0.02, 0.006, PAL.bone, [-0.06, 0.37, 0.016], undefined, cal);
       for (const x of [-0.1, 0.1]) k.geo(new THREE.TorusGeometry(0.03, 0.01, 4, 8), '#cfd6ea', [x, 0.43, 0], [0, Math.PI / 2, 0], cal);
       const digit = '#c8102e';
@@ -591,18 +596,29 @@ function build(k: Kit, id: string): ArtifactAnim | undefined {
     }
 
     case 'coffee': {
-      k.cyl(0.21, 0.44, PAL.bone, [0, 0.22, 0], undefined, 10, 0.23);
-      k.cyl(0.19, 0.03, '#3b2114', [0, 0.43, 0], undefined, 10);
-      k.cyl(0.226, 0.09, PAL.amber, [0, 0.24, 0], undefined, 10);
+      // An open mug, so you can see how much is left: the coffee sinks as it is used.
+      k.geo(new THREE.CylinderGeometry(0.23, 0.21, 0.44, 10, 1, true), PAL.bone, [0, 0.22, 0]);
+      k.geo(new THREE.CylinderGeometry(0.2, 0.18, 0.42, 10, 1, true), k.mat('#a39c8a', { side: THREE.BackSide }), [0, 0.23, 0]);
+      k.geo(new THREE.RingGeometry(0.2, 0.23, 10, 1), '#fbf7ea', [0, 0.44, 0], [-Math.PI / 2, 0, Math.PI / 2]);
+      k.cyl(0.19, 0.03, '#8f8979', [0, 0.02, 0], undefined, 10);
+      const drink = k.cyl(0.178, 0.03, '#3b2114', [0, 0.41, 0], undefined, 10, 0.192);
+      let level = 1;
+      // A ring, not a disc: a capped cylinder would lie across the inside, hiding the coffee.
+      k.geo(new THREE.CylinderGeometry(0.232, 0.228, 0.09, 10, 1, true), PAL.amber, [0, 0.24, 0]);
       k.box(0.12, 0.05, 0.05, PAL.bone, [0.24, 0.33, 0]);
       k.box(0.05, 0.2, 0.05, PAL.bone, [0.29, 0.23, 0]);
       k.box(0.12, 0.05, 0.05, PAL.bone, [0.24, 0.13, 0]);
       const wisps = [0, 1].map(() => k.glow(new THREE.BoxGeometry(0.06, 0.08, 0.06), PAL.bone, 0.3, [0, 0.52, 0]));
-      return (t, _dt, p) => {
+      return (t, dt, p) => {
+        level += (k.life - level) * Math.min(1, dt * 4);
+        // Never quite to the bottom, which the camera cannot see from its seat.
+        drink.position.y = 0.16 + level * 0.25;
+        const narrow = 0.94 + level * 0.06;
+        drink.scale.set(narrow, 1, narrow);
         wisps.forEach((w, i) => {
           const s = (t * 0.55 + i * 0.5) % 1;
-          w.mesh.position.set(Math.sin(t * 2.1 + i * 2) * 0.05, 0.48 + s * 0.26, 0);
-          w.mat.opacity = Math.sin(s * Math.PI) * (0.3 + p * 0.4);
+          w.mesh.position.set(Math.sin(t * 2.1 + i * 2) * 0.05, 0.2 + level * 0.28 + s * 0.26, 0);
+          w.mat.opacity = Math.sin(s * Math.PI) * (0.3 + p * 0.4) * (0.25 + 0.75 * level);
         });
       };
     }
@@ -644,7 +660,14 @@ function build(k: Kit, id: string): ArtifactAnim | undefined {
       k.cyl(0.168, 0.05, PAL.magenta, [0, 0.35, 0], undefined, 10, 0.168, can);
       k.cyl(0.145, 0.035, '#cfd6ea', [0, 0.63, 0], undefined, 10, 0.145, can);
       k.box(0.08, 0.02, 0.04, PAL.gun2, [0.02, 0.655, 0], undefined, can);
-      return (_t, _dt, p) => { can.rotation.z = Math.sin(p * Math.PI * 4) * 0.08 * p; };
+      let crush = 0;
+      return (_t, dt, p) => {
+        // Out of fizz: crushed, waiting for the bin.
+        crush += ((k.life <= 0 ? 1 : 0) - crush) * Math.min(1, dt * 8);
+        can.scale.set(1 + crush * 0.12, 1 - crush * 0.45, 1 + crush * 0.12);
+        can.rotation.set(0, crush * 0.5, Math.sin(p * Math.PI * 4) * 0.08 * p + crush * 0.12);
+        can.position.y = crush * 0.02;
+      };
     }
 
     case 'floppy': {
@@ -722,6 +745,7 @@ export function buildArtifact(id: string, edition: string | null): ArtifactModel
   return {
     group: k.group,
     anim,
+    setLife: left => { k.life = left; },
     dispose: () => { for (const d of k.owned) d.dispose(); },
   };
 }

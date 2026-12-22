@@ -2,8 +2,7 @@
  * Tournaments: a fixed rule set several runners play under, and a join code
  * that packs the entire rule set into base32 (format version 3).
  *
- * Bit-for-bit interoperable with v1 (src/game/tournament.js) and the live
- * Cloudflare Worker:
+ * Bit-for-bit interoperable with v1 (src/game/tournament.js):
  *   4   format version (3)
  *   2   threat level, indexed into DIFFICULTY_ORDER
  *   25  the five-character op code (5 bits per READABLE_ALPHABET symbol)

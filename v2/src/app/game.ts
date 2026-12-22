@@ -24,7 +24,7 @@ import { ArtifactIcons } from '../render/artifact-icons';
 import { CounterFire, heatOf } from '../ui/heat';
 import { drawPatternSheet, patternColor, patternLabel, sheetHeight, SHEET_W } from '../ui/pattern-sheet';
 import { PATTERN_BY_ID } from '../engine/patterns';
-import { infoFor } from '../ui/catalog-info';
+import { dieLines, infoFor } from '../ui/catalog-info';
 import { Button, Counter, Fx, fmt, fmtMult, inRect, panel, type Rect } from '../ui/kit';
 import { Dialogue, type DieView } from '../ui/dialogue';
 import { FaceMonitor } from '../ui/face-monitor';
@@ -37,7 +37,7 @@ import { Menu, type MenuRow } from '../ui/menu';
 import { UpdatesView } from '../ui/updates-view';
 import { drawTitleLogo } from '../ui/logo';
 import { LATEST_VERSION } from '../content/changelog';
-import { generateOffers } from '../engine/market';
+import { artifactLife, generateOffers } from '../engine/market';
 // Type-only: the dev tools load on demand (see the constructor), so players never download them.
 import type { DevMenu, DevHost, DevRunOptions } from '../devtools';
 import { HintTracker } from './hints';
@@ -45,13 +45,11 @@ import { StoryRunner } from './story';
 import type { StoryContract } from '../content/contracts';
 import { StoryView } from '../ui/story-view';
 import {
-  ArchiveView, HandleModal, LeaderboardView, NodeMapView, SeedModal,
-  type HandleSubmitOutcome, type MetaView,
+  ArchiveView, LeaderboardView, NameModal, NodeMapView, SeedModal, type MetaView,
 } from '../ui/meta-views';
-import {
-  apiAddTournamentScore, apiListScores, apiListTournamentScores, apiSubmitScore,
-  buildRunResult, compareEntries, getProfile, saveProfile,
-} from '../meta/api';
+import { SoftKeyboard } from './soft-keyboard';
+import { apiSubmitRun, apiSyncName, buildRunResult, flushOutbox, getProfile } from '../meta/api';
+import { BOARD_ID } from '../meta/board';
 import { recordBreach, recordItem, recordNodeSeen, recordOffers, recordRunEnd, recordRunStart } from '../meta/archive';
 import { checkAchievements, type AchievementDef } from '../meta/achievements';
 import type { Tournament } from '../meta/tournaments';
@@ -62,7 +60,7 @@ interface Banner { title: string; sub: string; color: string; t: number; dur: nu
 
 type Overlay =
   | { kind: 'breach'; reward: number; interest: number; migrated: boolean; contractDone?: boolean; t: number }
-  | { kind: 'traced'; score: number; posted: boolean; rank: number | null; status: string; t: number };
+  | { kind: 'traced'; score: number; t: number };
 
 const DIFF_ORDER = ['script-kiddie', 'pen-tester', 'black-hat', 'nation-state'];
 const DIFF_COLORS: Record<string, string> = {
@@ -74,6 +72,22 @@ const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 const SAVE_KEY = 'htd.v2.run';
 /** Set while the saved run has been edited with the dev tools (it can never be ranked). */
 const CHEAT_KEY = 'htd.v2.run.cheated';
+/** The board the saved run was started for, and its tournament if it has one. */
+const RUN_BOARD_KEY = 'htd.v2.run.board';
+interface RunBoard { board: string; op: Tournament | null }
+
+function loadRunBoard(): RunBoard {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RUN_BOARD_KEY) ?? 'null') as Partial<RunBoard> | null;
+    return { board: raw?.board ?? '', op: raw?.op ?? null };
+  } catch {
+    return { board: '', op: null };
+  }
+}
+
+function clearSave(): void {
+  for (const key of [SAVE_KEY, CHEAT_KEY, RUN_BOARD_KEY]) localStorage.removeItem(key);
+}
 
 function loadSave(): SavedRun | null {
   try {
@@ -152,6 +166,14 @@ export class Game {
   private syncRig(run: Run | null = this.run): void {
     if (!run) { this.world.setArtifacts([], {}, 5); return; }
     this.world.setArtifacts(run.state.artifacts, run.state.editions, run.artifactSlots);
+    for (const id of run.state.artifacts) this.world.setArtifactLife(id, artifactLife(run.state, id));
+  }
+
+  /** Things that ran out and binned themselves: say so, since they leave the desk on their own. */
+  private announceSpent(names: string[]): void {
+    if (!names.length) return;
+    sfx.deny();
+    for (const name of names) this.toast(`${name} RAN OUT · BINNED`);
   }
 
   private get inMarket(): boolean { return this.screen === 'run' && this.run?.state.phase === 'shop' && !this.overlay; }
@@ -159,19 +181,19 @@ export class Game {
   // Buttons
   private bPrimary = new Button('ROLL', () => this.primary(), 'primary', 'SPACE', PAL.cyan);
   private bReroll = new Button('REROLL', () => this.reroll(), 'secondary', 'R', PAL.cyan);
-  private bStart = new Button('JACK IN', () => this.startRun(), 'primary', 'SPACE', PAL.lime);
+  private bStart = new Button('JACK IN', () => this.withName(() => this.startRun()), 'primary', 'SPACE', PAL.lime);
   private bDiffL = new Button('<', () => this.cycleDiff(-1), 'ghost', '', PAL.bone);
   private bDiffR = new Button('>', () => this.cycleDiff(1), 'ghost', '', PAL.bone);
   private bContinue = new Button('CONTINUE', () => this.continueAfterBreach(), 'primary', 'SPACE', PAL.lime);
-  private bPostScore = new Button('POST SCORE', () => this.openSubmitScore(), 'primary', 'P', PAL.cyan);
-  private bRetry = new Button('TRY AGAIN', () => this.startRun(), 'secondary', 'SPACE', PAL.amber);
+  private bRetry = new Button('TRY AGAIN', () => this.playAgain(), 'secondary', 'SPACE', PAL.amber);
   private bTitle = new Button('TITLE', () => this.toTitle(), 'ghost', 'ESC', PAL.bone);
-  private bContinueRun = new Button('CONTINUE', () => this.continueSaved(), 'secondary', 'C', PAL.lime);
-  private bBootCamp = new Button('BOOT CAMP', () => this.startBootCamp(), 'secondary', 'B', PAL.lime);
-  private bStory = new Button('STORY', () => this.openStory(), 'secondary', 'S', PAL.amber);
+  private bContinueRun = new Button('CONTINUE', () => this.withName(() => this.continueSaved()), 'secondary', 'C', PAL.lime);
+  private bBootCamp = new Button('BOOT CAMP', () => this.withName(() => this.startBootCamp()), 'secondary', 'B', PAL.lime);
+  private bStory = new Button('STORY', () => this.withName(() => this.openStory()), 'secondary', 'S', PAL.amber);
   private bRanks = new Button('RANKS', () => this.openLeaderboard(), 'ghost', '', PAL.cyan);
   private bArchive = new Button('ARCHIVE', () => this.openArchive(), 'ghost', '', PAL.bone);
   private bSeed = new Button('SEED', () => this.openSeed(), 'ghost', '', PAL.lime);
+  private bName = new Button('NAME', () => this.askName(), 'ghost', '', PAL.amber);
   private bMap = new Button('MAP', () => this.openNodeMap('inspect'), 'ghost', '', PAL.cyan);
   private bSkipBoot = new Button('SKIP', () => this.boot?.skip(), 'ghost', '', PAL.dust);
   /**
@@ -201,22 +223,34 @@ export class Game {
     onBack: () => this.closeModal(),
     onPlayTournament: t => {
       this.closeModal();
-      this.activeTournament = t;
       const idx = DIFF_ORDER.indexOf(t.difficulty);
       if (idx >= 0) this.diffIndex = idx;
-      this.startRun({ difficulty: t.difficulty, seed: t.seed || undefined });
-      this.toast(`OP ${t.id} STARTED`);
+      this.withName(() => { this.startOp(t); this.toast(`OP ${t.id} STARTED`); });
     },
   });
   private archiveView = new ArchiveView(() => this.closeModal());
   private seedModal = new SeedModal({
-    onStart: seed => { this.closeModal(); this.activeTournament = null; this.startRun({ seed }); },
+    onStart: seed => { this.closeModal(); this.withName(() => this.startRun({ seed })); },
     onCancel: () => this.closeModal(),
   });
-  private handleModal = new HandleModal({
-    onSubmit: handle => this.submitScoreWithHandle(handle),
-    onClose: () => this.closeModal(),
+  private playerName = getProfile().handle;
+  private nameThen: () => void = () => {};
+  private nameBack: () => void = () => {};
+  private nameModal = new NameModal({
+    onDone: name => {
+      const renamed = !!this.playerName && name !== this.playerName;
+      this.playerName = name;
+      if (renamed) { void apiSyncName(); this.toast(`YOU ARE ${name} NOW`); }
+      this.nameBack();
+      this.nameThen();
+    },
+    onCancel: () => this.nameBack(),
   });
+  private keyboard: SoftKeyboard;
+  /** The board this run was started for, and what became of its score. */
+  private runBoard = BOARD_ID;
+  private posting = false;
+  private postStatus: { text: string; color: string } = { text: '', color: PAL.dust };
   private nodeMapView = new NodeMapView(() => this.closeModal());
   private bSettings = new Button('SETTINGS', () => this.openSettings(), 'ghost', '', PAL.bone);
   private bUpdates = new Button('UPDATES', () => this.openUpdates(), 'ghost', '', PAL.bone);
@@ -278,7 +312,10 @@ export class Game {
       devTab: this.devMenu?.tab ?? null,
       timeScale: this.timeScale,
       /** Would this run be allowed onto the global board? */
-      ranked: this.run ? !this.isScoreBlocked() : null,
+      ranked: this.run ? this.isRanked() : null,
+      /** What the TRACED screen says about the score. */
+      post: this.postStatus.text,
+      player: this.playerName,
       order: this.world.payoutOrder(),
       rig: this.world.rigItemRects(this.pipe.vp.w, this.pipe.vp.h),
       bays: this.world.rigBayCentres(this.pipe.vp.w, this.pipe.vp.h),
@@ -303,6 +340,9 @@ export class Game {
     this.pipe = new PixelPipeline(canvas);
     this.world.setAspect(this.pipe.vp.w, this.pipe.vp.h);
     this.bindInput(canvas);
+    this.keyboard = new SoftKeyboard(canvas, () => (this.modal?.kind === 'meta' ? this.modal.view.textField ?? null : null), e => this.toVirtual(e));
+    // Catches a name that was changed while the board was down.
+    void apiSyncName();
     this.dialogue.bindFace(this.monitor.actor);
     this.pipe.setVignette(getSettings().vignette);
     if (this.devEnabled) {
@@ -413,11 +453,11 @@ export class Game {
 
   private get buttons(): Button[] {
     if (this.overlay?.kind === 'breach') return [this.bContinue];
-    if (this.overlay?.kind === 'traced') return this.overlay.posted || this.isScoreBlocked() ? [this.bRetry, this.bTitle] : [this.bPostScore, this.bRetry, this.bTitle];
+    if (this.overlay?.kind === 'traced') return [this.bRetry, this.bTitle];
     if (this.modal) return [];
     const dev = this.devEnabled ? [this.bDev] : [];
     if (this.screen === 'title') {
-      return [this.bStart, this.bDiffL, this.bDiffR, this.bContinueRun, this.bBootCamp, this.bStory, this.bRanks, this.bArchive, this.bSeed, this.bSettings, this.bUpdates, ...dev];
+      return [this.bStart, this.bDiffL, this.bDiffR, this.bContinueRun, this.bBootCamp, this.bStory, this.bRanks, this.bArchive, this.bSeed, this.bSettings, this.bUpdates, this.bName, ...dev];
     }
     if (this.inMarket) return this.boot ? [...this.market.buttons, this.bSkipBoot, ...dev] : [...this.market.buttons, ...dev];
     return this.boot ? [this.bReroll, this.bPrimary, this.bTerminal, this.bMap, this.bSkipBoot, ...dev] : [this.bReroll, this.bPrimary, this.bTerminal, this.bMap, ...dev];
@@ -451,6 +491,7 @@ export class Game {
     music.setMood('title');
     music.setIntensity(null);
     ambience.start();
+    void this.sendWaiting();
   }
 
   // ---- Menus: pause, settings, updates ---------------------------------------
@@ -481,7 +522,7 @@ export class Game {
       { kind: 'header', label: 'THIS RUN WILL BE LOST' },
       { kind: 'action', label: 'NO, KEEP PLAYING', run: () => this.openPause() },
       { kind: 'action', label: 'YES, ABANDON', color: PAL.red, run: () => {
-        if (!this.boot && !isSandboxed(this.sandbox)) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(CHEAT_KEY); }
+        if (!this.boot && !isSandboxed(this.sandbox)) clearSave();
         this.modal = null;
         this.boot = null;
         this.toTitle();
@@ -535,51 +576,55 @@ export class Game {
     sfx.open();
   }
 
-  private openSubmitScore(): void {
-    const run = this.run;
-    if (!run || this.overlay?.kind !== 'traced') return;
-    if (this.isScoreBlocked()) { this.toast('SANDBOX / STORY RUNS NOT RANKED'); return; }
-    const s = run.state;
-    const savedHandle = getProfile().handle;
-    this.handleModal.open({
-      score: run.score(),
-      server: s.server,
-      node: s.node,
-      difficulty: s.difficulty,
-      handle: savedHandle,
-    });
-    this.modal = { kind: 'meta', id: 'handle', view: this.handleModal };
+  // ---- The player's name -------------------------------------------------------
+
+  private askName(then: () => void = () => {}, back: () => void = () => this.closeModal()): void {
+    this.nameThen = then;
+    this.nameBack = back;
+    this.nameModal.open();
+    this.modal = { kind: 'meta', id: 'name', view: this.nameModal };
     sfx.open();
   }
 
-  private async submitScoreWithHandle(handle: string): Promise<HandleSubmitOutcome> {
-    const run = this.run;
-    if (!run) return { ok: false, message: 'NO RUN TO SUBMIT' };
-    saveProfile({ handle });
-    const entry = buildRunResult(run, {
-      reason: 'traced',
-      handle,
-      tournament: this.activeTournament,
-      sandboxed: this.isScoreBlocked(),
-    });
-    const banked = await apiSubmitScore(entry);
-    if (!banked) {
-      if (this.overlay?.kind === 'traced') this.overlay.status = 'BOARD OFFLINE';
-      return { ok: false, message: 'BOARD OFFLINE - TRY LATER' };
+  /** Scores need a name to be kept under: ask before the first game, then never again. */
+  private withName(play: () => void): void {
+    if (this.playerName) play();
+    else this.askName(play);
+  }
+
+  // ---- Posting scores ----------------------------------------------------------
+
+  /** Does this run count for the board? Practice does not, nor does a run begun under older rules. */
+  private isRanked(): boolean {
+    return !this.isScoreBlocked() && this.runBoard === BOARD_ID && !!this.run?.state.patterns;
+  }
+
+  /** The run is over: put it on the board, and say on the TRACED screen where it landed. */
+  private async postRun(run: Run): Promise<void> {
+    const op = this.activeTournament;
+    const say = (text: string, color: string) => { if (this.run === run) this.postStatus = { text, color }; };
+    if (!this.isRanked()) {
+      if (this.boot || this.story) say('', PAL.dust);
+      else say(this.isScoreBlocked() ? 'PRACTICE RUN · NOT RANKED' : 'BEGUN ON AN OLDER VERSION · NOT RANKED', PAL.dust);
+      return;
     }
-    const board = await apiListScores({ difficulty: entry.difficulty, limit: 100 });
-    const sorted = board ? [...board].sort(compareEntries) : [];
-    const rank = sorted.findIndex(r => r.id === entry.id) + 1 || null;
-    if (entry.tournament) {
-      await apiAddTournamentScore(entry.tournament, entry);
-      await apiListTournamentScores(entry.tournament);
+    say(`POSTING AS ${this.playerName || 'ANON'}...`, PAL.cyan);
+    this.posting = true;
+    const result = await apiSubmitRun(buildRunResult(run, { reason: 'traced', tournament: op }));
+    this.posting = false;
+    if (result === 'later') say('BOARD OFFLINE · SCORE WILL BE SENT LATER', PAL.amber);
+    else if (result === 'refused') say('THE BOARD TURNED THIS RUN DOWN', PAL.red);
+    else {
+      const place = `RANK #${result.rank ?? '-'} ${op ? `IN OP ${op.id}` : `ON ${run.difficulty.name}`}`;
+      say(result.banked ? place : `${place} · YOUR BEST IS STILL ${fmt(result.best)}`, result.banked ? PAL.lime : PAL.bone);
     }
-    if (this.overlay?.kind === 'traced') {
-      this.overlay.posted = true;
-      this.overlay.rank = rank;
-      this.overlay.status = rank ? `RANK #${rank}` : 'POSTED';
-    }
-    return { ok: true, rank, message: rank ? `POSTED! RANK #${rank}` : 'SCORE POSTED' };
+  }
+
+  /** Runs that ended while the board was down. */
+  private async sendWaiting(): Promise<void> {
+    if (this.posting) return;
+    const sent = await flushOutbox();
+    if (sent) this.toast(sent === 1 ? 'YOUR WAITING SCORE WAS POSTED' : `${sent} WAITING SCORES WERE POSTED`);
   }
 
   private startStoryContract(contract: StoryContract): void {
@@ -618,6 +663,8 @@ export class Game {
       { kind: 'toggle', label: 'SCREEN FLASHES', get: () => g().flashes, set: v => setSettings({ flashes: v }) },
       { kind: 'slider', label: 'VIGNETTE', get: () => g().vignette, set: v => { setSettings({ vignette: v }); this.pipe.setVignette(v); } },
       { kind: 'action', label: 'FULLSCREEN', run: () => this.toggleFullscreen(), hint: 'F' },
+      { kind: 'header', label: 'PLAYER' },
+      { kind: 'action', label: `CHANGE NAME · ${this.playerName || 'NONE YET'}`, run: () => this.askName(undefined, () => this.openSettings(back)) },
       { kind: 'header', label: 'GAMEPLAY' },
       { kind: 'choice', label: 'ANIMATION SPEED', get: () => g().animSpeed, set: v => setSettings({ animSpeed: v as 1 }),
         options: [{ label: '1X', value: 1 }, { label: '1.5X', value: 1.5 }, { label: '2X', value: 2 }, { label: '3X', value: 3 }] },
@@ -682,10 +729,22 @@ export class Game {
     this.beginNodePresentation();
   }
 
-  private startRun(opts?: DevRunOptions): void {
+  private playAgain(): void {
+    if (this.activeTournament) this.startOp(this.activeTournament);
+    else this.startRun();
+  }
+
+  /** A tournament run: its threat level and seed are the rules, so unlike a custom seed it counts. */
+  private startOp(op: Tournament): void {
+    this.startRun({ difficulty: op.difficulty, seed: op.seed || undefined }, op);
+  }
+
+  private startRun(opts?: DevRunOptions, op: Tournament | null = null): void {
     this.boot = null;
     this.story = null;
-    this.devCheated = !!opts;
+    this.devCheated = !!opts && !op;
+    this.activeTournament = op;
+    this.runBoard = BOARD_ID;
     this.hints.resetRun();
     this.lastCorpId = '';
     unlockAudio();
@@ -743,6 +802,9 @@ export class Game {
     }
     this.story = null;
     this.devCheated = wasCheated;
+    const about = loadRunBoard();
+    this.runBoard = about.board;
+    this.activeTournament = about.op;
     this.screen = 'run';
     this.overlay = null;
     this.busy = false;
@@ -784,12 +846,14 @@ export class Game {
   private persist(): void {
     const run = this.run;
     if (!run || isSandboxed(this.sandbox) || this.boot || this.story) return;
-    if (run.state.phase === 'traced') { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(CHEAT_KEY); return; }
+    if (run.state.phase === 'traced') { clearSave(); return; }
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(run.serialize()));
       // A run touched by the dev tools stays unranked across a reload: without
       // this, save → CONTINUE → post would launder it onto the global board.
       if (this.devCheated) localStorage.setItem(CHEAT_KEY, '1'); else localStorage.removeItem(CHEAT_KEY);
+      const about: RunBoard = { board: this.runBoard, op: this.activeTournament };
+      localStorage.setItem(RUN_BOARD_KEY, JSON.stringify(about));
     } catch { /* storage full or blocked */ }
   }
 
@@ -1135,6 +1199,9 @@ export class Game {
       this.toast(`${PATTERN_BY_ID[out.levelUp.id]?.name ?? out.levelUp.id} MATURES · LV ${out.levelUp.level}`);
       this.hints.trigger('firstLevelUp', this.dialogue, !!this.boot);
     }
+    // The coffee went down (or was finished): the desk catches up now the payout has played.
+    this.syncRig(run);
+    this.announceSpent(out.expired.map(id => infoFor('artifact', id).name));
     const notices = run.takeNotices();
     // The hit first (flinch, damage beats, the next story turn), then the rules.
     this.dialogue.observe({ kind: 'hit', damage: out.damage, hp: s.enemy.hp, max: s.enemy.max, moments: out.moments, executesLeft: s.executes });
@@ -1236,6 +1303,7 @@ export class Game {
       this.dialogue.observe({ kind: 'traced' });
       if (!this.boot) this.dialogue.corpSay(run.corp.id, 'traced');
       const score = run.score();
+      void this.postRun(run);
       if (!this.boot && !isSandboxed(this.sandbox)) {
         recordRunEnd(run, { score });
       }
@@ -1243,7 +1311,7 @@ export class Game {
         this.announceAchievements(checkAchievements('run', { run: s, reason: 'traced' }));
       }
       const show = () => {
-        this.overlay = { kind: 'traced', score, posted: false, rank: null, status: '', t: 0 };
+        this.overlay = { kind: 'traced', score, t: 0 };
         this.busy = false;
       };
       if (s.enemy.boss) void sleep(700).then(() => this.dialogue.outro('victory')).then(show);
@@ -1375,6 +1443,7 @@ export class Game {
     }
     const res = this.run.advance();
     this.lastMigrated = res.migrated;
+    this.announceSpent([...res.spent.map(d => infoFor('die', d.type).name), ...res.expired.map(id => infoFor('artifact', id).name)]);
     this.boot?.event({ t: 'breach-continue' });
     if (!this.run) return; // Boot Camp ended and went back to the title
     this.overlay = null;
@@ -1398,7 +1467,7 @@ export class Game {
 
   // ---- Input ----------------------------------------------------------------
 
-  private toVirtual(e: PointerEvent): { x: number; y: number } {
+  private toVirtual(e: MouseEvent): { x: number; y: number } {
     const dpr = devicePixelRatio || 1;
     return { x: (e.clientX * dpr) / this.pipe.vp.scale, y: (e.clientY * dpr) / this.pipe.vp.scale };
   }
@@ -1406,7 +1475,7 @@ export class Game {
   private bindInput(canvas: HTMLCanvasElement): void {
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('wheel', e => {
-      const p = this.toVirtual(e as unknown as PointerEvent);
+      const p = this.toVirtual(e);
       if (this.devMenu?.wheel(p.x, p.y, -e.deltaY)) { e.preventDefault(); return; }
       if (this.modal?.kind === 'updates') { this.updates.wheel(-e.deltaY); e.preventDefault(); return; }
       if (this.modal?.kind === 'meta') { this.modal.view.wheel(-e.deltaY); e.preventDefault(); return; }
@@ -1512,8 +1581,7 @@ export class Game {
       if ((k === 'f' || k === 'F') && !this.termOpen) { this.toggleFullscreen(); return; }
       if (this.overlay?.kind === 'breach' && (k === ' ' || k === 'Enter')) { e.preventDefault(); this.continueAfterBreach(); return; }
       if (this.overlay?.kind === 'traced') {
-        if ((k === 'p' || k === 'P') && !this.overlay.posted && !this.isScoreBlocked()) { this.openSubmitScore(); return; }
-        if (k === ' ' || k === 'Enter') { e.preventDefault(); this.startRun(); }
+        if (k === ' ' || k === 'Enter') { e.preventDefault(); this.playAgain(); }
         if (k === 'Escape') this.toTitle();
         return;
       }
@@ -1523,10 +1591,11 @@ export class Game {
         return;
       }
       if (this.screen === 'title') {
-        if (k === ' ' || k === 'Enter') { e.preventDefault(); this.startRun(); }
-        if ((k === 'c' || k === 'C') && loadSave()) this.continueSaved();
-        if (k === 'b' || k === 'B') this.startBootCamp();
-        if (k === 's' || k === 'S') this.openStory();
+        if (k === ' ' || k === 'Enter') { e.preventDefault(); this.bStart.onPress(); }
+        if ((k === 'c' || k === 'C') && loadSave()) this.bContinueRun.onPress();
+        if (k === 'b' || k === 'B') this.bBootCamp.onPress();
+        if (k === 's' || k === 'S') this.bStory.onPress();
+        if (k === 'n' || k === 'N') this.askName();
         if (k === 'l' || k === 'L') this.openLeaderboard();
         if (k === 'a' || k === 'A') this.openArchive();
         if (k === 'd' || k === 'D') this.openSeed();
@@ -1612,6 +1681,7 @@ export class Game {
       const next = this.toastQueue.shift();
       this.toastMsg = next ? { text: next, t: 0 } : null;
     }
+    this.keyboard.update();
     this.draw();
     const set = getSettings();
     const [sx, sy] = this.fx.shakeOffset();
@@ -1825,6 +1895,7 @@ export class Game {
       const uw = Math.floor((w - 16 - uGap * 4) / 5);
       const topBtns = [this.bRanks, this.bArchive, this.bSeed, this.bUpdates, this.bSettings];
       topBtns.forEach((b, i) => b.layout(8 + i * (uw + uGap), 8, uw, 16).draw(ctx, this.time));
+      this.drawNameButton(ctx, w);
     } else {
       const by = h - 94;
       const sw = 200;
@@ -1858,6 +1929,7 @@ export class Game {
       this.bSeed.layout(8 + 66 + 72, 8, 56, 16).draw(ctx, this.time);
       this.bSettings.layout(w - 8 - 74, 8, 74, 16).draw(ctx, this.time);
       this.bUpdates.layout(w - 8 - 74 - 6 - 74, 8, 74, 16).draw(ctx, this.time);
+      this.drawNameButton(ctx, w);
     }
 
     drawText(ctx, `V${LATEST_VERSION.toUpperCase()}`, w - 6, h - 12, { color: PAL.gun4, align: 'right', shadow: null });
@@ -1866,6 +1938,13 @@ export class Game {
       panel(ctx, { x: bx, y: 3, w: 24, h: 10 }, { fill: PAL.red, edge: PAL.red, shadow: false });
       drawText(ctx, 'NEW', bx + 12, 4, { color: PAL.void, align: 'center', shadow: null });
     }
+  }
+
+  /** Who the scores go to, top right; press it (or N) to change it. */
+  private drawNameButton(ctx: CanvasRenderingContext2D, w: number): void {
+    this.bName.label = this.playerName ? `NAME: ${this.playerName}` : 'SET YOUR NAME';
+    const bw = measure(this.bName.label) + 14;
+    this.bName.layout(w - 8 - bw, 29, bw, 16).draw(ctx, this.time);
   }
 
   private drawRun(ctx: CanvasRenderingContext2D, w: number, h: number): void {
@@ -2052,6 +2131,7 @@ export class Game {
     const lines = [
       { text: `SHOWING ${die.scoringValue}${die.locked ? ' · LOCKED' : ''}`, color: die.locked ? PAL.lime : PAL.cyan },
       { text: info.desc, color: PAL.bone },
+      ...dieLines(die),
       { text: die.locked ? 'CLICK TO UNLOCK' : 'CLICK TO KEEP', color: PAL.gun4 },
     ];
     drawTooltip(ctx, { x: Math.round(p.x - 10), y: Math.round(p.y - 24), w: 20, h: 20 }, w, h, { title: info.name, color: info.color, lines }, (t, width) => wrap(t, width));
@@ -2221,20 +2301,13 @@ export class Game {
         drawText(ctx, k, x + 16, ty + 40 + i * 12, { color: PAL.dust, alpha: a });
         drawText(ctx, v, x + pw - 16, ty + 40 + i * 12, { color: i === 0 ? PAL.amber : PAL.bone, align: 'right', alpha: a });
       });
-      if (o.status) {
-        drawText(ctx, o.status, w / 2, ty + 92, { color: o.posted ? PAL.lime : PAL.amber, align: 'center', alpha: a });
-      }
-      const canPost = !o.posted && !this.isScoreBlocked();
+      const { text, color } = this.postStatus;
+      wrap(text, pw - 24).slice(0, 2).forEach((line, i) => {
+        drawText(ctx, line, w / 2, ty + 94 + i * 10, { color, align: 'center', alpha: a });
+      });
       const by = ty + th - 36;
-      if (canPost) {
-        const bw = Math.floor((pw - 32 - 8) / 3);
-        this.bPostScore.layout(x + 16, by, bw + 6, 26).draw(ctx, this.time);
-        this.bRetry.layout(x + 16 + bw + 10, by, bw - 3, 26).draw(ctx, this.time);
-        this.bTitle.layout(x + 16 + bw * 2 + 11, by, bw - 3, 26).draw(ctx, this.time);
-      } else {
-        this.bRetry.layout(x + 16, by, pw / 2 - 22, 26).draw(ctx, this.time);
-        this.bTitle.layout(x + pw / 2 + 6, by, pw / 2 - 22, 26).draw(ctx, this.time);
-      }
+      this.bRetry.layout(x + 16, by, pw / 2 - 22, 26).draw(ctx, this.time);
+      this.bTitle.layout(x + pw / 2 + 6, by, pw / 2 - 22, 26).draw(ctx, this.time);
     }
   }
 }

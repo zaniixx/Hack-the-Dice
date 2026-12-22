@@ -22,7 +22,7 @@ export interface Die {
   locked: boolean;
   /** What it scores with: its value, or what a MIRROR DIE is copying. */
   scoringValue: number;
-  /** Faces lost, for dice that wear out (mirrors the run's `stacks.wear`). */
+  /** Faces lost, for dice that wear out. Each die has its own: a new battery is full. */
   wear: number;
   quarantined: boolean;
 }

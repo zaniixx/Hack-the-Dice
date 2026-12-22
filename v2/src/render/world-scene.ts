@@ -266,6 +266,9 @@ export class WorldScene {
     this.dock.sync(ids, editions, slots);
   }
 
+  /** What is left of an artifact that runs out, 1 to 0 (the mug empties, the can is crushed). */
+  setArtifactLife(id: string, left: number): void { this.dock.setLife(id, left); }
+
   /** An artifact pays out: it hops in its bay. */
   pulseArtifact(id: string): void { this.dock.pulse(id); }
 

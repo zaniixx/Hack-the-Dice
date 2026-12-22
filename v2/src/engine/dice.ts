@@ -27,6 +27,8 @@ export interface DieDef {
   noBits?: boolean | ((die: Die) => boolean);
   /** Loses a face per node; gone at zero. */
   wearsOut?: boolean;
+  /** Keeps its last value as a floor for the next throw, until a new node unsticks it (CHEWED GUM). */
+  sticks?: boolean;
   /** The face shown in the market for dice that cannot roll every value. */
   iconFace?: number;
 }
@@ -93,12 +95,13 @@ export const DICE: Record<string, DieDef> = {
   },
   battery: {
     name: 'AA BATTERY', faces: 10, cost: 7, tier: 1,
-    desc: 'Rolls 1-10, and loses a face every node. At zero it is spent.',
+    desc: 'Rolls 1-10, and loses a face every node. At zero it is binned: sell it before then.',
     wearsOut: true,
   },
   gum: {
     name: 'CHEWED GUM', faces: 6, cost: 10, tier: 2,
-    desc: 'Rolls 1-6, and sticks: a reroll can only raise it.',
+    desc: 'Rolls 1-6, and sticks: a throw can only raise it. Comes loose on every new node.',
+    sticks: true,
     roll: (die, cap, int) => Math.max(die.value || 0, int(1, cap)),
   },
   loaded: {

@@ -17,6 +17,8 @@ export type MenuRow =
   | { kind: 'action'; label: string; run: () => void; color?: string; hint?: string };
 
 const ROW_H = 14;
+/** Rows close up this far when the window is short. */
+const MIN_ROW_H = 10;
 
 export class Menu {
   index = 0;
@@ -97,7 +99,7 @@ export class Menu {
 
   pointerUp(): void { this.dragging = -1; }
 
-  private sliderTrack(r: Rect): Rect { return { x: r.x + r.w - 128, y: r.y + 4, w: 100, h: 5 }; }
+  private sliderTrack(r: Rect): Rect { return { x: r.x + r.w - 128, y: r.y + Math.floor((r.h - 4) / 2), w: 100, h: 5 }; }
 
   private setSliderFrom(i: number, x: number): void {
     const r = this.rows[i];
@@ -108,7 +110,10 @@ export class Menu {
 
   draw(ctx: CanvasRenderingContext2D, vw: number, vh: number, time: number): void {
     const w = Math.min(380, vw - 40);
-    const h = 30 + this.rows.length * ROW_H + 18;
+    const rowH = Math.max(MIN_ROW_H, Math.min(ROW_H, Math.floor((vh - 16 - 48) / this.rows.length)));
+    /** Text sits in the middle of its row at any row height. */
+    const ty = Math.floor((rowH - 7) / 2);
+    const h = 30 + this.rows.length * rowH + 18;
     const x = Math.round((vw - w) / 2);
     const y = Math.round(Math.max(8, (vh - h) / 2));
     this.panelRect = { x, y, w, h };
@@ -116,23 +121,23 @@ export class Menu {
     drawText(ctx, this.title, x + w / 2, y + 8, { color: PAL.amber, scale: 2, align: 'center' });
     this.rects = [];
     this.rows.forEach((row, i) => {
-      const r = { x: x + 10, y: y + 30 + i * ROW_H, w: w - 20, h: ROW_H - 2 };
+      const r = { x: x + 10, y: y + 30 + i * rowH, w: w - 20, h: rowH - 2 };
       this.rects.push(r);
       const sel = i === this.index;
       if (row.kind === 'header') {
-        drawText(ctx, row.label, r.x, r.y + 4, { color: PAL.gun4, shadow: null });
+        drawText(ctx, row.label, r.x, r.y + ty, { color: PAL.gun4, shadow: null });
         ctx.fillStyle = PAL.gun2;
-        ctx.fillRect(r.x + 4 + row.label.length * 6, r.y + 7, r.w - row.label.length * 6 - 4, 1);
+        ctx.fillRect(r.x + 4 + row.label.length * 6, r.y + ty + 3, r.w - row.label.length * 6 - 4, 1);
         return;
       }
       if (sel) {
         ctx.fillStyle = mix(PAL.gun1, PAL.cyan, 0.15);
         ctx.fillRect(r.x - 4, r.y, r.w + 8, r.h);
         const pulse = Math.sin(time * 8) > 0 ? '▶' : ' ';
-        drawText(ctx, pulse, r.x - 2, r.y + 3, { color: PAL.cyan, shadow: null });
+        drawText(ctx, pulse, r.x - 2, r.y + ty, { color: PAL.cyan, shadow: null });
       }
       const labelColor = row.kind === 'action' ? row.color ?? PAL.bone : sel ? PAL.bone : PAL.boneDim;
-      drawText(ctx, row.label, r.x + 8, r.y + 3, { color: labelColor });
+      drawText(ctx, row.label, r.x + 8, r.y + ty, { color: labelColor });
       const right = r.x + r.w - 4;
       if (row.kind === 'slider') {
         const t = this.sliderTrack(r);
@@ -140,15 +145,15 @@ export class Menu {
         ctx.fillStyle = PAL.void; ctx.fillRect(t.x, t.y, t.w, t.h);
         ctx.fillStyle = sel ? PAL.cyan : PAL.dust; ctx.fillRect(t.x, t.y, Math.round(t.w * v), t.h);
         ctx.fillStyle = PAL.bone; ctx.fillRect(t.x + Math.round(t.w * v) - 1, t.y - 2, 3, t.h + 4);
-        drawText(ctx, `${Math.round(v * 100)}`, right, r.y + 3, { color: PAL.dust, align: 'right' });
+        drawText(ctx, `${Math.round(v * 100)}`, right, r.y + ty, { color: PAL.dust, align: 'right' });
       } else if (row.kind === 'toggle') {
         const on = row.get();
-        drawText(ctx, on ? 'ON' : 'OFF', right, r.y + 3, { color: on ? PAL.lime : PAL.gun4, align: 'right' });
+        drawText(ctx, on ? 'ON' : 'OFF', right, r.y + ty, { color: on ? PAL.lime : PAL.gun4, align: 'right' });
       } else if (row.kind === 'choice') {
         const o = row.options.find(op => op.value === row.get()) ?? row.options[0];
-        drawText(ctx, `< ${o.label} >`, right, r.y + 3, { color: sel ? PAL.cyan : PAL.dust, align: 'right' });
+        drawText(ctx, `< ${o.label} >`, right, r.y + ty, { color: sel ? PAL.cyan : PAL.dust, align: 'right' });
       } else if (row.kind === 'action' && row.hint) {
-        drawText(ctx, row.hint, right, r.y + 3, { color: PAL.gun4, align: 'right' });
+        drawText(ctx, row.hint, right, r.y + ty, { color: PAL.gun4, align: 'right' });
       }
     });
     drawText(ctx, 'ARROWS SELECT AND CHANGE · ENTER · ESC BACK', x + w / 2, y + h - 11, { color: PAL.gun4, align: 'center', shadow: null });

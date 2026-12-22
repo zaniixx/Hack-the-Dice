@@ -32,8 +32,8 @@ export const STICKY_NOTE_SCALE = 0.5;
 
 /** ENERGY DRINK is good for this many breaches, then costs an execute. */
 export const ENERGY_DRINK_NODES = 3;
-/** COLD COFFEE starts at this +Mult and loses one per execute. */
-export const COFFEE_START = 8;
+/** COLD COFFEE starts at this +Mult, loses one per execute, and is binned at zero (about one server). */
+export const COFFEE_START = 10;
 
 // ---- Boss protocols ----------------------------------------------------------
 

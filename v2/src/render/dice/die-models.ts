@@ -147,7 +147,9 @@ class Builder {
       } else if (m.mode === 'uv') {
         coords = m.uv;
       } else {
-        coords = p.pts.map(() => [c.w / 2, c.h / 2]);
+        // One flat colour, from the middle of a texel. On a texel corner the pick
+        // between its four neighbours is rounding noise, and the bevels flicker.
+        coords = p.pts.map(() => [Math.floor(c.w / 2) + 0.5, Math.floor(c.h / 2) + 0.5]);
       }
       // Fan-triangulate (faces are convex).
       for (let i = 1; i < p.pts.length - 1; i++) {

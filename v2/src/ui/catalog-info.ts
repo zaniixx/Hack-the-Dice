@@ -5,8 +5,8 @@
  */
 import { ABILITIES } from '../engine/abilities';
 import { ARTIFACTS, EDITIONS } from '../engine/artifacts';
-import { DICE } from '../engine/dice';
-import type { OfferKind, RunState } from '../engine/types';
+import { DICE, faceCap } from '../engine/dice';
+import type { Die, OfferKind, RunState } from '../engine/types';
 import { PAL } from '../render/palette';
 
 export interface ItemInfo {
@@ -44,6 +44,17 @@ export function infoFor(kind: OfferKind, id: string): ItemInfo {
   };
 }
 
+/** What this very die can do right now: a worn battery's charge, how far gum is stuck. */
+export function dieLines(die: Die): { text: string; color: string }[] {
+  const def = DICE[die.type];
+  if (def?.wearsOut) {
+    const left = faceCap(die);
+    return [{ text: `CHARGE ${left}/${def.faces}: ROLLS 1-${left}${left <= 2 ? ' · SELL IT OR LOSE IT' : ''}`, color: left <= 2 ? PAL.red : PAL.lime }];
+  }
+  if (def?.sticks && die.value > 1) return [{ text: `STUCK AT ${die.value} UNTIL THE NEXT NODE`, color: PAL.lime }];
+  return [];
+}
+
 /** Extra lines for a tooltip: edition, live stack readout, charges. */
 export function detailLines(kind: OfferKind, id: string, run: RunState | null, edition: string | null = null): { text: string; color: string }[] {
   const out: { text: string; color: string }[] = [];
@@ -51,7 +62,8 @@ export function detailLines(kind: OfferKind, id: string, run: RunState | null, e
   if (ed && EDITIONS[ed]) out.push({ text: `${EDITIONS[ed].name}: ${EDITIONS[ed].desc}`, color: editionColor(ed) });
   if (kind === 'artifact' && run) {
     const stack = ARTIFACTS[id]?.stackLabel?.(run);
-    if (stack) out.push({ text: `NOW ${stack}`, color: PAL.lime });
+    const life = ARTIFACTS[id]?.life?.(run) ?? 1;
+    if (stack) out.push({ text: `NOW ${stack}${life <= 0.3 && run.artifacts.includes(id) ? ' · SELL IT OR LOSE IT' : ''}`, color: life <= 0.3 ? PAL.red : PAL.lime });
   }
   if (kind === 'ability') {
     const charges = run?.charges[id];

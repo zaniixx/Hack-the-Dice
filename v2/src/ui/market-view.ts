@@ -9,14 +9,14 @@
  */
 import type { Run } from '../engine/run';
 import { DICE } from '../engine/dice';
-import { sellValueOf } from '../engine/market';
+import { artifactLife, dieLife, sellValueOf } from '../engine/market';
 import type { Offer, OfferKind } from '../engine/types';
 import { EDITIONS } from '../engine/artifacts';
 import { PAL, mix } from '../render/palette';
 import { styleFor } from '../render/die-styles';
 import { drawText, wrap } from './pixel-font';
 import { Button, inRect, panel, type Rect } from './kit';
-import { KIND_COLORS, KIND_NAMES, detailLines, editionColor, infoFor } from './catalog-info';
+import { KIND_COLORS, KIND_NAMES, detailLines, dieLines, editionColor, infoFor } from './catalog-info';
 import { drawTooltip, RigView, type RigGeometry } from './rig-view';
 
 export interface MarketHooks {
@@ -214,15 +214,15 @@ export class MarketView {
     const rigTip = this.rig.tooltipLines();
     if (rigTip && this.rig.hover) {
       const extra = this.rig.sellMode && this.rig.hover.kind !== 'die'
-        ? [{ text: `SELL FOR ◆ ${sellValueOf(s, this.rig.hover.kind, this.rig.hover.id, this.rig.hover.kind === 'artifact' ? s.editions[this.rig.hover.id] ?? null : null)}`, color: PAL.red }] : [];
+        ? [{ text: `SELL FOR ◆ ${sellValueOf(s, this.rig.hover.kind, this.rig.hover.id, this.rig.hover.kind === 'artifact' ? s.editions[this.rig.hover.id] ?? null : null, this.rig.hover.kind === 'artifact' ? artifactLife(s, this.rig.hover.id) : 1)}`, color: PAL.red }] : [];
       drawTooltip(ctx, this.rig.hover.rect, w, h, { ...rigTip, lines: [...rigTip.lines, ...extra] }, wrapFn);
     } else if (this.hoverDie >= 0) {
       const { id, rect } = this.diceRects[this.hoverDie];
       const die = s.dice.find(d => d.id === id);
       if (die) {
         const info = infoFor('die', die.type);
-        const lines: { text: string; color: string }[] = [{ text: info.desc, color: PAL.bone }];
-        if (this.rig.sellMode) lines.push({ text: `SELL FOR ◆ ${sellValueOf(s, 'die', die.type)}`, color: PAL.red });
+        const lines: { text: string; color: string }[] = [{ text: info.desc, color: PAL.bone }, ...dieLines(die)];
+        if (this.rig.sellMode) lines.push({ text: `SELL FOR ◆ ${sellValueOf(s, 'die', die.type, null, dieLife(die))}`, color: PAL.red });
         drawTooltip(ctx, rect, w, h, { title: info.name, color: info.color, lines }, wrapFn);
       }
     }

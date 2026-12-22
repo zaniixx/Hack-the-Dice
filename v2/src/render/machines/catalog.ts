@@ -72,7 +72,7 @@ function rack(): MachineParts {
   // Cabinet: two side posts, top, bottom; open front with rails.
   g.add(box(0.14, H, D, frame, [-W / 2, H / 2, 0]), box(0.14, H, D, frame, [W / 2, H / 2, 0]));
   g.add(box(W + 0.14, 0.12, D, frame, [0, H - 0.06, 0]), box(W + 0.14, 0.14, D, frame, [0, 0.07, 0]));
-  g.add(box(W, H, 0.06, '#16151f', [0, H / 2, -D / 2 + 0.03]));
+  g.add(box(W, H - 0.04, 0.06, '#16151f', [0, H / 2, -D / 2 + 0.04]));
   for (const x of [-W / 2 + 0.12, W / 2 - 0.12]) g.add(box(0.06, H - 0.3, 0.06, '#55516a', [x, H / 2, D / 2 - 0.05]));
   // Servers: 1U/2U boxes with drive bays and LED rows.
   const units: [number, number][] = [[0.22, 0.34], [0.6, 0.26], [0.9, 0.26], [1.2, 0.3]];
@@ -158,9 +158,9 @@ function antivirus(): MachineParts {
   g.add(box(2.4, 2.0, 1.4, beige, [0.75, 1.25, 0.05]));
   g.add(box(1.7, 1.5, 1.0, beigeDark, [0.75, 1.25, -0.95]));
   const sp = bezel(g, 2.1, 1.75, 0.1, beigeDark, [0.75, 1.3, 0.75], { w: 1.86, h: 1.4 });
-  leds.add(g, [1.7, 0.42, 0.78], '#a6ff4d', { steady: true });
+  leds.add(g, [1.7, 0.42, 0.785], '#a6ff4d', { steady: true });
   g.add(decal(0.8, 0.2, label('PREMIUM', '#ff4fa3', '#e8e2d0'), [0.15, 0.4, 0.78]));
-  portLabel(g, 'COM1', [-1.15, 0.16, 0.93]);
+  portLabel(g, 'COM1', [-1.15, 0.16, 0.94]);
   let open = 0;
   return {
     root: g, leds,
@@ -589,7 +589,7 @@ function revenant(): MachineParts {
     reels.push(r);
     g.add(r);
   }
-  g.add(box(1.5, 0.02, 0.02, '#4a3a2a', [0, 2.15, 0.88]));
+  g.add(box(1.5, 0.02, 0.02, '#4a3a2a', [0, 2.15, 0.885]));
   const glassMat = toon({ color: '#9fd8ff', transparent: true, opacity: 0.18, depthWrite: false });
   g.add(glowOnly(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.1), glassMat).translateY(2.45).translateZ(0.94)));
   const picker = box(0.3, 0.2, 0.2, '#ffb63d', [0, 1.88, 0.86]);

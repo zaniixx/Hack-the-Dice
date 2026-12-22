@@ -153,11 +153,11 @@ function cart(): THREE.Group {
   const H = Machine.CART_H;
   const steel = '#55516a';
   g.add(box(4.6, 0.1, 2.6, steel, [0, -0.05, 0.2]));
-  g.add(box(4.6, 0.06, 0.06, '#8f8aa0', [0, -0.02, 1.5]));
+  g.add(box(4.62, 0.06, 0.06, '#8f8aa0', [0, -0.02, 1.5]));
   g.add(box(4.4, 0.08, 2.4, '#3a3747', [0, -H + 0.25, 0.2]));
   for (const x of [-2.2, 2.2]) for (const z of [-1.0, 1.4]) {
     g.add(box(0.1, H - 0.1, 0.1, steel, [x, -H / 2, z]));
-    g.add(cyl(0.08, 0.1, '#16151f', [x, -H + 0.06, z], [Math.PI / 2, 0, 0], 8));
+    g.add(cyl(0.08, 0.12, '#16151f', [x, -H + 0.06, z], [Math.PI / 2, 0, 0], 8));
   }
   // A spare drive and a coiled patch lead on the lower shelf.
   g.add(box(0.6, 0.18, 0.9, '#24222f', [-1.4, -H + 0.38, 0.3]));

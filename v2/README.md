@@ -13,7 +13,11 @@ npm install
 npm run dev        # http://localhost:5173
 npm test           # engine tests (headless, no browser)
 npm run build      # static bundle in dist/
+npm run api        # the score service, for a working leaderboard in dev
 ```
+
+Without `npm run api` the game plays the same; the leaderboard says it is
+offline and finished runs wait on the device until a board answers.
 
 Controls: **Space** rolls / executes, **R** rerolls, **click a die** or press
 **1–9** (left to right) to lock it, **Q W E** fire abilities, drag artifact
@@ -21,18 +25,52 @@ cartridges to reorder them, **Tab** opens the full terminal session, **M** opens
 the node map, **Esc** pauses. In the market: **1–5** buy, **R** refresh, **S**
 sell mode, **Space** jack in. On the title: **← →** picks the threat level,
 **B** Boot Camp, **S** Story Mode, **C** continue saved run, **L** Ranks,
-**A** Archive, **D** Seed, **U** Updates, **O** Settings. In dev builds (or with
+**A** Archive, **D** Seed, **U** Updates, **O** Settings, **N** your name. In dev builds (or with
 `?dev`), **F1** or **`** toggles the in-game Dev Tools drawer.
+
+## Host it yourself (Docker)
+
+Two containers: `web` (the built game behind nginx) and `api` (the score
+service, reachable only through `web` at `/api/`).
+
+```sh
+docker compose up -d --build            # http://<your server>:8080, or HTD_PORT=80 in front
+docker compose logs -f                  # what they are doing
+docker compose down                     # stop; scores are kept
+```
+
+After pulling new code, run the first line again to update.
+
+- **Scores** are one SQLite file in the `scores` volume. They survive rebuilds
+  and restarts; only `docker compose down -v` deletes them. To back them up:
+  `docker compose stop api`, `docker compose cp api:/data/board.sqlite .`,
+  `docker compose start api`.
+- **One board per version.** `BOARD_ID` in `src/meta/board.ts` names the board a
+  build plays for. Change it when a release changes the rules (scoring, dice,
+  artifacts, enemies, difficulty); old boards stay in the database.
+- **Names** are labels, not accounts. Each browser makes up a private key that
+  owns its scores, so renaming follows them, and two people may share a name.
+  Playing on another device, or clearing the browser's data, starts a new entry.
+- **No cheat protection.** The service checks the shape of a score, not that the
+  run happened, and limits each address to 60 writes a minute. Fine among people
+  you know; think twice before opening it to the internet.
+- **A build hosted elsewhere** (such as GitHub Pages) has no board unless it is
+  built with `VITE_API_BASE=https://your-server` and the server runs with
+  `HTD_ALLOW_ORIGIN=https://that-site`.
+
+The service is `server/`: plain Node, no dependencies. Its routes are listed at
+the top of `server/http.mjs`.
 
 ## Testing
 
 **Automated**
 
 ```sh
-npm test       # engine rules, headless (Vitest)
+npm test       # engine rules and the score service, headless (Vitest)
 npm run e2e    # plays the real game in headless Chrome: throws, breach, boss,
                # trace, phone layout; fails on any page error. Screenshots go
                # to tests/e2e/out/. Set CHROME_PATH if Chrome isn't found.
+npm run e2e -- 6h 6i   # only some parts (numbered in smoke.mjs)
 ```
 
 The most important e2e check: after every throw, the face showing on each die

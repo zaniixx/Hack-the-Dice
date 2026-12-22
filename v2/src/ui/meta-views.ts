@@ -3,7 +3,7 @@
  *   - LeaderboardView  global board (ALL + 4 threat levels) & tournaments
  *   - ArchiveView      tabbed Codex (DICE, ARTIFACTS, ABILITIES, BOSSES, MEDALS)
  *   - SeedModal        custom seed input / random roll to start a run
- *   - HandleModal      callsign prompt on first leaderboard submission
+ *   - NameModal        the player's name: asked before the first run, changed any time
  *   - NodeMapView      compact 5-node server map, corp tagline & migration summary
  *
  * All views draw strictly on the virtual pixel canvas with ui/kit, ui/pixel-font,
@@ -36,11 +36,14 @@ import {
   apiListTournamentScores,
   apiListTournaments,
   apiSaveTournament,
+  flushOutbox,
   getProfile,
   normaliseHandle,
   saveProfile,
+  suggestHandle,
   type LeaderboardEntry,
 } from '../meta/api';
+import { BOARD_ID } from '../meta/board';
 import { archiveCounts, getArchive, type ArchiveData } from '../meta/archive';
 import {
   DIFFICULTY_ORDER,
@@ -53,8 +56,18 @@ import {
   type Tournament,
 } from '../meta/tournaments';
 
+/** A drawn text box that a phone can type into: tapping it brings up the system keyboard. */
+export interface TextField {
+  rect(): Rect;
+  text(): string;
+  set(text: string): void;
+  /** The keyboard came up or went away, covering the lower half of the screen. */
+  raise(up: boolean): void;
+}
+
 export interface MetaView {
   readonly typing?: boolean;
+  readonly textField?: TextField;
   draw(ctx: CanvasRenderingContext2D, vw: number, vh: number, time: number): void;
   key(k: string, ctrlOrMeta?: boolean): boolean;
   pointerMove(x: number, y: number): void;
@@ -305,6 +318,8 @@ export class LeaderboardView implements MetaView {
     this.globalLoading = true;
     this.globalOffline = false;
     const filter = GLOBAL_FILTERS[this.filterIndex];
+    // Runs that ended while the board was down belong on it before it is shown.
+    await flushOutbox();
     const rows = await apiListScores({ difficulty: filter === 'all' ? null : filter, limit: 100 });
     if (req !== this.globalReqId) return;
     this.globalLoading = false;
@@ -673,7 +688,7 @@ export class LeaderboardView implements MetaView {
     // Mode tabs
     const tabY = py0 + 27;
     const tabs: { tab: LeaderboardTab; label: string }[] = [
-      { tab: 'global', label: 'GLOBAL BOARD' },
+      { tab: 'global', label: `VERSION ${BOARD_ID}` },
       { tab: 'tournaments', label: 'TOURNAMENTS' },
     ];
     let tx = px0 + 10;
@@ -788,7 +803,7 @@ export class LeaderboardView implements MetaView {
         scale: 2,
         align: 'center',
       });
-      drawText(ctx, 'UNABLE TO REACH SHARED SERVER', r.x + r.w / 2, r.y + r.h / 2 - 1, {
+      drawText(ctx, 'SCORES WAIT HERE AND ARE SENT WHEN IT IS BACK', r.x + r.w / 2, r.y + r.h / 2 - 1, {
         color: PAL.dust,
         align: 'center',
         shadow: null,
@@ -799,7 +814,7 @@ export class LeaderboardView implements MetaView {
     }
 
     if (!scores.length) {
-      drawText(ctx, 'NO SCORES POSTED YET', r.x + r.w / 2, r.y + r.h / 2 - 4, {
+      drawText(ctx, 'NO SCORES YET: BE THE FIRST', r.x + r.w / 2, r.y + r.h / 2 - 4, {
         color: PAL.dust,
         align: 'center',
         shadow: null,
@@ -832,8 +847,6 @@ export class LeaderboardView implements MetaView {
     const clamped = Math.max(0, Math.min(maxScroll, scrollVal));
     setScroll(clamped);
 
-    const myHandle = getProfile().handle;
-
     ctx.save();
     ctx.beginPath();
     ctx.rect(r.x + 2, listY, r.w - 6, listH);
@@ -842,7 +855,7 @@ export class LeaderboardView implements MetaView {
     scores.forEach((entry, i) => {
       const y = listY + i * rowH - clamped;
       if (y + rowH < listY || y > listY + listH) return;
-      const isMe = Boolean(myHandle && entry.handle.toUpperCase() === myHandle);
+      const isMe = entry.mine === true;
       if (isMe) {
         ctx.fillStyle = mix(PAL.void, PAL.cyan, 0.16);
         ctx.fillRect(r.x + 4, y, r.w - 12, rowH - 1);
@@ -1539,6 +1552,16 @@ export class SeedModal implements MetaView {
   private pointer = { x: -1, y: -1 };
   private pressed: Button | null = null;
 
+  private boxRect: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private raised = false;
+  /** The text box, for a phone's own keyboard. */
+  readonly textField: TextField = {
+    rect: () => this.boxRect,
+    text: () => this.seed,
+    set: text => { this.seed = normaliseSeed(text, MAX_CUSTOM_SEED); this.status = ''; },
+    raise: up => { this.raised = up; },
+  };
+
   private bRandom = new Button('RANDOM', () => { this.seed = randomSeed(); this.status = ''; }, 'ghost', '', PAL.cyan);
   private bPaste = new Button('PASTE', () => void this.pasteFromClipboard(), 'ghost', '', PAL.bone);
   private bClear = new Button('CLEAR', () => { this.seed = ''; this.status = ''; }, 'ghost', '', PAL.dust);
@@ -1550,6 +1573,7 @@ export class SeedModal implements MetaView {
   open(initialSeed = ''): void {
     this.seed = normaliseSeed(initialSeed, MAX_CUSTOM_SEED);
     this.status = '';
+    this.raised = false;
     this.pressed = null;
   }
 
@@ -1630,7 +1654,7 @@ export class SeedModal implements MetaView {
     const pw = Math.min(340, vw - 24);
     const ph = 156;
     const x = Math.round((vw - pw) / 2);
-    const y = Math.round((vh - ph) / 2);
+    const y = this.raised ? 6 : Math.round((vh - ph) / 2);
     this.panelRect = { x, y, w: pw, h: ph };
 
     panel(ctx, this.panelRect, { fill: PAL.gun1, edge: PAL.cyan });
@@ -1643,6 +1667,7 @@ export class SeedModal implements MetaView {
 
     // Seed input box
     const box: Rect = { x: x + 16, y: y + 43, w: pw - 32, h: 28 };
+    this.boxRect = box;
     panel(ctx, box, { fill: PAL.void, edge: PAL.cyan, shadow: false });
     const caret = Math.sin(time * 7) > 0 && this.seed.length < MAX_CUSTOM_SEED ? '_' : '';
     const valueText = this.seed ? this.seed + caret : (caret || 'BLANK = RANDOM');
@@ -1683,105 +1708,83 @@ export class SeedModal implements MetaView {
 }
 
 // ============================================================================
-// 4. HandleModal
+// 4. NameModal
 // ============================================================================
 
-export interface HandleSubmitOutcome {
-  ok: boolean;
-  rank?: number | null;
-  message?: string;
+export const MAX_HANDLE = 16;
+
+export interface NameModalCallbacks {
+  /** A name was chosen (already saved). */
+  onDone: (handle: string) => void;
+  onCancel: () => void;
 }
 
-export interface HandleModalSummary {
-  score?: number;
-  server?: number;
-  node?: number;
-  difficulty?: string;
-  handle?: string;
-}
+/**
+ * Pick the name scores are kept under. Asked once, before the first run, and
+ * opened again from the title or the settings to change it. The first time a
+ * made-up name is already filled in, so Enter is enough; typing replaces it.
+ */
+export class NameModal implements MetaView {
+  readonly typing = true;
 
-export interface HandleModalCallbacks {
-  onSubmit: (handle: string) => Promise<HandleSubmitOutcome | void> | HandleSubmitOutcome | void;
-  onClose: () => void;
-}
-
-type HandleState = 'idle' | 'submitting' | 'done' | 'error';
-
-export class HandleModal implements MetaView {
-  private handle = '';
-  private summary: HandleModalSummary | null = null;
-  private state: HandleState = 'idle';
-  private statusText = '';
-  private rank: number | null = null;
+  private name = '';
+  /** The name shown is a suggestion or the current one: the first key replaces it. */
+  private untouched = false;
+  private firstTime = false;
+  private status = '';
+  private raised = false;
 
   private panelRect: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private boxRect: Rect = { x: 0, y: 0, w: 0, h: 0 };
   private pointer = { x: -1, y: -1 };
   private pressed: Button | null = null;
 
-  private bSubmit = new Button('POST SCORE', () => void this.submit(), 'primary', 'ENTER', PAL.lime);
-  private bClose = new Button('SKIP', () => this.callbacks.onClose(), 'secondary', '', PAL.bone);
+  private bRandom = new Button('RANDOM', () => { this.name = suggestHandle(); this.untouched = true; this.status = ''; }, 'ghost', '', PAL.cyan);
+  private bClear = new Button('CLEAR', () => { this.setText(''); }, 'ghost', '', PAL.dust);
+  private bSave = new Button('SAVE', () => this.confirm(), 'primary', 'ENTER', PAL.lime);
+  private bCancel = new Button('CANCEL', () => this.callbacks.onCancel(), 'secondary', '', PAL.bone);
 
-  constructor(private callbacks: HandleModalCallbacks) {}
+  constructor(private callbacks: NameModalCallbacks) {}
 
-  get typing(): boolean {
-    return this.state === 'idle' || this.state === 'error';
-  }
-
-  open(summary: HandleModalSummary | null = null): void {
-    this.summary = summary;
-    this.handle = normaliseHandle(summary?.handle ?? getProfile().handle);
-    this.state = 'idle';
-    this.statusText = '';
-    this.rank = null;
+  open(): void {
+    const current = getProfile().handle;
+    this.firstTime = !current;
+    this.name = current || suggestHandle();
+    this.untouched = true;
+    this.status = '';
+    this.raised = false;
     this.pressed = null;
   }
 
-  private buttons(): Button[] {
-    return [this.bSubmit, this.bClose];
+  /** The text box, for a phone's own keyboard. */
+  readonly textField: TextField = {
+    rect: () => this.boxRect,
+    text: () => (this.untouched ? '' : this.name),
+    set: text => this.setText(text),
+    raise: up => { this.raised = up; },
+  };
+
+  private setText(text: string): void {
+    // Spaces are kept while typing: trimming here would eat the one between two words.
+    this.name = text.toUpperCase().replace(/[^A-Z0-9 _-]/g, '').trimStart().slice(0, MAX_HANDLE);
+    this.untouched = false;
+    this.status = '';
   }
 
-  private async submit(): Promise<void> {
-    if (this.state === 'submitting') return;
-    if (this.state === 'done') {
-      this.callbacks.onClose();
-      return;
-    }
+  private buttons(): Button[] {
+    return [this.bRandom, this.bClear, this.bSave, this.bCancel];
+  }
 
-    const clean = normaliseHandle(this.handle);
-    if (!clean) {
-      this.state = 'error';
-      this.statusText = 'ENTER AT LEAST 1 CHARACTER';
-      return;
-    }
-
-    this.handle = clean;
+  private confirm(): void {
+    const clean = normaliseHandle(this.name);
+    if (!clean) { this.status = 'A NAME NEEDS AT LEAST ONE LETTER OR NUMBER'; return; }
     saveProfile({ handle: clean });
-    this.state = 'submitting';
-    this.statusText = 'UPLOADING SCORE...';
-
-    try {
-      const outcome = await this.callbacks.onSubmit(clean);
-      if (outcome && outcome.ok === false) {
-        this.state = 'error';
-        this.statusText = outcome.message || 'BOARD OFFLINE - COULD NOT POST';
-        return;
-      }
-      this.state = 'done';
-      this.rank = typeof outcome?.rank === 'number' ? outcome.rank : null;
-      this.statusText = outcome?.message
-        ?? (this.rank ? `RANK #${this.rank} ON BOARD` : 'SCORE POSTED TO GLOBAL BOARD');
-    } catch {
-      this.state = 'error';
-      this.statusText = 'BOARD OFFLINE - TRY AGAIN';
-    }
+    this.callbacks.onDone(clean);
   }
 
   paste(text: string): boolean {
-    if (!this.typing) return false;
-    const clean = normaliseHandle(text);
-    if (!clean) return false;
-    this.handle = clean;
-    if (this.state === 'error') { this.state = 'idle'; this.statusText = ''; }
+    if (!normaliseHandle(text)) return false;
+    this.setText(text);
     return true;
   }
 
@@ -1790,33 +1793,12 @@ export class HandleModal implements MetaView {
   }
 
   key(k: string, ctrlOrMeta = false): boolean {
-    if (k === 'Escape') {
-      if (this.state !== 'submitting') this.callbacks.onClose();
-      return true;
-    }
-    if (this.state === 'done') {
-      if (k === 'Enter' || k === ' ') { this.callbacks.onClose(); return true; }
-      return true;
-    }
-    if (this.state === 'submitting') return true;
-    if (ctrlOrMeta && (k === 'v' || k === 'V')) {
-      void readClipboardText().then(t => { if (t) this.paste(t); });
-      return true;
-    }
-    if (k === 'Enter') { void this.submit(); return true; }
-    if (k === 'Backspace') {
-      this.handle = this.handle.slice(0, -1);
-      if (this.state === 'error') { this.state = 'idle'; this.statusText = ''; }
-      return true;
-    }
-    if (k.length === 1 && !ctrlOrMeta) {
-      const up = k.toUpperCase();
-      if (/^[A-Z0-9 _-]$/.test(up) && this.handle.length < 16) {
-        this.handle += up;
-        if (this.state === 'error') { this.state = 'idle'; this.statusText = ''; }
-        return true;
-      }
-    }
+    if (ctrlOrMeta) return true;
+    if (k === 'Escape') this.callbacks.onCancel();
+    else if (k === 'Enter') this.confirm();
+    else if (k === 'Backspace') this.setText(this.untouched ? '' : this.name.slice(0, -1));
+    else if (k === 'Delete') this.setText('');
+    else if (k.length === 1) this.setText((this.untouched ? '' : this.name) + k);
     return true;
   }
 
@@ -1827,8 +1809,8 @@ export class HandleModal implements MetaView {
 
   pointerDown(x: number, y: number): boolean {
     this.pointer = { x, y };
-    if (this.panelRect.w > 0 && !inRect(this.panelRect, x, y) && this.state !== 'submitting') {
-      this.callbacks.onClose();
+    if (this.panelRect.w > 0 && !inRect(this.panelRect, x, y)) {
+      this.callbacks.onCancel();
       return true;
     }
     this.pressed = pressButtons(this.buttons(), x, y);
@@ -1842,93 +1824,51 @@ export class HandleModal implements MetaView {
 
   draw(ctx: CanvasRenderingContext2D, vw: number, vh: number, time: number): void {
     drawScrim(ctx, vw, vh);
-    const pw = Math.min(340, vw - 24);
-    const ph = 166;
+    const pw = Math.min(320, vw - 24);
+    const ph = 154;
     const x = Math.round((vw - pw) / 2);
-    const y = Math.round((vh - ph) / 2);
+    // Clear of the on-screen keyboard while it is up.
+    const y = this.raised ? 6 : Math.round((vh - ph) / 2);
     this.panelRect = { x, y, w: pw, h: ph };
 
-    const edge = this.state === 'done' ? PAL.lime : this.state === 'error' ? PAL.red : PAL.amber;
-    panel(ctx, this.panelRect, { fill: PAL.gun1, edge });
-    drawText(ctx, 'RUNNER CALLSIGN', x + pw / 2, y + 10, { color: PAL.amber, scale: 2, align: 'center' });
-
-    if (this.summary && typeof this.summary.score === 'number') {
-      const bits: string[] = [`SCORE ${fmt(this.summary.score)}`];
-      if (this.summary.server) bits.push(`S${this.summary.server}N${this.summary.node ?? 1}`);
-      if (this.summary.difficulty) bits.push(DIFF_SHORT[this.summary.difficulty] ?? this.summary.difficulty.toUpperCase());
-      drawText(ctx, fit(bits.join(' · '), pw - 24), x + pw / 2, y + 29, {
-        color: PAL.cyan,
-        align: 'center',
-        shadow: null,
-      });
-    } else {
-      drawText(ctx, 'IDENTIFY YOURSELF FOR THE GLOBAL BOARD', x + pw / 2, y + 29, {
-        color: PAL.dust,
-        align: 'center',
-        shadow: null,
-      });
-    }
-
-    const box: Rect = { x: x + 16, y: y + 45, w: pw - 32, h: 28 };
-    panel(ctx, box, {
-      fill: PAL.void,
-      edge: this.state === 'done' ? PAL.lime : PAL.cyan,
-      shadow: false,
-    });
-    const caret = this.typing && Math.sin(time * 7) > 0 && this.handle.length < 16 ? '_' : '';
-    const shown = this.handle ? this.handle + caret : (caret || 'TYPE HANDLE');
-    const scale = measure(shown, 2) <= box.w - 14 ? 2 : 1;
-    drawText(ctx, shown, box.x + box.w / 2, box.y + (scale === 2 ? 7 : 10), {
-      color: this.handle ? PAL.bone : PAL.gun4,
-      scale,
+    panel(ctx, this.panelRect, { fill: PAL.gun1, edge: PAL.amber });
+    drawText(ctx, this.firstTime ? 'WHO IS JACKING IN?' : 'CHANGE NAME', x + pw / 2, y + 10, { color: PAL.amber, scale: 2, align: 'center' });
+    drawText(ctx, fit(this.firstTime ? 'YOUR SCORES ARE KEPT UNDER THIS NAME' : 'THE SCORES YOU ALREADY HAVE CHANGE WITH IT', pw - 16), x + pw / 2, y + 29, {
+      color: PAL.dust,
       align: 'center',
       shadow: null,
     });
-    drawText(ctx, `${this.handle.length}/16`, box.x + box.w - 4, box.y + box.h + 3, {
-      color: PAL.gun4,
-      align: 'right',
-      shadow: null,
-    });
 
-    // Status message
-    const statusY = y + 88;
-    if (this.statusText) {
-      const sColor = this.state === 'done' ? PAL.lime
-        : this.state === 'error' ? PAL.red : PAL.cyan;
-      drawText(ctx, fit(this.statusText, pw - 24), x + pw / 2, statusY, {
-        color: sColor,
-        align: 'center',
-      });
-    } else {
-      drawText(ctx, 'SAVED LOCALLY - NEVER REQUIRED TO PLAY', x + pw / 2, statusY, {
-        color: PAL.gun4,
-        align: 'center',
-        shadow: null,
-      });
+    const box: Rect = { x: x + 16, y: y + 42, w: pw - 32, h: 28 };
+    this.boxRect = box;
+    panel(ctx, box, { fill: PAL.void, edge: PAL.cyan, shadow: false });
+    const scale = measure(`${this.name}_`, 2) <= box.w - 14 ? 2 : 1;
+    const ty = box.y + (scale === 2 ? 7 : 10);
+    const tw = measure(this.name, scale);
+    const tx = Math.round(box.x + (box.w - tw) / 2);
+    if (this.untouched && this.name) {
+      // Selected, the way a text box shows it: typing replaces it.
+      ctx.fillStyle = mix(PAL.void, PAL.cyan, 0.3);
+      ctx.fillRect(tx - 3, box.y + 4, tw + 5, box.h - 8);
+    }
+    if (this.name) drawText(ctx, this.name, tx, ty, { color: PAL.bone, scale, shadow: null });
+    else drawText(ctx, 'TYPE A NAME', box.x + box.w / 2, box.y + 10, { color: PAL.gun4, align: 'center', shadow: null });
+    if (!this.untouched && this.name.length < MAX_HANDLE && Math.sin(time * 7) > 0) {
+      drawText(ctx, '_', this.name ? tx + tw + scale : box.x + 8, ty, { color: PAL.cyan, scale, shadow: null });
     }
 
-    // Buttons
-    const actY = y + ph - 36;
-    if (this.state === 'done') {
-      this.bSubmit.visible = true;
-      this.bSubmit.enabled = true;
-      this.bSubmit.label = 'DONE';
-      this.bSubmit.color = PAL.lime;
-      this.bSubmit.layout(x + pw / 2 - 58, actY, 116, 24).draw(ctx, time);
-      this.bClose.visible = false;
-    } else {
-      const bw = Math.floor((pw - 32 - 8) / 2);
-      this.bSubmit.visible = true;
-      this.bSubmit.enabled = this.state !== 'submitting';
-      this.bSubmit.label = this.state === 'error' ? 'RETRY' : 'POST SCORE';
-      this.bSubmit.color = PAL.lime;
-      this.bSubmit.layout(x + 16, actY, bw, 24).draw(ctx, time);
+    const utilY = y + 77;
+    const utilW = 62;
+    this.bRandom.layout(x + 16, utilY, utilW, 16).draw(ctx, time);
+    this.bClear.layout(x + 16 + utilW + 6, utilY, utilW, 16).draw(ctx, time);
+    drawText(ctx, `${this.name.length}/${MAX_HANDLE}`, box.x + box.w - 2, utilY + 5, { color: PAL.gun4, align: 'right', shadow: null });
+    if (this.status) drawText(ctx, fit(this.status, pw - 24), x + pw / 2, utilY + 23, { color: PAL.red, align: 'center', shadow: null });
 
-      this.bClose.visible = true;
-      this.bClose.enabled = this.state !== 'submitting';
-      this.bClose.label = 'SKIP';
-      this.bClose.layout(x + 16 + bw + 8, actY, bw, 24).draw(ctx, time);
-    }
+    const actY = y + ph - 38;
+    const actW = Math.floor((pw - 32 - 8) / 2);
+    this.bSave.label = this.firstTime ? "THAT'S ME" : 'SAVE';
+    this.bSave.layout(x + 16, actY, actW, 26).draw(ctx, time);
+    this.bCancel.layout(x + 16 + actW + 8, actY, actW, 26).draw(ctx, time);
   }
 }
 

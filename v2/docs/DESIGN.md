@@ -50,7 +50,7 @@ What makes it more than a dice toy, all kept:
 
 | v1 | Why it hurts | v2 |
 | --- | --- | --- |
-| Title screen is a form: type a handle, read four difficulty cards, press LOCK IN | Homework before play | One press to play. Handle is asked for only when a score is first posted |
+| Title screen is a form: type a handle, read four difficulty cards, press LOCK IN | Homework before play | One press to play. The name is asked once, before the first run, with one already filled in so Enter is enough |
 | Three bordered panels: TARGET, board, TOOLKIT, plus a console log | Reads as a dashboard; the fight is small | The dice tray *is* the screen. HUD is thin and sits on the edges |
 | Flat cyan squares with tiny pips | No weight; dice are the whole game and look like icons | Real 3D dice, physically thrown, rendered as crisp pixel art |
 | Five `EMPTY` slots and three `No ability` boxes on screen | Absence displayed as UI | Empty slots are quiet sockets; they light up when something can go there |
@@ -230,6 +230,7 @@ tray, the rig becomes a drawer.
 
 ```
 Boot (logo sting, <1s) → Title (dice tumbling on the tray behind the logo)
+  ├─ first game ever ─→ name (once; N on the title changes it) → on to what was pressed
   ├─ first launch ──→ Boot Camp (tutorial run) ──→ threat level pick ──→ Run
   ├─ CONTINUE ─────→ Run (resume)
   ├─ NEW RUN ──────→ threat level pick (one line each, details on focus) → Run
@@ -237,8 +238,8 @@ Boot (logo sting, <1s) → Title (dice tumbling on the tray behind the logo)
   ├─ ARCHIVE · LEADERBOARD · TOURNAMENTS
   └─ SETTINGS
 Run:  Node → (breach) → Market → Node … → Boss intro → Boss → Migrate → …
-End:  Traced / Walked away → Run summary (score, best hit, build) → post score
-      (handle asked here, once) → Title
+End:  Traced / Walked away → Run summary (score, best hit, rank; the score posts
+      itself) → Title
 ```
 
 ## 7. Boot Camp — the tutorial
@@ -476,7 +477,9 @@ hand-made assets (Aseprite, Blender) are wanted later, they drop into
 
 **Delivery**: Vite builds a static bundle; it deploys alongside v1 on Pages
 (v2 under `/v2/` while in development, then swapped to the root with v1 moved
-to `/classic/`). Installable as a PWA for a chrome-less window.
+to `/classic/`). It is also hosted at home with Docker (`compose.yaml`): nginx
+serving the build, and a small score service (`server/`, Node and SQLite) behind
+`/api/`. Boards are per version of the rules (`src/meta/board.ts`). Installable as a PWA for a chrome-less window.
 
 ## 11. Roadmap
 
@@ -489,6 +492,6 @@ to `/classic/`). Installable as a PWA for a chrome-less window.
 | **M4 Art pass** ✅ | Polyhedral and junk dice, boss and node machines, the bench and its wiring, corp identities, VFX, artifacts as desk objects, firewall screen clearance, upright battery numerals |
 | **M5 Boot Camp** ✅ | Scripted tutorial, GHOST comm panel, terminal scrollback mirror, contextual one-time hints |
 | **M6 Audio** ✅ | Synth SFX (clacks from impact velocity, lock, payout ticks, hits), adaptive music, ElevenLabs & Gemini 3.8 expressive TTS pipelines and casting, plus a free local GPU pipeline (Chatterbox) cloned from the Gemini cast |
-| **M7 Meta** ✅ | Leaderboards and tournaments against the existing Worker, seeds, archive, achievements, settings, PWA, portrait layout |
+| **M7 Meta** ✅ | Leaderboards and tournaments on their own score service (at first v1's Worker), one board per version, seeds, archive, achievements, settings, PWA, portrait layout |
 | **M8 Story** ✅ | Six corporate contracts with briefings, intercepts and debriefs |
 | **Cutover** (ready, not flipped) | Deploys build and test v2 before publishing. Repository variable `V2_STAGE`: unset or `preview` keeps v1 at the root with v2 at `/v2/`; `cutover` puts v2 at the root and v1 at `/classic/`. Both stages rehearsed locally: every entry point loads with no errors or missing files |

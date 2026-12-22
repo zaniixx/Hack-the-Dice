@@ -40,6 +40,8 @@ export interface ArtifactDef {
   countsFromPurchase?: boolean;
   /** Short readout of its current stack, for the cartridge label. */
   stackLabel?: (run: RunState) => string;
+  /** How much is left of one that runs out, 1 (new) to 0 (spent). It sells for that share. */
+  life?: (run: RunState) => number;
   /** Junk: found on a desk rather than bought from a fence. */
   junk?: boolean;
 }
@@ -190,14 +192,15 @@ export const ARTIFACTS: Record<string, ArtifactDef> = {
   },
   coffee: {
     name: 'COLD COFFEE', tier: 2, cost: 10, junk: true,
-    // Drains inside a node and is refilled by spending: hoarding costs something.
-    desc: '+8 Mult, losing 1 every Execute. Buying anything fills it back up.',
+    // Strong now, worthless soon: the question is when to sell it.
+    desc: '+10 Mult, losing 1 every Execute. Empty, it bins itself: sell it before then.',
     countsFromPurchase: true,
     bonus: ctx => {
       const left = Math.max(0, COFFEE_START - stack(ctx.run, 'coffee'));
       return left ? [mult(left)] : [];
     },
     stackLabel: run => '+' + Math.max(0, COFFEE_START - stack(run, 'coffee')),
+    life: run => Math.max(0, 1 - stack(run, 'coffee') / COFFEE_START),
   },
   cables: {
     name: 'TANGLED CABLES', tier: 2, cost: 11, junk: true,
@@ -217,7 +220,7 @@ export const ARTIFACTS: Record<string, ArtifactDef> = {
   energydrink: {
     name: 'ENERGY DRINK', tier: 2, cost: 13, junk: true,
     // Three nodes of being the best thing in the rig, then the crash for the rest of the server (Run.beginNode / Run.advance).
-    desc: 'x3 Mult for three nodes. Then -1 Execute for the rest of the server.',
+    desc: 'x3 Mult for three nodes. Then -1 Execute for the rest of the server, and the can is binned.',
     stacksOn: 'breach', countsFromPurchase: true,
     multiplier: ctx => {
       const n = stack(ctx.run, 'energydrink');
@@ -225,8 +228,11 @@ export const ARTIFACTS: Record<string, ArtifactDef> = {
     },
     stackLabel: run => {
       const n = stack(run, 'energydrink');
-      if (n < 0) return 'empty';
-      return n < ENERGY_DRINK_NODES ? `${ENERGY_DRINK_NODES - n} left` : 'crashed';
+      return n >= 0 && n < ENERGY_DRINK_NODES ? `${ENERGY_DRINK_NODES - n} left` : 'crashed';
+    },
+    life: run => {
+      const n = stack(run, 'energydrink');
+      return n < 0 ? 0 : Math.max(0, 1 - n / ENERGY_DRINK_NODES);
     },
   },
   floppy: {

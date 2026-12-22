@@ -29,8 +29,13 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Firewalls start taller and bosses are less of a cliff. NATION STATE is finally winnable: fewer executes and rerolls already make it hard, so its firewalls are lower.',
       'Boot Camp teaches the new loop: aim for a pattern, see the node remember it, break it to chase a straight, and watch the pattern that took the node down mature.',
       'BITS and MULT catch fire at the right size for the new numbers.',
+      'COLD COFFEE is an open mug you can watch going down: it starts at +10 Mult and loses 1 every execute. The AA BATTERY runs flat for good too. Both leave your rig when they hit zero, and sell for what is left in them, so cash them in while they are worth something.',
+      'CHEWED GUM comes loose on every new node instead of sitting on a 6 for the rest of the run. A crashed ENERGY DRINK bins itself at the next server.',
+      'You have a name now: the game asks once, before your first run. Change it whenever you like from the title (N) or in Settings, and the scores you already have change with it.',
+      'The leaderboard starts fresh, and every version of the rules gets its own. Scores post themselves when a run ends; if the board is down they wait and are sent later. Tournament runs count again.',
       'A new title logo: the letters of DICE stamped into four thrown dice, the I locked like in play.',
       'Pause, Settings and Updates now close when you click outside them.',
+      'Fixed flickering surfaces: the network switch, the rig dock, several artifacts and machines, and the stripes and shimmering edges on dice.',
     ],
   },
   {

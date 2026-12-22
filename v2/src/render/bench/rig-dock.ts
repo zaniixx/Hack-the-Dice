@@ -107,7 +107,8 @@ export class RigDock {
   private order: string[] = [];
   private bays: Bay[] = [];
   private bayGeo = {
-    plate: new THREE.BoxGeometry(1.62, 0.05, 1.12),
+    // Just inside the corner brackets (0.81 x 0.56 out), so their edges never share a plane.
+    plate: new THREE.BoxGeometry(1.6, 0.05, 1.1),
     corner: new THREE.BoxGeometry(0.3, 0.03, 0.06),
     cornerSide: new THREE.BoxGeometry(0.06, 0.03, 0.3),
     contact: new THREE.BoxGeometry(1.0, 0.03, 0.08),
@@ -133,7 +134,7 @@ export class RigDock {
     const g = this.group;
     const body = box(DOCK.halfW * 2, 0.62, DOCK.front - DOCK.back, PAL.gun2, [0, DOCK.top - 0.31, (DOCK.front + DOCK.back) / 2]);
     g.add(body);
-    g.add(box(DOCK.halfW * 2 + 0.04, 0.05, 0.14, PAL.gun3, [0, DOCK.top - 0.01, DOCK.front - 0.07]));
+    g.add(box(DOCK.halfW * 2 + 0.04, 0.05, 0.14, PAL.gun3, [0, DOCK.top - 0.01, DOCK.front - 0.06]));
     for (const s of [-1, 1]) {
       g.add(box(0.3, 0.68, DOCK.front - DOCK.back + 0.06, PAL.gun1, [s * (DOCK.halfW - 0.1), DOCK.top - 0.3, (DOCK.front + DOCK.back) / 2]));
       for (let i = 0; i < 3; i++) g.add(box(0.02, 0.06, 0.7, PAL.gun3, [s * (DOCK.halfW + 0.06), DOCK.top - 0.2 - i * 0.12, (DOCK.front + DOCK.back) / 2]));
@@ -256,6 +257,9 @@ export class RigDock {
 
   /** A drag in progress: item `from` follows world x, the others make room at `to`. */
   setDrag(drag: { from: number; x: number; to: number } | null): void { this.drag = drag; }
+
+  /** What is left of an artifact that runs out, 1 to 0: its object shows it. */
+  setLife(id: string, left: number): void { this.items.get(id)?.model.setLife(left); }
 
   /** An artifact paid out: hop, flare its bay. */
   pulse(id: string): void {

@@ -8,15 +8,21 @@ import { runScore } from '../src/engine/score';
 import {
   API_BASE_OVERRIDE_KEY,
   DEFAULT_API_BASE,
+  OUTBOX_KEY,
   PROFILE_STORAGE_KEY,
   apiListScores,
-  apiSubmitScore,
+  apiSubmitRun,
+  flushOutbox,
+  playerKey,
+  suggestHandle,
+  normaliseHandle,
   buildRunResult,
   getApiBase,
   getProfile,
   saveProfile,
   toWireEntry,
 } from '../src/meta/api';
+import { BOARD_ID } from '../src/meta/board';
 import {
   CODE_PREFIX,
   createTournament,
@@ -48,7 +54,7 @@ import {
   isAchievementUnlocked,
   unlockedCount,
 } from '../src/meta/achievements';
-import { HandleModal, NodeMapView, SeedModal } from '../src/ui/meta-views';
+import { NameModal, NodeMapView, SeedModal } from '../src/ui/meta-views';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -399,7 +405,7 @@ describe('api & buildRunResult', () => {
     expect(getApiBase()).toBe('http://localhost:8787');
   });
 
-  it('builds an exact v1-compatible entry payload and marks sandboxed runs', () => {
+  it('builds a run result and marks sandboxed runs', () => {
     const run = new Run({ seed: 'RES01', difficulty: 'black-hat' });
     run.state.server = 3;
     run.state.node = 4;
@@ -427,7 +433,7 @@ describe('api & buildRunResult', () => {
     expect(typeof result.at).toBe('number');
     expect(result.sandboxed).toBe(false);
 
-    // Wire payload has exact 13 Worker keys (no sandboxed leak)
+    // What is sent has exactly the board's fields (no sandboxed leak)
     const wire = toWireEntry(result);
     expect(Object.keys(wire).sort()).toEqual([
       'at', 'biggest', 'damage', 'difficulty', 'handle', 'id',
@@ -439,25 +445,47 @@ describe('api & buildRunResult', () => {
     expect(cheated.reason).toBe('abandoned');
   });
 
-  it('refuses to post sandboxed entries and reports null honestly when offline', async () => {
-    const fetchMock = vi.fn(async () => new Response('[]', { status: 200 }));
+  it('never sends sandboxed runs, and keeps a run it could not post until the board is back', async () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-
+    const answer = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
     const run = new Run({ seed: 'NET01' });
-    const sandboxEntry = buildRunResult(run, { reason: 'traced', handle: 'DEV', sandboxed: true });
-    expect(await apiSubmitScore(sandboxEntry)).toBeNull();
+
+    expect(await apiSubmitRun(buildRunResult(run, { reason: 'traced', handle: 'DEV', sandboxed: true }))).toBe('refused');
     expect(fetchMock).not.toHaveBeenCalled();
 
-    const cleanEntry = buildRunResult(run, { reason: 'traced', handle: 'ACE' });
-    const posted = await apiSubmitScore(cleanEntry);
-    expect(posted).not.toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe(`${DEFAULT_API_BASE}/api/scores`);
-    expect(init.method).toBe('POST');
-    expect(JSON.parse(String(init.body))).not.toHaveProperty('sandboxed');
+    // Down, then the wrong thing answering (a static host's 404 page): both wait.
+    saveProfile({ handle: 'ACE' });
+    const first = buildRunResult(run, { reason: 'traced' });
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    expect(await apiSubmitRun(first)).toBe('later');
+    const second = buildRunResult(run, { reason: 'traced', tournament: 'K7P2X' });
+    fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 404 }));
+    expect(await apiSubmitRun(second)).toBe('later');
+    fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 200 }));
+    expect(await flushOutbox()).toBe(0);
 
-    // Network failure -> honest null
+    // Back: both go, under the name in use now, to the right standings, for this version's board.
+    fetchMock.mockClear();
+    saveProfile({ handle: 'ACE TWO' });
+    fetchMock.mockImplementation(answer(200, { rank: 1, best: 0, banked: true }));
+    expect(await flushOutbox()).toBe(2);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url]) => url)).toEqual([`${DEFAULT_API_BASE}/api/scores`, `${DEFAULT_API_BASE}/api/tournaments/K7P2X/scores`]);
+    const [, init] = calls[0];
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>)['X-Player']).toBe(playerKey());
+    expect(JSON.parse(String(init.body))).toMatchObject({ id: first.id, handle: 'ACE TWO', board: BOARD_ID });
+    expect(String(init.body)).not.toContain(playerKey());
+    fetchMock.mockClear();
+    expect(await flushOutbox()).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // A run the board will never take is not sent again and again.
+    fetchMock.mockImplementation(answer(400, { error: 'no' }));
+    expect(await apiSubmitRun(first)).toBe('refused');
+    expect(localStorage.getItem(OUTBOX_KEY)).toBeNull();
+
     fetchMock.mockRejectedValueOnce(new Error('offline'));
     expect(await apiListScores({ difficulty: 'black-hat' })).toBeNull();
   });
@@ -486,27 +514,46 @@ describe('meta UI views', () => {
     expect(cancelled).toBe(true);
   });
 
-  it('HandleModal saves profile handle and invokes submit callback', async () => {
-    const submitted: string[] = [];
-    let closed = false;
-    const modal = new HandleModal({
-      onSubmit: async handle => {
-        submitted.push(handle);
-        return { ok: true, rank: 2 };
-      },
-      onClose: () => { closed = true; },
-    });
+  it('NameModal starts from a made-up name, replaces it on the first key, and saves on Enter', () => {
+    const done: string[] = [];
+    let cancelled = 0;
+    const modal = new NameModal({ onDone: name => done.push(name), onCancel: () => { cancelled++; } });
 
-    modal.open({ score: 5000, server: 2, node: 3, difficulty: 'pen-tester' });
-    for (const ch of 'v3x') modal.key(ch);
+    // First time: Enter alone is enough.
+    modal.open();
     modal.key('Enter');
-    await Promise.resolve();
-    await Promise.resolve();
+    expect(done[0]).toMatch(/^[A-Z]+ [A-Z]+$/);
+    expect(getProfile().handle).toBe(done[0]);
 
-    expect(submitted).toEqual(['V3X']);
-    expect(getProfile().handle).toBe('V3X');
-    modal.key('Enter'); // DONE -> closes
-    expect(closed).toBe(true);
+    // Changing it: the current name is selected, so typing replaces it.
+    modal.open();
+    for (const ch of 'v3x two!') modal.key(ch);
+    modal.key('Enter');
+    expect(done[1]).toBe('V3X TWO');
+    expect(getProfile().handle).toBe('V3X TWO');
+
+    // Nothing to be called: not accepted, and the old name stands.
+    modal.open();
+    modal.key('Backspace');
+    modal.key('Enter');
+    modal.key(' ');
+    modal.key('Enter');
+    modal.key('Escape');
+    expect(done).toHaveLength(2);
+    expect(cancelled).toBe(1);
+    expect(getProfile().handle).toBe('V3X TWO');
+
+    // A phone types through the text field.
+    modal.open();
+    modal.textField.set('phone_kid with a long name');
+    expect(modal.textField.text()).toBe('PHONE_KID WITH A');
+  });
+
+  it('suggested names are all valid as they stand', () => {
+    for (let i = 0; i < 200; i++) {
+      const name = suggestHandle();
+      expect(normaliseHandle(name)).toBe(name);
+    }
   });
 
   it('NodeMapView toggles inspect & migrate modes cleanly via keyboard', () => {

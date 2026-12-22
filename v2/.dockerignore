@@ -1,0 +1,14 @@
+# Only what the two images need. .env holds API keys and must never get into one.
+*
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!public
+!src
+!server
+server/data
+**/*.test.*
+**/.env*
+**/*.tmp

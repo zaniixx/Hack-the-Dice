@@ -91,7 +91,7 @@ describe('artifacts (v1 data/artifacts.js)', () => {
     ['paperclip', [1, 1, 1, 1, 1], 10],              // +1 Mult
     ['keyboard', [1, 1, 1, 1, 1], 55],               // +2 Mult per scoring die
     ['energydrink', [1, 1, 1, 1, 1], 15],            // ×3 while fresh
-    ['coffee', [1, 1, 1, 1, 1], 45],                 // +8 Mult while hot
+    ['coffee', [1, 1, 1, 1, 1], 55],                 // +10 Mult while the mug is full
     ['cables', [1, 1, 1, 1, 1], 5],                  // node 1: nothing untangled
     ['moore', [1, 1, 1, 1, 1], 10],                  // ×2 before any migration
     ['blockchain', [2, 2, 2, 2, 2], 10],             // no nodes since purchase
@@ -148,17 +148,65 @@ describe('artifacts (v1 data/artifacts.js)', () => {
     expect(loop?.dieId).toBe(run.state.dice[0].id);
   });
 
-  it('cold coffee cools per execute and is refilled by buying anything', () => {
+  it('cold coffee goes down per execute, is not refilled by shopping, and bins itself after the last drop', () => {
     const run = tough(rolled([1, 1, 1, 1, 1], { artifacts: ['coffee'], scrap: 100 }));
     run.execute(ids(run));
     run.scriptRolls([1, 1, 1, 1, 1]);
     run.roll();
-    expect(total(run)).toBe(40);                          // +7 now
+    expect(total(run)).toBe(50);                          // +9 now
     run.state.phase = 'breached';
     run.advance();
-    const i = run.state.shop.findIndex(o => o.price <= run.state.scrap);
+    const i = run.state.shop.findIndex(o => o.price <= run.state.scrap && o.kind !== 'artifact');
     expect(run.buy(i).ok).toBe(true);
-    expect(run.state.stacks.coffee).toBe(0);
+    expect(run.state.stacks.coffee).toBe(1);
+
+    run.state.stacks.coffee = 9;                          // one mouthful left
+    run.state.editions.coffee = 'encrypted';
+    run.beginNode();
+    tough(run);
+    run.scriptRolls([1, 1, 1, 1, 1]);
+    run.roll();
+    const last = run.execute(ids(run))!;
+    expect(last.result.mult).toBe(2);                     // the last +1 still pays
+    expect(last.expired).toEqual(['coffee']);
+    expect(run.state.artifacts).toEqual([]);
+    expect(run.state.stacks.coffee).toBeUndefined();
+    expect(run.state.editions.coffee).toBeUndefined();
+  });
+
+  it('things that run out sell for what is left of them, and never for nothing', () => {
+    const run = new ClassicRun({ artifacts: ['coffee', 'energydrink', 'quantum'], dice: ['battery', 'd6', 'd6', 'd6'], scrap: 0 });
+    const s = run.state;
+    s.phase = 'shop';
+    s.stacks.coffee = 5;                                  // half a mug: 10 / 2 × 0.5
+    s.stacks.energydrink = 3;                             // crashed
+    s.dice[0].wear = 8;                                   // 7 / 2 × 0.2
+    expect(run.sellArtifact('coffee')).toEqual({ ok: true, value: 2 });
+    expect(run.sellArtifact('energydrink')).toEqual({ ok: true, value: 1 });
+    expect(run.sellArtifact('quantum')).toEqual({ ok: true, value: 9 });
+    expect(run.sellDie(s.dice[0].id)).toEqual({ ok: true, value: 1 });
+  });
+
+  it('chewed gum sticks within a node and comes loose on the next', () => {
+    const run = tough(new ClassicRun({ seed: 'GUM', dice: ['gum', 'd6', 'd6'] }));
+    const gum = () => run.state.dice[0].value;
+    let floor = 0;
+    for (let i = 0; i < run.difficulty.executes - 1; i++) {
+      run.roll();
+      expect(gum()).toBeGreaterThanOrEqual(floor);
+      run.reroll();
+      expect(gum()).toBeGreaterThanOrEqual(floor);
+      floor = gum();
+      run.execute(ids(run));
+    }
+    // Over many nodes it still rolls low: before, it climbed to 6 and stayed for the whole run.
+    const first = new Set<number>();
+    for (let n = 0; n < 60; n++) {
+      run.beginNode();
+      run.roll();
+      first.add(gum());
+    }
+    expect([...first].sort()).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it('floppy disk caps Bits at 144 after the climb', () => {
@@ -178,7 +226,7 @@ describe('artifacts (v1 data/artifacts.js)', () => {
     expect(run.state.executes).toBe(1);                   // 3 - 1 - 1, floored at 1
   });
 
-  it('energy drink gives x3 for 3 nodes, crashes for the rest of the server, then clears on migration without restoring x3', () => {
+  it('energy drink gives x3 for 3 nodes, crashes for the rest of the server, then bins itself on migration', () => {
     // Pick a seed whose server-1 boss (sandbox) does not alter dice payout or survive breach.
     const seed = Array.from({ length: 32 }, (_, i) => `ED${i}`).find(s => bossFor(1, s) === 'sandbox')!;
     const run = new ClassicRun({ seed, artifacts: ['energydrink'] });
@@ -216,25 +264,20 @@ describe('artifacts (v1 data/artifacts.js)', () => {
     run.roll();
     expect(total(run)).toBe(5);
 
-    // Migrating to Server 2 marks the drink spent (-1): clears -1 execute without restoring x3.
-    expect(breachAndNext().migrated).toBe(true);
-    expect(run.state.server).toBe(2);
-    expect(run.state.node).toBe(1);
-    expect(run.state.stacks.energydrink).toBe(-1);
-    expect(ARTIFACTS.energydrink.stackLabel!(run.state)).toBe('empty');
-    expect(run.state.executes).toBe(4);
+    // Migrating to server 2 bins the empty can: no penalty, no x3, and the bay is free again.
+    const adv = breachAndNext();
+    expect(adv.migrated).toBe(true);
+    expect(adv.expired).toEqual(['energydrink']);
+    expect(run.state).toMatchObject({ server: 2, node: 1, artifacts: [], executes: 4 });
+    expect(run.state.stacks.energydrink).toBeUndefined();
     run.scriptRolls([1, 1, 1, 1, 1]);
     run.roll();
     expect(total(run)).toBe(5);
 
-    // Subsequent breaches on Server 2 keep it spent (-1), never wrapping back to 0.
-    expect(breachAndNext().migrated).toBe(false);
-    expect(run.state.stacks.energydrink).toBe(-1);
-    expect(ARTIFACTS.energydrink.stackLabel!(run.state)).toBe('empty');
-    expect(run.state.executes).toBe(4);
-    run.scriptRolls([1, 1, 1, 1, 1]);
-    run.roll();
-    expect(total(run)).toBe(5);
+    // An older save can still hold an empty one (stack -1): it is binned on load.
+    const old = new ClassicRun({ artifacts: ['energydrink', 'quantum'] }).serialize();
+    old.state.stacks.energydrink = -1;
+    expect(Run.restore(old).state.artifacts).toEqual(['quantum']);
   });
 
   it('sticky note halves node 1 of every server only', () => {
@@ -711,7 +754,8 @@ describe('market (v1 game/shop.js)', () => {
         expect(res.added.map(d => d.type)).toEqual(['d6']);   // v2 keeps the pool at MIN_DICE
       }
     }
-    expect(run.state.stacks.wear).toBe(10);
+    // A new one is full, however many the run has been through.
+    expect(faceCap(run.addDie('battery'))).toBe(10);
   });
 });
 

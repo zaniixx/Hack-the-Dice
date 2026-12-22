@@ -28,10 +28,10 @@ import { comboTags } from './combos';
 import { MAX_PATTERN_LEVEL, type PatternPick } from './patterns';
 import { DICE, STARTING_DICE, applyScoringValues, faceCap, paysBits } from './dice';
 import { BOSS_NODE, DEFAULT_DIFFICULTY, NODES_PER_SERVER, curveFor, difficultyOf, nodeHP } from './difficulty';
-import { artifactSlots, generateOffers, refreshCost, sellValueOf } from './market';
+import { artifactLife, artifactSlots, dieLife, generateOffers, refreshCost, sellValueOf } from './market';
 import { Rng, randomSeed } from './rng';
 import {
-  CACHE_SCRAP_BONUS, ENERGY_DRINK_NODES, INTEREST_PER_SCRAP, MAX_ABILITIES, MAX_DICE, MAX_INTEREST,
+  CACHE_SCRAP_BONUS, COFFEE_START, ENERGY_DRINK_NODES, INTEREST_PER_SCRAP, MAX_ABILITIES, MAX_DICE, MAX_INTEREST,
   MEMORY_LEAK_RATE, MEMORY_LEAK_SECONDS, MIN_DICE, STICKY_NOTE_SCALE,
 } from './rules';
 import { runScore } from './score';
@@ -60,6 +60,8 @@ export interface ExecuteOutcome {
   regen: number;
   /** REVENANT's HP after its restore, or null if it did not restore. */
   restoredTo: number | null;
+  /** Artifacts this execute used up (COLD COFFEE): already off the rig. */
+  expired: string[];
   /** The pattern that landed the breach levelled up to this. */
   levelUp: { id: string; level: number } | null;
 }
@@ -125,6 +127,8 @@ export interface AdvanceResult {
   spent: Die[];
   /** Standard dice added because wear took the pool under MIN_DICE. */
   added: Die[];
+  /** Artifacts that ran out with this breach (a crashed ENERGY DRINK, on migration): already off the rig. */
+  expired: string[];
 }
 
 export type BuyRefusal = 'phase' | 'missing' | 'sold' | 'scrap' | 'artifact-slots' | 'dice-full' | 'abilities-full';
@@ -231,8 +235,7 @@ export class Run {
   }
 
   addDie(type: string): Die {
-    const wear = DICE[type]?.wearsOut ? this.state.stacks.wear ?? 0 : 0;
-    const die: Die = { id: this.nextDieId++, type, value: 1, locked: false, scoringValue: 1, wear, quarantined: false };
+    const die: Die = { id: this.nextDieId++, type, value: 1, locked: false, scoringValue: 1, wear: 0, quarantined: false };
     this.state.dice.push(die);
     return die;
   }
@@ -255,7 +258,7 @@ export class Run {
     const max = Math.max(1, Math.round(nodeHP(s.server, s.node, s.difficulty, curveFor(s)) * shortcut));
     s.enemy = { name: boss ? BOSS_NAMES[boss] : this.names.pick(this.corp.nodes), hp: max, max, boss, restored: false };
     // GHOST PROTOCOL adds one, a MECHANICAL KEYBOARD takes one, a crashed ENERGY DRINK takes one
-    // (-1 means spent on an earlier server, so neither boost nor crash applies). Never below one.
+    // (until the server is done and the can is binned). Never below one.
     const drink = s.stacks.energydrink ?? 0;
     const crashed = this.has('energydrink') && drink >= ENERGY_DRINK_NODES;
     s.executes = s.maxExecutes = Math.max(1, this.difficulty.executes
@@ -271,7 +274,12 @@ export class Run {
     s.shop = [];
     s.leak = null;
     s.phase = 'ready';
-    for (const d of s.dice) { d.locked = false; d.quarantined = false; }
+    for (const d of s.dice) {
+      d.locked = false;
+      d.quarantined = false;
+      // CHEWED GUM comes loose. Its floor only ever rose before, so after a few nodes it was a 6 for good.
+      if (DICE[d.type].sticks) d.value = d.scoringValue = 1;
+    }
     this.notices.push(...onNodeStart(s));
   }
 
@@ -375,8 +383,12 @@ export class Run {
     const restore = survivesBreach(s, 'execute');
     if (restore) this.notices.push(restore);
 
-    // The coffee goes cold whether or not it did anything.
-    if (this.has('coffee')) s.stacks.coffee = (s.stacks.coffee ?? 0) + 1;
+    // The coffee goes down whether or not it did anything. The last drop still paid; then the cup goes.
+    const expired: string[] = [];
+    if (this.has('coffee')) {
+      s.stacks.coffee = (s.stacks.coffee ?? 0) + 1;
+      if (s.stacks.coffee >= COFFEE_START) { this.uninstall('coffee'); expired.push('coffee'); }
+    }
     s.firstExecute = false;
     s.overdrive = 1;
     s.overdriveLabel = '';
@@ -431,6 +443,7 @@ export class Run {
       result, damage, outcome, moments, leak,
       regen: regen[0]?.amount ?? 0,
       restoredTo: restore ? enemy.hp : null,
+      expired,
       levelUp,
     };
   }
@@ -583,21 +596,26 @@ export class Run {
   private advanceStacks(event: 'breach' | 'migration'): void {
     for (const id of artifactsStackingOn(event)) {
       if (!this.has(id)) continue;
-      const cur = this.state.stacks[id] ?? 0;
-      if (cur < 0) continue; // spent (e.g. ENERGY DRINK on subsequent servers)
-      this.state.stacks[id] = cur + 1;
+      this.state.stacks[id] = (this.state.stacks[id] ?? 0) + 1;
     }
   }
 
+  /** An artifact leaves the rig (sold, or used up), and its stack and edition go with it. */
+  private uninstall(id: string): void {
+    const s = this.state;
+    s.artifacts = s.artifacts.filter(a => a !== id);
+    delete s.stacks[id]; // a re-bought artifact starts counting again
+    delete s.editions[id];
+  }
+
   /**
-   * AA BATTERY wear (v1 session.js wearDownDice): counted once for the run,
-   * not per battery, because a spare bought later came out of the same drawer.
+   * AA BATTERY wear: each battery loses a face per node and leaves the pool at
+   * zero. (v1 counted wear once for the run, so a new battery could be sold to
+   * you half flat.)
    */
   private wearDown(): { spent: Die[]; added: Die[] } {
     const s = this.state;
-    if (!s.dice.some(d => DICE[d.type].wearsOut)) return { spent: [], added: [] };
-    s.stacks.wear = (s.stacks.wear ?? 0) + 1;
-    for (const d of s.dice) if (DICE[d.type].wearsOut) d.wear = s.stacks.wear;
+    for (const d of s.dice) if (DICE[d.type].wearsOut) d.wear++;
     const spent = s.dice.filter(d => faceCap(d) <= 0);
     s.dice = s.dice.filter(d => faceCap(d) > 0);
     // v1 could wear a pool under the floor; v2 tops it back up with standard dice.
@@ -613,7 +631,7 @@ export class Run {
    */
   advance(): AdvanceResult {
     const s = this.state;
-    if (s.phase !== 'breached') return { scrap: 0, reward: 0, interest: 0, migrated: false, spent: [], added: [] };
+    if (s.phase !== 'breached') return { scrap: 0, reward: 0, interest: 0, migrated: false, spent: [], added: [], expired: [] };
     const { reward, interest } = this.breachReward();
     s.scrap += reward + interest;
     s.stats.scrap += reward + interest;
@@ -621,14 +639,16 @@ export class Run {
     this.advanceStacks('breach');
     const { spent, added } = this.wearDown();
     let migrated = false;
+    const expired: string[] = [];
     if (s.node >= NODES_PER_SERVER) {
       s.server++;
       s.node = 1;
       migrated = true;
       this.advanceStacks('migration');
-      // ENERGY DRINK's crash only lasts the rest of its server; mark spent (-1) on migration.
+      // ENERGY DRINK's crash lasts the rest of its server; then the empty can is binned.
       if (this.has('energydrink') && (s.stacks.energydrink ?? 0) >= ENERGY_DRINK_NODES) {
-        s.stacks.energydrink = -1;
+        this.uninstall('energydrink');
+        expired.push('energydrink');
       }
     } else {
       s.node++;
@@ -638,7 +658,7 @@ export class Run {
     s.phase = 'shop';
     s.shopRefreshes = 0;
     s.shop = generateOffers(s);
-    return { scrap: reward + interest, reward, interest, migrated, spent, added };
+    return { scrap: reward + interest, reward, interest, migrated, spent, added, expired };
   }
 
   /** Why `buy(index)` would be refused, or null if it would go through. */
@@ -673,8 +693,6 @@ export class Run {
     }
     s.scrap -= offer.price;
     offer.sold = true;
-    // You went to the machine: the coffee is hot again.
-    if (this.has('coffee')) s.stacks.coffee = 0;
     return { ok: true, offer, price: offer.price, die };
   }
 
@@ -683,29 +701,26 @@ export class Run {
     return { ok: false, reason, message };
   }
 
-  /** Sell a die from the pool for half its price here. */
+  /** Sell a die from the pool for half its price here (a worn battery for what is left of that). */
   sellDie(dieId: number): SellResult {
     const s = this.state;
     if (s.phase !== 'shop') return this.sellRefusal('phase');
     const i = s.dice.findIndex(d => d.id === dieId);
     if (i < 0) return this.sellRefusal('missing');
     if (s.dice.length <= MIN_DICE) return this.sellRefusal('min-dice');
-    const value = sellValueOf(s, 'die', s.dice[i].type);
+    const value = sellValueOf(s, 'die', s.dice[i].type, null, dieLife(s.dice[i]));
     s.dice.splice(i, 1);
     s.scrap += value;
     return { ok: true, value };
   }
 
-  /** Sell an installed artifact; its stack and edition go with it. */
+  /** Sell an installed artifact (one that is running out, for what is left of its price). */
   sellArtifact(id: string): SellResult {
     const s = this.state;
     if (s.phase !== 'shop') return this.sellRefusal('phase');
-    const i = s.artifacts.indexOf(id);
-    if (i < 0) return this.sellRefusal('missing');
-    const value = sellValueOf(s, 'artifact', id, s.editions[id] ?? null);
-    s.artifacts.splice(i, 1);
-    delete s.stacks[id]; // a re-bought artifact starts counting again
-    delete s.editions[id];
+    if (!this.has(id)) return this.sellRefusal('missing');
+    const value = sellValueOf(s, 'artifact', id, s.editions[id] ?? null, artifactLife(s, id));
+    this.uninstall(id);
     s.scrap += value;
     return { ok: true, value };
   }
@@ -815,6 +830,8 @@ export class Run {
     run.nextDieId = Math.max(saved.nextDieId ?? 1, ...st.dice.map(d => d.id + 1));
     run.notices = clone(saved.notices ?? []);
     while (run.state.dice.length < MIN_DICE) run.addDie('d6');
+    // Older saves kept an empty ENERGY DRINK on the rig (stack -1), doing nothing: bin it.
+    if ((run.state.stacks.energydrink ?? 0) < 0) run.uninstall('energydrink');
     return run;
   }
 }
