@@ -34,7 +34,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Check the server's scripts
-        run: shellcheck -x -P SCRIPTDIR deploy/*.sh deploy/proxmox/*.sh
+        # A fixed version: the runner's own changes underneath us, and so does what it objects to.
+        run: docker run --rm -v "$PWD:/w:ro" -w /w koalaman/shellcheck:v0.12.0 -x -P SCRIPTDIR deploy/*.sh deploy/proxmox/*.sh
 
   images:
     needs: test

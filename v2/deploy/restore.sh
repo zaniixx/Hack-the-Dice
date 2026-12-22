@@ -17,6 +17,7 @@ flock 9
 compose "$live" exec -T api node --disable-warning=ExperimentalWarning backup.mjs
 compose "$live" stop api
 # The -wal and -shm files belong to the old database; with a new one they would corrupt it.
+# shellcheck disable=SC2016 # $RESTORE is for the shell inside the container
 compose "$live" run --rm --no-deps -T -e RESTORE="$name" api sh -c \
   'cp "/backups/$RESTORE" /data/restoring && rm -f /data/board.sqlite-wal /data/board.sqlite-shm && mv /data/restoring /data/board.sqlite'
 compose "$live" up -d --no-build --wait api
