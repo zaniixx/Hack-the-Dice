@@ -9,8 +9,10 @@
 export HTD_ROOT="${HTD_ROOT:-/opt/hack-the-dice}"
 REPO="$HTD_ROOT/repo"
 STATE="$HTD_ROOT/state"
+set -a
 # shellcheck source=/dev/null
-set -a; . "$HTD_ROOT/settings"; set +a
+. "$HTD_ROOT/settings"
+set +a
 HTD_PORT="${HTD_PORT:-8090}"
 HTD_BRANCH="${HTD_BRANCH:-deployment}"
 HTD_IMAGES="${HTD_IMAGES:-ghcr.io/zaniixx/hack-the-dice}"
