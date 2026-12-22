@@ -39,7 +39,9 @@ docker compose logs -f                  # what they are doing
 docker compose down                     # stop; scores are kept
 ```
 
-After pulling new code, run the first line again to update.
+After pulling new code, run the first line again to update. For a server that
+updates itself from GitHub, backs the scores up and sits behind a Cloudflare
+tunnel, see [deploy/README.md](deploy/README.md).
 
 - **Scores** are one SQLite file in the `scores` volume. They survive rebuilds
   and restarts; only `docker compose down -v` deletes them. To back them up:

@@ -1,0 +1,66 @@
+# Releases the game to the home server.
+#
+# A push to the "deployment" branch is tested here and, only if everything
+# passes, built into two images named after the commit. That is all GitHub does:
+# it has no access to the server. The server looks at the branch every minute
+# and pulls the images once they exist (v2/deploy/update.sh).
+name: Release to the home server
+
+on:
+  push:
+    branches: [deployment]
+
+concurrency:
+  group: deployment
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Check the server's scripts
+        run: shellcheck deploy/*.sh deploy/proxmox/*.sh
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        part: [web, api]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: v2
+          target: ${{ matrix.part }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/hack-the-dice-${{ matrix.part }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.part }}
+          cache-to: type=gha,scope=${{ matrix.part }},mode=max

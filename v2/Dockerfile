@@ -14,7 +14,7 @@ RUN npx vite build
 FROM nginx:1-alpine AS web
 COPY server/docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --start-interval=1s CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
 
 FROM node:24-alpine AS api
 WORKDIR /app
@@ -24,5 +24,5 @@ RUN mkdir /data && chown node:node /data
 USER node
 VOLUME /data
 EXPOSE 8787
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD wget -q -O /dev/null http://127.0.0.1:8787/api/health || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --start-interval=1s CMD wget -q -O /dev/null http://127.0.0.1:8787/api/health || exit 1
 CMD ["node", "--disable-warning=ExperimentalWarning", "index.mjs"]

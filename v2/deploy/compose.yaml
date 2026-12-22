@@ -1,0 +1,19 @@
+# What the home server adds to ../compose.yaml: ready-made images instead of
+# building (building needs memory the server would rather give to other things),
+# limits so the game can never starve its neighbours, and a place for backups.
+#
+# Not run by hand: update.sh does it, with HTD_TAG set to the released commit.
+services:
+  web:
+    image: ghcr.io/zaniixx/hack-the-dice-web:${HTD_TAG:?set by update.sh}
+    mem_limit: 128m
+    logging: &logs
+      options: { max-size: 5m, max-file: "3" }
+
+  api:
+    image: ghcr.io/zaniixx/hack-the-dice-api:${HTD_TAG:?set by update.sh}
+    mem_limit: 256m
+    environment:
+      HTD_BACKUPS: /backups
+    volumes: ["${HTD_ROOT:?set by update.sh}/backups:/backups"]
+    logging: *logs
